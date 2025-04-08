@@ -201,6 +201,15 @@ typedef struct {
 } Crypto_JobType;
 
 
+/* Structure containing job-specific primitive information. Available via Crypto_GeneralTypes.h */
+typedef struct {
+    uint32 callbackId;        /* Internal callback function identifier (called when service completes) */
+    const Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
+    uint32 crylfKeyId;        /* Identifier of the Crylf key used for the operation */
+    Crypto_ProcessingType processingType; /* Synchronous/Asynchronous behavior selector (CRYPTO_PROCESSING_SYNC/ASYNC) */
+} Crypto_JobPrimitiveInfoType;
+
+
 /* [SWS_Csm_01031] Definition of datatype Crypto_ServiceInfoType ⌈*/
 typedef enum {
     CRYPTO_HASH                     = 0x00,  /* Hash Service */
