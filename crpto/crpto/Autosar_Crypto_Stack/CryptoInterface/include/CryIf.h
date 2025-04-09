@@ -1,1 +1,0 @@
-Public Crypto Interface API.
