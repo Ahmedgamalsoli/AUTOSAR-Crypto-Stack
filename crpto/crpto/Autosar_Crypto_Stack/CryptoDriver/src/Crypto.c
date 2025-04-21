@@ -158,6 +158,48 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
     }
 
     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();
+    if (DriverState == ACTIVE)
+    {
+        if (job == currentJob)
+        {
+            if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
+            {
+                // Reset buffers and restart current job
+            }
+            else // UPDATE or FINISH
+            {
+                // Process next chunk or finalize (Note : in case of finish, Don't forget to go to idle state and to clear currentJob)
+            }
+        }
+        else // job != currentJob
+        {
+            if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
+            {
+                // Cancel currentJob and start new job
+                currentJob = job;
+                // Reset buffers, enter ACTIVE state
+            }
+            else
+            {
+                // Another job called UPDATE or FINISH — reject
+                retVal = CRYPTO_E_BUSY;
+            }
+        }
+    }
+    else // DriverState == IDLE
+    {
+        if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
+        {
+            // Initialize job context, move to ACTIVE
+            currentJob = job;
+            DriverState = ACTIVE;
+        }
+        else
+        {
+            // No active job to update/finish — reject
+            retVal = CRYPTO_E_NOT_OK;
+        }
+    }
     return retVal;
 }
 
