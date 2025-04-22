@@ -23,9 +23,15 @@
 #include "Crypto.h"
 #include "Crypto_GeneralTypes.h"
 #include "Std_Types.h"
+#include "stdbool.h"
+
+bool Crypto_ModuleInitialized= false;
 
 /* Function for Crypto Initialization API */
-void Crypto_Init (const Crypto_ConfigType* configPtr);
+void Crypto_Init (const Crypto_ConfigType* configPtr)
+{
+    Crypto_ModuleInitialized = true;
+}
 
 /* Function for Crypto Get Version Info API */
 #if (CRYPTO_VERSION_INFO_API == STD_ON)
@@ -160,5 +166,3 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();
     return retVal;
 }
-
-
