@@ -170,10 +170,15 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
             {
                 // Reset buffers and restart current job
             }
-            else // UPDATE or FINISH
+            else if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_UPDATE)
             {
-                // Process next chunk or finalize (Note : in case of finish, Don't forget to go to idle state and to clear currentJob)
+                // Process next chunk
             }
+			else //Finish Op-Flag
+			{
+				//finalize (Note : in case of finish, Don't forget to go to idle state and to clear currentJob)
+				
+			}
         }
         else // job != currentJob
         {
