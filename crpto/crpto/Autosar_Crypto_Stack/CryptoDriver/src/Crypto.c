@@ -21,9 +21,71 @@
 
 
 #include "Crypto.h"
+#include "Crypto_Cfg.h"
 #include "Crypto_GeneralTypes.h"
 #include "Std_Types.h"
 #include "stdbool.h"
+
+
+
+CryptoPrimitive MacVerify_Primitive = {
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},    
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},   
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+    .CryptoPrimitiveService = CRYPTO_MACVERIFY,
+    .CryptoPrimitiveSupportContext = false,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL},                
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL}      
+};
+
+CryptoPrimitive MacGenerate_Primitive = {
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},    
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+    .CryptoPrimitiveService = CRYPTO_MACGENERATE,
+    .CryptoPrimitiveSupportContext = false,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL},               
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL}     
+};
+
+
+
+CryptoDriverObject CryptoObject_MAC = {
+    .CryptoDriverObjectId = 0,
+    .CryptoQueueSize = 5,  // or whatever queue size you want
+    .CryptoDefaultRandomKeyRef = NULL,  // not needed for MAC operations
+    .CryptoDefaultRandomPrimitiveRef = NULL,  // also not needed for MAC
+    .CryptoPrimitiveRef = {
+        &MacGenerate_Primitive,
+        &MacVerify_Primitive
+    }
+};
+
+CryptoKeyType GCM_KeyType = {
+    .CryptoKeyElementArray = { &GCM_KeyElement }
+};
+
+CryptoKeyElement GCM_KeyElement = {
+    .CryptoKeyElementAllowPartialAccess = false,
+    .CryptoKeyElementFormat = CRYPTO_KE_FORMAT_BIN_OCTET,
+    .CryptoKeyElementInitValue = "AA",
+    .CryptoKeyElementPersist = false,
+    .CryptoKeyElementReadAccess = CRYPTO_RA_DENIED,
+    .CryptoKeyElementSize = 16,
+    .CryptoKeyElementWriteAccess =  CRYPTO_WA_DENIED  
+};
+
+
+
+CryptoKey CryptoKey1 = {
+    .CryptoKeyId = 0,
+    .CryptoKeyNvBlockRef={NULL},
+    .CryptoKeyTypeRef = {&GCM_KeyElement}
+};
+
+
 
 bool Crypto_ModuleInitialized= false;
 
