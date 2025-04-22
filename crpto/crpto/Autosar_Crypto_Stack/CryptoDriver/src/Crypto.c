@@ -166,7 +166,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
     {
         if (job == currentJob)
         {
-            if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
+            if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)//#define CRYPTO_OPERATIONMODE_START 0x01
             {
                 // Reset buffers and restart current job
             }
