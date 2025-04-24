@@ -4,18 +4,6 @@
  *  Created on: Apr 15, 2025
  *      Author: Ahmed Gamal
  */
-
-#include "../include/Crypto.h"
-#include "../include/Crypto_Cfg.h"
-#include "../include/Crypto_GeneralTypes.h"
-#include "../include/Std_Types.h"
-#include "stdbool.h"
-
-bool Crypto_ModuleInitialized= FALSE;
-Crypto_JobStateType ObjectsStatus[10] ={CRYPTO_JOBSTATE_IDLE}; //Accessed by object id
-Crypto_JobType CurrentJobs[10];
-
-
 #include "../include/Crypto.h"
 #include "../include/Crypto_Cfg.h"
 #include "../include/Crypto_GeneralTypes.h"
@@ -23,6 +11,9 @@ Crypto_JobType CurrentJobs[10];
 #include "stdbool.h"
 #include "stdio.h"
 
+bool Crypto_ModuleInitialized= FALSE;
+Crypto_JobStateType ObjectsStatus[10] ={CRYPTO_JOBSTATE_IDLE}; //Accessed by object id
+Crypto_JobType* CurrentJobs[10];
 
 
 void Crypto_ReportError(uint8 ApiId, uint8 ErrorId)
@@ -202,7 +193,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
 
     if (ObjectsStatus[objectId] == CRYPTO_JOBSTATE_ACTIVE)
     {
-        if (job == currentJobs[objectId])
+        if (job == CurrentJobs[objectId])
         {
             if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)//#define CRYPTO_OPERATIONMODE_START 0x01
             {
@@ -221,7 +212,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
             if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
             {
                 // Cancel currentJob and start new job
-                currentJobs[objectId] = job;
+                CurrentJobs[objectId] = job;
                 canProcessJob = true;
                 needsReset = true;
                 // Reset buffers, enter ACTIVE state
