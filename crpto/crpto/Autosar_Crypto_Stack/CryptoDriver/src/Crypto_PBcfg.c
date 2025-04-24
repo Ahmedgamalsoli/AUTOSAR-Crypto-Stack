@@ -3,15 +3,14 @@
  *
  *  Created on: Apr 16, 2025
  *      Author: Ahmed Gamal
+ 
+ updated :Ahmed Khalifa
  */
 #include "Crypto.h"
 #include "../include/Crypto_Cfg.h"
 #include <stdbool.h>
-/* PB structure used with Crypto_Init API */
-const Crypto_ConfigType Crypto_Configuration = {
-//                                             DioConf_LED1_PORT_NUM,DioConf_LED1_CHANNEL_NUM,
-//                                             DioConf_SW1_PORT_NUM,DioConf_SW1_CHANNEL_NUM
-                                         };
+
+
 
 // CryptoObject Instantation
 CryptoPrimitive MacVerify_Primitive = {
@@ -37,7 +36,7 @@ CryptoPrimitive MacGenerate_Primitive = {
 };
 
 
-extern CryptoDriverObject CryptoObject_MAC = {
+CryptoDriverObject CryptoObject_MAC = {
     .CryptoDriverObjectId = 0,
     .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
     .CryptoDefaultRandomKeyRef = NULL_PTR,  // not needed for MAC operations
@@ -64,6 +63,26 @@ CryptoKeyType GCM_KeyType = {
 
 CryptoKey CryptoKey1 = {
     .CryptoKeyId = 0,
-    .CryptoKeyNvBlockRef={NULL_PTR},
-    .CryptoKeyTypeRef = {&GCM_KeyElement}
+    .CryptoKeyNvBlockRef=NULL_PTR,
+    .CryptoKeyTypeRef = &GCM_KeyType
+};
+
+
+/* PB structure used with Crypto_Init API */
+const Crypto_ConfigType Crypto_PBConfig = {
+  .NumPrimitives     = CRYPTO_MAX_PRIMITIVES,
+  .PrimitiveRefs     = {
+    &MacGenerate_Primitive,
+    &MacVerify_Primitive
+  },
+
+  .NumDriverObjects  = CRYPTO_MAX_DRIVER_OBJECTS,
+  .DriverObjectRefs  = {
+    &CryptoObject_MAC
+  },
+
+  .NumKeys           = CRYPTO_MAX_KEYS,
+  .KeyRefs           = {
+    &CryptoKey1
+  }
 };

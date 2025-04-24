@@ -17,29 +17,13 @@ extern "C" {
 
 /* ===================[VERSION INFORMATION]================================== */
 
-#define CRYPTO_VERSION_INFO_API     STD_ON
-#define CRYPTO_NUM_PARTITION_REFS   0
-#define CRYPTO_NUM_NV_BLOCK_ARRAY_SIZE       1
-#define CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY 1
-#define CRYPTO_NUM_PRIMITIVE_ALGORITHM_MODE 1
-#define CRYPTO_NUM_PRIMITIVE_ALGORITHM_SECONDARY_FAMILY  1
-#define CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM 1
-#define CRYPTO_NUM_PRIMITIVE_ALGORITHM_MODE_CUSTOM 1
-#define CRYPTO_NUM_PRIMITIVE_ALGORITHM_SECONDARY_FAMILY_CUSTOM 1
-#define CRYPTO_PRIMITIVE_ARRAY_SIZE 1
-#define CRYPTO_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM_ARRAY_SIZE 1
-#define CRYPTO_PRIMITIVE_ALGORITHM_MODE_CUSTOM_ARRAY_SIZE 1
-#define CRYPTO_KEY_TYPE_ARRAY_SIZE 1
-#define CRYPTO_KEY_ELEMENT_ARRAY_SIZE 1
-#define CRYPTO_KEY_ARRAY_SIZE 1
-#define CRYPTO_DRIVER_OBJECTS_ARRAY_SIZE 1
-#define CRYPTO_NUM_PRIMITIVE_REFS 1
-#define CRYPTO_NV_BLOCK_ARRAY_SIZE 1
-#define CRYPTO_PRIMITIVE_ARRAY_SIZE 1
-#define CRYPTO_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM_ARRAY_SIZE 1
-#define CRYPTO_PRIMITIVE_ALGORITHM_MODE_CUSTOM_ARRAY_SIZE 1
+#define CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION    (4U)
+#define CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION    (4U)
+#define CRYPTO_GENERALTYPES_AR_RELEASE_REVISION_VERSION (0U)
 
-
+#define CRYPTO_GENERALTYPES_SW_MAJOR_VERSION            (1U)
+#define CRYPTO_GENERALTYPES_SW_MINOR_VERSION            (0U)
+#define CRYPTO_GENERALTYPES_SW_PATCH_VERSION            (0U)
 
 /* ===================[CHECK VERSION COMPATIBILITY]========================= */
 #if (   (CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION != STD_AR_RELEASE_MAJOR_VERSION) \
@@ -49,249 +33,274 @@ extern "C" {
 
 /* ===================[TYPE DEFINITIONS]==================================== */
 
-
+/* =====================================================================================
+ * Std_ReturnType extensions for Crypto Service Manager (SWS_Csm_91043)
+ * ===================================================================================== */
+#define CRYPTO_E_BUSY               ((Std_ReturnType)0x02u)
+#define CRYPTO_E_ENTROPY_EXHAUSTED ((Std_ReturnType)0x04u)
+#define CRYPTO_E_KEY_READ_FAIL     ((Std_ReturnType)0x06u)
+#define CRYPTO_E_KEY_WRITE_FAIL    ((Std_ReturnType)0x07u)
+#define CRYPTO_E_KEY_NOT_AVAILABLE ((Std_ReturnType)0x08u)
+#define CRYPTO_E_KEY_NOT_VALID     ((Std_ReturnType)0x09u)
+#define CRYPTO_E_KEY_SIZE_MISMATCH ((Std_ReturnType)0x0Au)
+#define CRYPTO_E_JOB_CANCELED      ((Std_ReturnType)0x0Cu)
+#define CRYPTO_E_KEY_EMPTY         ((Std_ReturnType)0x0Du)
+#define CRYPTO_E_CUSTOM_ERROR      ((Std_ReturnType)0x0Eu)
 
 /* =====================================================================================
  * Enumerations
  * ===================================================================================== */
-typedef enum{
-    CRYPTO_KE_FORMAT_BIN_IDENT_PRIVATEKEY_PKCS8 = 0x03,
-    CRYPTO_KE_FORMAT_BIN_IDENT_PUBLICKEY = 0x04,
-    CRYPTO_KE_FORMAT_BIN_OCTET = 0x01,
-    CRYPTO_KE_FORMAT_BIN_RSA_PRIVATEKEY = 0x05,
-    CRYPTO_KE_FORMAT_BIN_RSA_PUBLICKEY = 0x06,
-    CRYPTO_KE_FORMAT_BIN_SHEKEYS = 0x02
-}CryptoKeyElementFormatType;
 
+
+/* [SWS_Csm_01047] Definition of datatype Crypto_AlgorithmFamilyType */
 typedef enum {
-    CRYPTO_RA_ALLOWED = 0x00,        // Key element can be read as plaintext
-    CRYPTO_RA_ENCRYPTED = 0x01,      // Key element can be read encrypted (e.g., SHE Ram-Key export)
-    CRYPTO_RA_INTERNAL_COPY = 0x02,  // Key element can be copied to another key element in the same crypto driver
-    CRYPTO_RA_DENIED = 0x03          // Key element cannot be read from outside the CryptoDriver
-} CryptoKeyElementReadAccessType;
+    CRYPTO_ALGOFAM_NOT_SET       = 0x00,
+    CRYPTO_ALGOFAM_SHA1          = 0x01,
+    CRYPTO_ALGOFAM_SHA2_224      = 0x02,
+    CRYPTO_ALGOFAM_SHA2_256      = 0x03,
+    CRYPTO_ALGOFAM_SHA2_384      = 0x04,
+    CRYPTO_ALGOFAM_SHA2_512      = 0x05,
+    CRYPTO_ALGOFAM_SHA2_512_224  = 0x06,
+    CRYPTO_ALGOFAM_SHA2_512_256  = 0x07,
+    CRYPTO_ALGOFAM_SHA3_224      = 0x08,
+    CRYPTO_ALGOFAM_SHA3_256      = 0x09,
+    CRYPTO_ALGOFAM_SHA3_384      = 0x0a,
+    CRYPTO_ALGOFAM_SHA3_512      = 0x0b,
+    CRYPTO_ALGOFAM_SHAKE128      = 0x0c,
+    CRYPTO_ALGOFAM_SHAKE256      = 0x0d,
+    CRYPTO_ALGOFAM_RIPEMD160     = 0x0e,
+    CRYPTO_ALGOFAM_BLAKE_1_256   = 0x0f,
+    CRYPTO_ALGOFAM_BLAKE_1_512   = 0x10,
+    CRYPTO_ALGOFAM_BLAKE_2S_256  = 0x11,
+    CRYPTO_ALGOFAM_BLAKE_2S_512  = 0x12,
+    CRYPTO_ALGOFAM_3DES          = 0x13,
+    CRYPTO_ALGOFAM_AES           = 0x14,
+    CRYPTO_ALGOFAM_CHACHA        = 0x15,
+    CRYPTO_ALGOFAM_RSA           = 0x16,
+    CRYPTO_ALGOFAM_ED25519       = 0x17,
+    CRYPTO_ALGOFAM_BRAINPOOL     = 0x18,
+    CRYPTO_ALGOFAM_ECCNIST       = 0x19,
+    CRYPTO_ALGOFAM_RNG           = 0x1b,
+    CRYPTO_ALGOFAM_SIPHASH       = 0x1c,
+    CRYPTO_ALGOFAM_ECCANSI       = 0x1e,
+    CRYPTO_ALGOFAM_ECCSEC        = 0x1f,
+    CRYPTO_ALGOFAM_DRBG          = 0x20,
+    CRYPTO_ALGOFAM_FIPS186       = 0x21,
+    CRYPTO_ALGOFAM_PADDING_PKCS7 = 0x22,
+    CRYPTO_ALGOFAM_PADDING_ONEWITHZEROS = 0x23,
+    CRYPTO_ALGOFAM_PBKDF2        = 0x24,
+    CRYPTO_ALGOFAM_KDFX963       = 0x25,
+    CRYPTO_ALGOFAM_DH            = 0x26,
+    CRYPTO_ALGOFAM_SM2           = 0x27,
+    CRYPTO_ALGOFAM_EEA3          = 0x28,
+    CRYPTO_ALGOFAM_SM3           = 0x29,
+    CRYPTO_ALGOFAM_EIA3          = 0x2A,
+    CRYPTO_ALGOFAM_HKDF          = 0x2B,
+    CRYPTO_ALGOFAM_ECDSA         = 0x2C,
+    CRYPTO_ALGOFAM_POLY1305      = 0x2D,
+    CRYPTO_ALGOFAM_X25519        = 0x2E,
+    CRYPTO_ALGOFAM_ECDH          = 0x2F,
+    CRYPTO_ALGOFAM_CUSTOM        = 0xFF
+} Crypto_AlgorithmFamilyType;
 
+
+/* [SWS_Csm_01048] Definition of datatype Crypto_AlgorithmModeType */
 typedef enum {
-    CRYPTO_WA_ALLOWED = 0x00,      // Key element can be read as plaintext
-    CRYPTO_WA_DENIED = 0x03,       // Key element can be read encrypted (e.g., SHE Ram-Key export)
-    CRYPTO_WA_ENCRYPTED = 0x01,    // Key element can be copied to another key element in the same crypto driver
-    CRYPTO_WA_INTERNAL_COPY = 0x02 // Key element cannot be read from outside the CryptoDriver
-} CryptoKeyElementWriteAccessType;
-
-typedef enum{
-    CRYPTO_ALGOMODE_12ROUNDS,
-    CRYPTO_ALGOMODE_20ROUNDS,
-    CRYPTO_ALGOMODE_8ROUNDS,
-    CRYPTO_ALGOMODE_AESKEYWRAP,
-    CRYPTO_ALGOMODE_CBC,
-    CRYPTO_ALGOMODE_CFB,
-    CRYPTO_ALGOMODE_CMAC,
-    CRYPTO_ALGOMODE_CTR,
-    CRYPTO_ALGOMODE_CTRDRBG,
-    CRYPTO_ALGOMODE_CUSTOM,
-    CRYPTO_ALGOMODE_ECB,
-    CRYPTO_ALGOMODE_GCM,
-    CRYPTO_ALGOMODE_GMAC,
-    CRYPTO_ALGOMODE_HMAC,
-    CRYPTO_ALGOMODE_NOT_SET,
-    CRYPTO_ALGOMODE_OFB,
-    CRYPTO_ALGOMODE_PXXXR,
-    CRYPTO_ALGOMODE_RSAES_OAEP,
-    CRYPTO_ALGOMODE_RSAES_PKCS1_v1_5,
-    CRYPTO_ALGOMODE_RSASSA_PKCS1_v1_5,
-    CRYPTO_ALGOMODE_RSASSA_PSS,
-    CRYPTO_ALGOMODE_SIPHASH_2_4,
-    CRYPTO_ALGOMODE_SIPHASH_4_8,
-    CRYPTO_ALGOMODE_XTS
-}CryptoPrimitiveAlgorithmModeType;
-
-typedef enum{
-    CRYPTO_ALGOFAM_3DES,
-    CRYPTO_ALGOFAM_AES,
-    CRYPTO_ALGOFAM_BLAKE_1_256,
-    CRYPTO_ALGOFAM_BLAKE_1_512,
-    CRYPTO_ALGOFAM_BLAKE_2s_256,
-    CRYPTO_ALGOFAM_BLAKE_2s_512,
-    CRYPTO_ALGOFAM_BRAINPOOL,
-    CRYPTO_ALGOFAM_CHACHA,
-    CRYPTO_ALGOFAM_CUSTOM,
-    CRYPTO_ALGOFAM_DH,
-    CRYPTO_ALGOFAM_DRBG,
-    CRYPTO_ALGOFAM_ECCANSI,
-    CRYPTO_ALGOFAM_ECCNIST,
-    CRYPTO_ALGOFAM_ECCSEC,
-    CRYPTO_ALGOFAM_ECDH,
-    CRYPTO_ALGOFAM_ECDSA,
-    CRYPTO_ALGOFAM_ED25519,
-    CRYPTO_ALGOFAM_EEA3,
-    CRYPTO_ALGOFAM_EIA3,
-    CRYPTO_ALGOFAM_FIPS186,
-    CRYPTO_ALGOFAM_HKDF,
-    CRYPTO_ALGOFAM_KDFX963,
-    CRYPTO_ALGOFAM_NOT_SET,
-    CRYPTO_ALGOFAM_PADDING_ONEWITHZEROS,
-    CRYPTO_ALGOFAM_PADDING_PKCS7,
-    CRYPTO_ALGOFAM_PBKDF2,
-    CRYPTO_ALGOFAM_POLY1305,
-    CRYPTO_ALGOFAM_RIPEMD160,
-    CRYPTO_ALGOFAM_RNG,
-    CRYPTO_ALGOFAM_RSA,
-    CRYPTO_ALGOFAM_SHA1,
-    CRYPTO_ALGOFAM_SHA2_224,
-    CRYPTO_ALGOFAM_SHA2_256,
-    CRYPTO_ALGOFAM_SHA2_384,
-    CRYPTO_ALGOFAM_SHA2_512,
-    CRYPTO_ALGOFAM_SHA2_512_224,
-    CRYPTO_ALGOFAM_SHA2_512_256,
-    CRYPTO_ALGOFAM_SHA3_224,
-    CRYPTO_ALGOFAM_SHA3_256,
-    CRYPTO_ALGOFAM_SHA3_384,
-    CRYPTO_ALGOFAM_SHA3_512,
-    CRYPTO_ALGOFAM_SHAKE128,
-    CRYPTO_ALGOFAM_SHAKE256,
-    CRYPTO_ALGOFAM_SIPHASH,
-    CRYPTO_ALGOFAM_SM2,
-    CRYPTO_ALGOFAM_SM3,
-    CRYPTO_ALGOFAM_X25519
-}CryptoPrimitiveAlgorithmFamilyType;
+    CRYPTO_ALGOMODE_NOT_SET         = 0x00,
+    CRYPTO_ALGOMODE_ECB             = 0x01,
+    CRYPTO_ALGOMODE_CBC             = 0x02,
+    CRYPTO_ALGOMODE_CFB             = 0x03,
+    CRYPTO_ALGOMODE_OFB             = 0x04,
+    CRYPTO_ALGOMODE_CTR             = 0x05,
+    CRYPTO_ALGOMODE_GCM             = 0x06,
+    CRYPTO_ALGOMODE_XTS             = 0x07,
+    CRYPTO_ALGOMODE_RSAES_OAEP      = 0x08,
+    CRYPTO_ALGOMODE_RSAES_PKCS1_v1_5 = 0x09,
+    CRYPTO_ALGOMODE_RSASSA_PSS      = 0x0a,
+    CRYPTO_ALGOMODE_RSASSA_PKCS1_v1_5 = 0x0b,
+    CRYPTO_ALGOMODE_8ROUNDS         = 0x0c,
+    CRYPTO_ALGOMODE_12ROUNDS        = 0x0d,
+    CRYPTO_ALGOMODE_20ROUNDS        = 0x0e,
+    CRYPTO_ALGOMODE_HMAC            = 0x0f,
+    CRYPTO_ALGOMODE_CMAC            = 0x10,
+    CRYPTO_ALGOMODE_GMAC            = 0x11,
+    CRYPTO_ALGOMODE_CTRDRBG         = 0x12,
+    CRYPTO_ALGOMODE_SIPHASH_2_4     = 0x13,
+    CRYPTO_ALGOMODE_SIPHASH_4_8     = 0x14,
+    CRYPTO_ALGOMODE_PXXKDF1         = 0x15,
+    CRYPTO_ALGOMODE_AESKEYWRAP      = 0x16,
+    CRYPTO_ALGOMODE_CUSTOM          = 0xFF
+} Crypto_AlgorithmModeType;
 
 
-typedef enum{
-    CRYPTO_HASH = 0x00,
-    CRYPTO_MACGENERATE = 0x01,
-    CRYPTO_MACVERIFY = 0x02,
-    CRYPTO_ENCRYPT = 0x03,
-    CRYPTO_DECRYPT = 0x04,
-    CRYPTO_AEADENCRYPT = 0x05,
-    CRYPTO_AEADDECRYPT = 0x06,
-    CRYPTO_SIGNATUREGENERATE = 0x07,
-    CRYPTO_SIGNATUREVERIFY = 0x08,
-    CRYPTO_RANDOMGENERATE = 0x0B,
-    CRYPTO_RANDOMSEED = 0x0C,
-    CRYPTO_KEYGENERATE = 0x0D,
-    CRYPTO_KEYDERIVE = 0x0E,
-    CRYPTO_KEYEXCHANGECALCPUBVAL = 0x0F,
-    CRYPTO_KEYEXCHANGECALCSECRET = 0x10,
-    CRYPTO_KEYWRAP = 0x11,
-    CRYPTO_KEYUNWRAP = 0x12,
-    CRYPTO_KEYSETVALID = 0x13,
-    CRYPTO_KEYSETINVALID = 0x14,
-    CUSTOM_SERVICE = 0x15
-}CryptoPrimitiveServiceType;
-
-typedef enum{
-    CRYPTO_NB_BLOCK_DEFERRED= 0x01,
-    CRYPTO_NB_BLOCK_IMMEDIATE= 0x02,
-}CryptoNvBlockMode;
+/* [SWS_Csm_91024] Definition of datatype Crypto_InputOutputRedirectionConfig
+ Type */
+typedef enum {
+    CRYPTO_REDIRECT_CONFIG_PRIMARY_INPUT   = 0x01,
+    CRYPTO_REDIRECT_CONFIG_SECONDARY_INPUT = 0x02,
+    CRYPTO_REDIRECT_CONFIG_TERTIARY_INPUT  = 0x04,
+    CRYPTO_REDIRECT_CONFIG_PRIMARY_OUTPUT  = 0x10,
+    CRYPTO_REDIRECT_CONFIG_SECONDARY_OUTPUT= 0x20
+} Crypto_InputOutputRedirectionConfigType;
 
 
-typedef struct{
-    uint8 CryptoPrimitiveAlgorithmFamilyCustomId; // The custom value of this algorithm family
-}CryptoPrimitiveAlgorithmFamilyCustom;
-
-typedef struct{
-    uint8 CryptoPrimitiveAlgorithmModeCustomId; // The custom value of this algorithm mode
-}CryptoPrimitiveAlgorithmModeCustom;
-
-typedef struct{
-    CryptoPrimitiveAlgorithmFamilyType CryptoPrimitiveAlgorithmFamily[CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY];
-    CryptoPrimitiveAlgorithmModeType CryptoPrimitiveAlgorithmMode[CRYPTO_NUM_PRIMITIVE_ALGORITHM_MODE];
-    CryptoPrimitiveAlgorithmFamilyType CryptoPrimitiveAlgorithmSecondaryFamily[CRYPTO_NUM_PRIMITIVE_ALGORITHM_SECONDARY_FAMILY]; // Determines the algorithm family used for the crypto service
-    CryptoPrimitiveServiceType CryptoPrimitiveService;
-    boolean CryptoPrimitiveSupportContext;
-    CryptoPrimitiveAlgorithmFamilyCustom*  CryptoPrimitiveAlgorithmFamilyCustomRef[CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM];
-    CryptoPrimitiveAlgorithmModeCustom* CryptoPrimitiveAlgorithmModeCustomRef[CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM]; // Determines the algorithm mode used for the crypto service
-    CryptoPrimitiveAlgorithmFamilyCustom* CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef[CRYPTO_NUM_PRIMITIVE_ALGORITHM_SECONDARY_FAMILY_CUSTOM];
-}CryptoPrimitive;
-
-typedef struct{
-    boolean CryptoKeyElementAllowPartialAccess;  //Enable or disable writing and reading the key element with data smaller than the size of the element.
-    CryptoKeyElementFormatType CryptoKeyElementFormat; // Enable or disable writing and reading the key element with data smaller than the size of the element.
-    uint32 CryptoKeyElementId; // Defines the format for the key element. This is the format used to provide or extract the key data from the driver.
-    const char *CryptoKeyElementInitValue; // Value which will be used to fill the key element during startup
-    boolean CryptoKeyElementPersist; //
-    CryptoKeyElementReadAccessType CryptoKeyElementReadAccess; //
-    uint32 CryptoKeyElementSize; // Maximum Size size of a CRYPTO key element in bytes
-    CryptoKeyElementWriteAccessType CryptoKeyElementWriteAccess; //
-}CryptoKeyElement;
-
-typedef struct{
-    CryptoKeyElement* CryptoKeyElementArray[CRYPTO_KEY_ELEMENT_ARRAY_SIZE];
-}CryptoKeyType;
-
-/*Container to configure key storage in NVM*/
-typedef struct{
-    uint16 CryptoNvBlockFailedRetries; //Number of retries to request an NVM service operation.
-    CryptoNvBlockMode CryptoNvBlockProcessing;
-    //NvMBlockDescriptor* CryptoNvBlockDescriptorRef; //Reference to an NvM block descriptor
-}CryptoNvBlock;
+/* [SWS_Csm_01028] Definition of datatype Crypto_JobStateType ⌈ */
+typedef enum {
+    CRYPTO_JOBSTATE_IDLE   = 0x00,  // Job is in the state "idle". This state is reached after Csm_Init() or when the "Finish" state is finished.
+    CRYPTO_JOBSTATE_ACTIVE = 0x01   // Job is in the state "active". There was already some input or there are intermediate results.
+                                    // This state is reached when the "update" or "start" operation finishes.
+} Crypto_JobStateType;
 
 
-typedef struct{
-    uint32 CryptoKeyId; // Identifier of the CRYPTO Key
-    const CryptoNvBlock* CryptoKeyNvBlockRef; // Reference to the NV block where the persistent key elements of this key shall be stored to.
-    const CryptoKeyType* CryptoKeyTypeRef; // Refers to a pointer in the CRYPTO to a CryptoKeyType. The CryptoKeyType provides the information on which key elements are contained in a CryptoKey.
-}CryptoKey;
+/* [SWS_Csm_01031] Definition of datatype Crypto_ServiceInfoType ⌈*/
+typedef enum {
+    CRYPTO_HASH                     = 0x00,  /* Hash Service */
+    CRYPTO_MACGENERATE              = 0x01,  /* MacGenerate Service */
+    CRYPTO_MACVERIFY                = 0x02,  /* MacVerify Service */
+    CRYPTO_ENCRYPT                  = 0x03,  /* Encrypt Service */
+    CRYPTO_DECRYPT                  = 0x04,  /* Decrypt Service */
+    CRYPTO_AEADENCRYPT              = 0x05,  /* AEADEncrypt Service */
+    CRYPTO_AEADDECRYPT              = 0x06,  /* AEADDecrypt Service */
+    CRYPTO_SIGNATUREGENERATE        = 0x07,  /* SignatureGenerate Service */
+    CRYPTO_SIGNATUREVERIFY          = 0x08,  /* SignatureVerify Service */
+    CRYPTO_RANDOMGENERATE           = 0x09,  /* RandomGenerate Service */
+    CRYPTO_RANDOMSEED               = 0x10,  /* RandomSeed Service */
+    CRYPTO_KEYGENERATE              = 0x10,  /* KeyGenerate Service */
+    CRYPTO_KEYDERIVE                = 0x10,  /* KeyDerive Service */
+    CRYPTO_KEYEXCHANGE_CALCPUBVAL   = 0x10,  /* KeyExchangeCalcPubVal Service */
+    CRYPTO_KEYEXCHANGE_CALCSECRET   = 0x10,  /* KeyExchangeCalcSecret Service */
+    CRYPTO_KEYSETVALID              = 0x13,  /* KeySetValid Service */
+    CRYPTO_KEYSETINVALID            = 0x14,  /* KeySetInvalid Service */
+    CRYPTO_CUSTOM_SERVICE           = 0x15,  /* Custom service job */
+    CRYPTO_KEYWRAP                  = 0x16,  /* KeyWrap Service */
+    CRYPTO_KEYUNWRAP                = 0x17   /* KeyUnwrap Service */
+} Crypto_ServiceInfoType;
 
 
-typedef struct{
-    uint32 CryptoDriverObjectId; // Identifier of the Crypto Driver Object. The Crypto Driver Object offers different crypto primitives.
-    uint32 CryptoQueueSize; // Size of the queue in the CryptoDriver. Defines the maximum number of jobs in the CryptoDriverObject queue. If it is set to 0, queueing is disabled in the CryptoDriverObject.
-    CryptoKey* CryptoDefaultRandomKeyRef; //This is a reference to the CryptoKey that is used by the CryptoDefaultRandomPrimitiveRef. The key contains key elements that are necessary to seed the random number generator. 
-    CryptoPrimitive* CryptoDefaultRandomPrimitiveRef;// This is a reference to a primitive that configures a default random number generator. If a CryptoDriver object needs to perform a crypto primitive that requires a random number generator, but the configuration of this primitive does not provide a parameter for a random number generator, then this default random number generator shall be used.
-    //EcucPartition* CryptoDriverObjectEcucPartitionRef;
-    CryptoPrimitive* CryptoPrimitiveRef[CRYPTO_NUM_PRIMITIVE_REFS];
+/*
+ * Definition of ImplementationDataType Crypto_OperationModeType
+ * [SWS_Csm_01029]
+ */
+typedef enum {
+    CRYPTO_OPERATIONMODE_START = 0x01,           /**< Start: Reset job state. */
+    CRYPTO_OPERATIONMODE_UPDATE = 0x02,          /**< Update: Calculate intermediate results. */
+    CRYPTO_OPERATIONMODE_STREAMSTART = 0x03,     /**< Stream Start: Mix of Start and Update. */
+    CRYPTO_OPERATIONMODE_FINISH = 0x04,          /**< Finish: Finalize calculations. */
+    CRYPTO_OPERATIONMODE_SINGLECALL = 0x07,      /**< Single Call: Start, Update, and Finish combined. */
+    CRYPTO_OPERATIONMODE_SAVE_CONTEXT = 0x08,    /**< Save operation context. */
+    CRYPTO_OPERATIONMODE_RESTORE_CONTEXT = 0x10  /**< Restore previously saved context. */
+} Crypto_OperationModeType;
 
-}CryptoDriverObject;
 
-typedef struct{
-    CryptoDriverObject* CryptoDriverObjectArray[CRYPTO_DRIVER_OBJECTS_ARRAY_SIZE];
-}CryptoDriverObjects;
+/*
+ * Definition of ImplementationDataType Crypto_VerifyResultType
+ * [SWS_Csm_01024]
+ */
+typedef enum {
+    CRYPTO_E_VER_OK = 0x00,         /**< Verification successful (true). */
+    CRYPTO_E_VER_NOT_OK = 0x01      /**< Verification failed (false). */
+} Crypto_VerifyResultType;
 
-typedef struct{
-    boolean CryptoDevErrorDetect; // Switches the development error detection and notification on or off.
-    uint8 CryptoInstanceId; // This ID is used to distinguish between multiple CryptoDriver instances in case more than one driver is used in the same ECU
-    const uint32* CryptoMainFunctionPeriod; // Specifies the period of main function Crypto_MainFunction in seconds.
-    boolean CryptoVersionInfoApi;// Pre-processor switch to enable and disable availability of the API Crypto_GetVersionInfo().
-    //const EcucPartitionRef* CryptoEcucPartitionRef[CRYPTO_NUM_PARTITION_REFS]; // Maps the Crypto driver to zero or multiple ECUC partitions to make the modules API available in this partition.
-}CryptoGeneral;
+
+/* [SWS_Csm_91026] Definition of datatype Crypto_JobRedirectionInfoType  */
+typedef struct {
+    uint8 redirectionConfig;  /* Bit structure indicating buffers to redirect (Crypto_inputOutputRedirectionConfigType values combined with OR) */
+    uint32 inputKeyId;        /* Identifier of the key used as input */
+    uint32 inputKeyElementId; /* Identifier of the key element used as input */
+    uint32 secondaryinputKeyId;       /* Identifier of the key used as secondary input */
+    uint32 secondaryinputKeyElementId; /* Identifier of the key element used as secondary input */
+    uint32 tertiaryinputKeyId;        /* Identifier of the key used as tertiary input */
+    uint32 tertiaryinputKeyElementId; /* Identifier of the key element used as tertiary input */
+    uint32 outputKeyId;       /* Identifier of the key used as output */
+    uint32 outputKeyElementId; /* Identifier of the key element used as output */
+    uint32 secondaryOutputKeyId;      /* Identifier of the key used as secondary output */
+    uint32 secondaryOutputKeyElementId; /* Identifier of the key element used as secondary output */
+} Crypto_JobRedirectionInfoType;
+
+
+/* Algorithm configuration structure. Available via Crypto_GeneralTypes.h */
+typedef struct {
+    Crypto_AlgorithmFamilyType family;          /* The family of the algorithm */
+    Crypto_AlgorithmFamilyType secondaryFamily; /* The secondary family of the algorithm (if applicable) */
+    uint32 keyLength;                           /* Key length in bits for the algorithm */
+    Crypto_AlgorithmModeType mode;              /* Operation mode of the algorithm */
+} Crypto_AlgorithmInfoType;
+
+
+/* Processing type enumeration. Available via Crypto_GeneralTypes.h */
+typedef enum {
+    CRYPTO_PROCESSING_ASYNC = 0x00,  /* Asynchronous job processing */
+    CRYPTO_PROCESSING_SYNC  = 0x01   /* Synchronous job processing */
+} Crypto_ProcessingType;
+
+
+/* Primitive information structure. Available via Crypto_GeneralTypes.h */
+typedef struct {
+    const Crypto_ServiceInfoType service;   /* Service type (e.g., Encrypt/Decrypt) */
+    const Crypto_AlgorithmInfoType algorithm; /* Algorithm configuration */
+} Crypto_PrimitiveInfoType;
 
 
 
 
-typedef struct{
-CryptoKeyElement* CryptoKeyElementArray[CRYPTO_KEY_ELEMENT_ARRAY_SIZE];
-}CryptoKeyElements;
+/* [SWS_Csm_01009] Definition of datatype Crypto_JobPrimitiveInputOutputType */
+
+typedef struct {
+    const uint8* inputPtr;                     // Pointer to the input data
+    uint32 inputLength;                        // Contains the input length in bytes
+
+    const uint8* secondaryInputPtr;            // Pointer to the secondary input data (for MacVerify, SignatureVerify)
+    uint32 secondaryInputLength;               // Contains the secondary input length in bits or bytes
+
+    const uint8* tertiaryInputPtr;             // Pointer to the tertiary input data (for MacVerify, SignatureVerify)
+    uint32 tertiaryInputLength;                // Contains the tertiary input length in bytes
+
+    uint8* outputPtr;                          // Pointer to the output data
+    uint32* outputLengthPtr;                   // Pointer to memory location containing output length in bytes
+
+    uint8* secondaryOutputPtr;                 // Pointer to the secondary output data
+    uint32* secondaryOutputLengthPtr;          // Pointer to memory location containing secondary output length in bytes
+
+    Crypto_VerifyResultType* verifyPtr;        // Output pointer to memory location holding a verify result
+
+    Crypto_OperationModeType mode;             // Indicator of the mode(s)/operation(s) to be performed
+
+    uint32 cryIfKeyId;                         // Key ID to be used in the Crypto Interface
+    
+    uint32 targetCryIfKeyId;                   // Holds the target CryIf key id for key operation services.
+
+} Crypto_JobPrimitiveInputOutputType;
 
 
-typedef struct{
-    CryptoKeyType CryptokeyTypeArray[CRYPTO_KEY_TYPE_ARRAY_SIZE];
-}CryptoKeyTypes;
 
 
+/* Structure containing job-specific primitive information. Available via Crypto_GeneralTypes.h */
+typedef struct {
+    uint32 callbackId;        /* Internal callback function identifier (called when service completes) */
+    const Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
+    uint32 crylfKeyId;        /* Identifier of the Crylf key used for the operation */
+    Crypto_ProcessingType processingType; /* Synchronous/Asynchronous behavior selector (CRYPTO_PROCESSING_SYNC/ASYNC) */
+} Crypto_JobPrimitiveInfoType;
 
 
-typedef struct{
-    CryptoKey* CryptoKeyArray[CRYPTO_KEY_ARRAY_SIZE];
-}CryptoKeys;
+/* [SWS_Csm_01013] Definition of datatype Crypto_JobType ⌈ */
+typedef struct {
+    uint32 jobId;  // Identifier for the job structure
 
-typedef struct{
-    CryptoNvBlock* CryptoNvBlockArray[CRYPTO_NV_BLOCK_ARRAY_SIZE];
-}CryptoNvStorage;
+    Crypto_JobStateType jobState;  // Determines the current job state
 
+    Crypto_JobPrimitiveInputOutputType jobPrimitiveInputOutput;  // Structure containing input and output info depending on the job and primitive
 
+    const Crypto_JobPrimitiveInfoType* jobPrimitiveInfo;  // Pointer to structure with additional info for the job and primitive
 
-typedef struct{
-    CryptoNvBlock* CryptoNvBlockArray[CRYPTO_NUM_NV_BLOCK_ARRAY_SIZE]; // The custom value of this algorithm mode
-}CryptNvStorage;
+    Crypto_JobRedirectionInfoType* jobRedirectionInfoRef;  // Pointer to structure on key usage in jobs
 
+    uint32 cryptoKeyId;  // Crypto Driver key ID (written by Crypto Interface)
 
+    uint32 targetCryptoKeyId;  // Target Crypto Driver key ID (written by Crypto Interface)
 
-typedef struct{
-    CryptoPrimitive* CryptoPrimitiveArray[CRYPTO_PRIMITIVE_ARRAY_SIZE];
-    CryptoPrimitiveAlgorithmFamilyCustom* CryptoPrimitiveAlgorithmFamilyCustomArray[CRYPTO_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM_ARRAY_SIZE];
-    CryptoPrimitiveAlgorithmModeCustom* CryptoPrimitiveAlgorithmModeCustomArray[CRYPTO_PRIMITIVE_ALGORITHM_MODE_CUSTOM_ARRAY_SIZE] ;
-}CryptoPrimitives;
-
+    const uint32 jobPriority;  // Importance of the job
+} Crypto_JobType;
 
 
 
@@ -306,4 +315,3 @@ typedef struct{
 #endif
 
 #endif /* CRYPTO_GENERALTYPES_H */
-

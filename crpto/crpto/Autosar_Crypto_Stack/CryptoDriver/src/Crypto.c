@@ -15,11 +15,82 @@ bool Crypto_ModuleInitialized= FALSE;
 Crypto_JobStateType ObjectsStatus[10] ={CRYPTO_JOBSTATE_IDLE}; //Accessed by object id
 Crypto_JobType CurrentJobs[10];
 
-/* Function for Crypto Initialization API */
-void Crypto_Init (const Crypto_ConfigType* configPtr)
+
+#include "../include/Crypto.h"
+#include "../include/Crypto_Cfg.h"
+#include "../include/Crypto_GeneralTypes.h"
+#include "../include/Std_Types.h"
+#include "stdbool.h"
+#include "stdio.h"
+
+
+
+void Crypto_ReportError(uint8 ApiId, uint8 ErrorId)
 {
-    Crypto_ModuleInitialized = true;
+    printf("Crypto Error - API ID: 0x%02X, Error ID: 0x%02X\n",
+           (unsigned)ApiId,
+           (unsigned)ErrorId);
 }
+
+
+/* Global pointer to the active configuration */
+static const Crypto_ConfigType* Crypto_GlobalConfigPtr = NULL_PTR;
+
+/* Tracks each key’s validity (0 = valid, 1 = invalid) */
+static uint8 Crypto_KeyState[CRYPTO_MAX_KEYS];
+
+
+
+/**
+ * @brief   Initialize the Crypto driver.
+ * @param   configPtr  Pointer to the post-build configuration (e.g. &Crypto_PBConfig)
+ *                    SHALL always be non-NULL
+ * @sws     SWS_Crypto_00045  Report CRYPTO_E_INIT_FAILED on any init failure
+ * @sws     SWS_Crypto_00198  Mark any key missing in config as invalid
+ */
+void Crypto_Init(const Crypto_ConfigType* configPtr)
+{
+    printf("11111Hello, World!\n");
+
+    boolean initFailed = FALSE;
+
+    /* 1) Validate the passed-in configPtr */
+    if (configPtr == NULL_PTR) {
+        initFailed = TRUE;
+    } else {
+        Crypto_GlobalConfigPtr = configPtr;
+    }
+
+    /* 2) Initialize Driver Objects */
+    if (Crypto_GlobalConfigPtr != NULL_PTR) {
+        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumDriverObjects; ++i) {
+            if (Crypto_GlobalConfigPtr->DriverObjectRefs[i] == NULL_PTR) {
+                initFailed = TRUE;
+            }
+        }
+    }
+
+    /* 3) Initialize Keys (no NVM: just check presence) */
+    if (Crypto_GlobalConfigPtr != NULL_PTR) {
+        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumKeys; ++i) {
+            if (Crypto_GlobalConfigPtr->KeyRefs[i] == NULL_PTR) {
+                Crypto_KeyState[i] = KEY_STATE_INVALID;
+                initFailed = TRUE;
+            } else {
+                Crypto_KeyState[i] = KEY_STATE_VALID;
+            }
+        }
+    }
+
+    /* 4) Report overall init failure if any sub-step failed */
+    if (initFailed) {
+        Crypto_ReportError(CRYPTO_INIT_API_ID, CRYPTO_E_INIT_FAILED);
+
+    }
+ Crypto_ModuleInitialized= TRUE;
+
+}
+
 
 /* Function for Crypto Get Version Info API */
 #if (CRYPTO_VERSION_INFO_API == STD_ON)
