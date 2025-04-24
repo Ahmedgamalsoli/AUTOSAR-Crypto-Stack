@@ -13,7 +13,7 @@
 
 bool Crypto_ModuleInitialized= FALSE;
 Crypto_JobStateType ObjectsStatus[10] ={CRYPTO_JOBSTATE_IDLE}; //Accessed by object id
-
+Crypto_JobType CurrentJobs[10];
 
 /* Function for Crypto Initialization API */
 void Crypto_Init (const Crypto_ConfigType* configPtr)
@@ -131,7 +131,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
 
     if (ObjectsStatus[objectId] == CRYPTO_JOBSTATE_ACTIVE)
     {
-        if (job == currentJob)
+        if (job == currentJobs[objectId])
         {
             if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)//#define CRYPTO_OPERATIONMODE_START 0x01
             {
@@ -144,18 +144,13 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
                 canProcessJob = true;
                 needsReset = false;
             }
-			else //Finish Op-Flag
-			{
-				//finalize (Note : in case of finish, Don't forget to go to idle state and to clear currentJob)
-				
-			}
         }
         else // job != currentJob
         {
             if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
             {
                 // Cancel currentJob and start new job
-                currentJob = job;
+                currentJobs[objectId] = job;
                 canProcessJob = true;
                 needsReset = true;
                 // Reset buffers, enter ACTIVE state
