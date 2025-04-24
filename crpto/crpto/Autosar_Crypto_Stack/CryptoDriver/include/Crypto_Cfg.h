@@ -16,6 +16,10 @@ extern "C" {
 #include "Std_Types.h"
 
 /* ===================[VERSION INFORMATION]================================== */
+#define CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION    (4U)
+#define CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION    (4U)
+#define CRYPTO_GENERALTYPES_AR_RELEASE_REVISION_VERSION (0U)
+
 
 #define CRYPTO_VERSION_INFO_API     STD_ON
 #define CRYPTO_NUM_PARTITION_REFS   0
@@ -47,6 +51,15 @@ extern "C" {
 #error "AutoSAR version mismatch between Crypto_GeneralTypes.h and Std_Types.h"
 #endif
 
+
+/*----------------------------------------------------------------------------*/
+/*--- PBCFG Sizing Macros – keep these in sync with your instantiation below */
+/*----------------------------------------------------------------------------*/
+#define CRYPTO_MAX_PRIMITIVES       (2u)
+#define CRYPTO_MAX_DRIVER_OBJECTS   (1u)
+#define CRYPTO_MAX_KEYS             (1u)
+
+
 /* ===================[TYPE DEFINITIONS]==================================== */
 
 
@@ -77,106 +90,106 @@ typedef enum {
     CRYPTO_WA_INTERNAL_COPY = 0x02 // Key element cannot be read from outside the CryptoDriver
 } CryptoKeyElementWriteAccessType;
 
-typedef enum{
-    CRYPTO_ALGOMODE_12ROUNDS,
-    CRYPTO_ALGOMODE_20ROUNDS,
-    CRYPTO_ALGOMODE_8ROUNDS,
-    CRYPTO_ALGOMODE_AESKEYWRAP,
-    CRYPTO_ALGOMODE_CBC,
-    CRYPTO_ALGOMODE_CFB,
-    CRYPTO_ALGOMODE_CMAC,
-    CRYPTO_ALGOMODE_CTR,
-    CRYPTO_ALGOMODE_CTRDRBG,
-    CRYPTO_ALGOMODE_CUSTOM,
-    CRYPTO_ALGOMODE_ECB,
-    CRYPTO_ALGOMODE_GCM,
-    CRYPTO_ALGOMODE_GMAC,
-    CRYPTO_ALGOMODE_HMAC,
-    CRYPTO_ALGOMODE_NOT_SET,
-    CRYPTO_ALGOMODE_OFB,
-    CRYPTO_ALGOMODE_PXXXR,
-    CRYPTO_ALGOMODE_RSAES_OAEP,
-    CRYPTO_ALGOMODE_RSAES_PKCS1_v1_5,
-    CRYPTO_ALGOMODE_RSASSA_PKCS1_v1_5,
-    CRYPTO_ALGOMODE_RSASSA_PSS,
-    CRYPTO_ALGOMODE_SIPHASH_2_4,
-    CRYPTO_ALGOMODE_SIPHASH_4_8,
-    CRYPTO_ALGOMODE_XTS
-}CryptoPrimitiveAlgorithmModeType;
+//typedef enum{
+//    CRYPTO_ALGOMODE_12ROUNDS,
+//    CRYPTO_ALGOMODE_20ROUNDS,
+//    CRYPTO_ALGOMODE_8ROUNDS,
+//    CRYPTO_ALGOMODE_AESKEYWRAP,
+//    CRYPTO_ALGOMODE_CBC,
+//    CRYPTO_ALGOMODE_CFB,
+//    CRYPTO_ALGOMODE_CMAC,
+//    CRYPTO_ALGOMODE_CTR,
+//    CRYPTO_ALGOMODE_CTRDRBG,
+//    CRYPTO_ALGOMODE_CUSTOM,
+//    CRYPTO_ALGOMODE_ECB,
+//    CRYPTO_ALGOMODE_GCM,
+//    CRYPTO_ALGOMODE_GMAC,
+//    CRYPTO_ALGOMODE_HMAC,
+//    CRYPTO_ALGOMODE_NOT_SET,
+//    CRYPTO_ALGOMODE_OFB,
+//    CRYPTO_ALGOMODE_PXXXR,
+//    CRYPTO_ALGOMODE_RSAES_OAEP,
+//    CRYPTO_ALGOMODE_RSAES_PKCS1_v1_5,
+//    CRYPTO_ALGOMODE_RSASSA_PKCS1_v1_5,
+//    CRYPTO_ALGOMODE_RSASSA_PSS,
+//    CRYPTO_ALGOMODE_SIPHASH_2_4,
+//    CRYPTO_ALGOMODE_SIPHASH_4_8,
+//    CRYPTO_ALGOMODE_XTS
+//}CryptoPrimitiveAlgorithmModeType;
 
-typedef enum{
-    CRYPTO_ALGOFAM_3DES,
-    CRYPTO_ALGOFAM_AES,
-    CRYPTO_ALGOFAM_BLAKE_1_256,
-    CRYPTO_ALGOFAM_BLAKE_1_512,
-    CRYPTO_ALGOFAM_BLAKE_2s_256,
-    CRYPTO_ALGOFAM_BLAKE_2s_512,
-    CRYPTO_ALGOFAM_BRAINPOOL,
-    CRYPTO_ALGOFAM_CHACHA,
-    CRYPTO_ALGOFAM_CUSTOM,
-    CRYPTO_ALGOFAM_DH,
-    CRYPTO_ALGOFAM_DRBG,
-    CRYPTO_ALGOFAM_ECCANSI,
-    CRYPTO_ALGOFAM_ECCNIST,
-    CRYPTO_ALGOFAM_ECCSEC,
-    CRYPTO_ALGOFAM_ECDH,
-    CRYPTO_ALGOFAM_ECDSA,
-    CRYPTO_ALGOFAM_ED25519,
-    CRYPTO_ALGOFAM_EEA3,
-    CRYPTO_ALGOFAM_EIA3,
-    CRYPTO_ALGOFAM_FIPS186,
-    CRYPTO_ALGOFAM_HKDF,
-    CRYPTO_ALGOFAM_KDFX963,
-    CRYPTO_ALGOFAM_NOT_SET,
-    CRYPTO_ALGOFAM_PADDING_ONEWITHZEROS,
-    CRYPTO_ALGOFAM_PADDING_PKCS7,
-    CRYPTO_ALGOFAM_PBKDF2,
-    CRYPTO_ALGOFAM_POLY1305,
-    CRYPTO_ALGOFAM_RIPEMD160,
-    CRYPTO_ALGOFAM_RNG,
-    CRYPTO_ALGOFAM_RSA,
-    CRYPTO_ALGOFAM_SHA1,
-    CRYPTO_ALGOFAM_SHA2_224,
-    CRYPTO_ALGOFAM_SHA2_256,
-    CRYPTO_ALGOFAM_SHA2_384,
-    CRYPTO_ALGOFAM_SHA2_512,
-    CRYPTO_ALGOFAM_SHA2_512_224,
-    CRYPTO_ALGOFAM_SHA2_512_256,
-    CRYPTO_ALGOFAM_SHA3_224,
-    CRYPTO_ALGOFAM_SHA3_256,
-    CRYPTO_ALGOFAM_SHA3_384,
-    CRYPTO_ALGOFAM_SHA3_512,
-    CRYPTO_ALGOFAM_SHAKE128,
-    CRYPTO_ALGOFAM_SHAKE256,
-    CRYPTO_ALGOFAM_SIPHASH,
-    CRYPTO_ALGOFAM_SM2,
-    CRYPTO_ALGOFAM_SM3,
-    CRYPTO_ALGOFAM_X25519
-}CryptoPrimitiveAlgorithmFamilyType;
+//typedef enum{
+//    CRYPTO_ALGOFAM_3DES,
+//    CRYPTO_ALGOFAM_AES,
+//    CRYPTO_ALGOFAM_BLAKE_1_256,
+//    CRYPTO_ALGOFAM_BLAKE_1_512,
+//    CRYPTO_ALGOFAM_BLAKE_2s_256,
+//    CRYPTO_ALGOFAM_BLAKE_2s_512,
+//    CRYPTO_ALGOFAM_BRAINPOOL,
+//    CRYPTO_ALGOFAM_CHACHA,
+//    CRYPTO_ALGOFAM_CUSTOM,
+//    CRYPTO_ALGOFAM_DH,
+//    CRYPTO_ALGOFAM_DRBG,
+//    CRYPTO_ALGOFAM_ECCANSI,
+//    CRYPTO_ALGOFAM_ECCNIST,
+//    CRYPTO_ALGOFAM_ECCSEC,
+//    CRYPTO_ALGOFAM_ECDH,
+//    CRYPTO_ALGOFAM_ECDSA,
+//    CRYPTO_ALGOFAM_ED25519,
+//    CRYPTO_ALGOFAM_EEA3,
+//    CRYPTO_ALGOFAM_EIA3,
+//    CRYPTO_ALGOFAM_FIPS186,
+//    CRYPTO_ALGOFAM_HKDF,
+//    CRYPTO_ALGOFAM_KDFX963,
+//    CRYPTO_ALGOFAM_NOT_SET,
+//    CRYPTO_ALGOFAM_PADDING_ONEWITHZEROS,
+//    CRYPTO_ALGOFAM_PADDING_PKCS7,
+//    CRYPTO_ALGOFAM_PBKDF2,
+//    CRYPTO_ALGOFAM_POLY1305,
+//    CRYPTO_ALGOFAM_RIPEMD160,
+//    CRYPTO_ALGOFAM_RNG,
+//    CRYPTO_ALGOFAM_RSA,
+//    CRYPTO_ALGOFAM_SHA1,
+//    CRYPTO_ALGOFAM_SHA2_224,
+//    CRYPTO_ALGOFAM_SHA2_256,
+//    CRYPTO_ALGOFAM_SHA2_384,
+//    CRYPTO_ALGOFAM_SHA2_512,
+//    CRYPTO_ALGOFAM_SHA2_512_224,
+//    CRYPTO_ALGOFAM_SHA2_512_256,
+//    CRYPTO_ALGOFAM_SHA3_224,
+//    CRYPTO_ALGOFAM_SHA3_256,
+//    CRYPTO_ALGOFAM_SHA3_384,
+//    CRYPTO_ALGOFAM_SHA3_512,
+//    CRYPTO_ALGOFAM_SHAKE128,
+//    CRYPTO_ALGOFAM_SHAKE256,
+//    CRYPTO_ALGOFAM_SIPHASH,
+//    CRYPTO_ALGOFAM_SM2,
+//    CRYPTO_ALGOFAM_SM3,
+//    CRYPTO_ALGOFAM_X25519
+//}CryptoPrimitiveAlgorithmFamilyType;
 
 
-typedef enum{
-    CRYPTO_HASH = 0x00,
-    CRYPTO_MACGENERATE = 0x01,
-    CRYPTO_MACVERIFY = 0x02,
-    CRYPTO_ENCRYPT = 0x03,
-    CRYPTO_DECRYPT = 0x04,
-    CRYPTO_AEADENCRYPT = 0x05,
-    CRYPTO_AEADDECRYPT = 0x06,
-    CRYPTO_SIGNATUREGENERATE = 0x07,
-    CRYPTO_SIGNATUREVERIFY = 0x08,
-    CRYPTO_RANDOMGENERATE = 0x0B,
-    CRYPTO_RANDOMSEED = 0x0C,
-    CRYPTO_KEYGENERATE = 0x0D,
-    CRYPTO_KEYDERIVE = 0x0E,
-    CRYPTO_KEYEXCHANGECALCPUBVAL = 0x0F,
-    CRYPTO_KEYEXCHANGECALCSECRET = 0x10,
-    CRYPTO_KEYWRAP = 0x11,
-    CRYPTO_KEYUNWRAP = 0x12,
-    CRYPTO_KEYSETVALID = 0x13,
-    CRYPTO_KEYSETINVALID = 0x14,
-    CUSTOM_SERVICE = 0x15
-}CryptoPrimitiveServiceType;
+//typedef enum{
+//    CRYPTO_HASH = 0x00,
+//    CRYPTO_MACGENERATE = 0x01,
+//    CRYPTO_MACVERIFY = 0x02,
+//    CRYPTO_ENCRYPT = 0x03,
+//    CRYPTO_DECRYPT = 0x04,
+//    CRYPTO_AEADENCRYPT = 0x05,
+//    CRYPTO_AEADDECRYPT = 0x06,
+//    CRYPTO_SIGNATUREGENERATE = 0x07,
+//    CRYPTO_SIGNATUREVERIFY = 0x08,
+//    CRYPTO_RANDOMGENERATE = 0x0B,
+//    CRYPTO_RANDOMSEED = 0x0C,
+//    CRYPTO_KEYGENERATE = 0x0D,
+//    CRYPTO_KEYDERIVE = 0x0E,
+//    CRYPTO_KEYEXCHANGECALCPUBVAL = 0x0F,
+//    CRYPTO_KEYEXCHANGECALCSECRET = 0x10,
+//    CRYPTO_KEYWRAP = 0x11,
+//    CRYPTO_KEYUNWRAP = 0x12,
+//    CRYPTO_KEYSETVALID = 0x13,
+//    CRYPTO_KEYSETINVALID = 0x14,
+//    CUSTOM_SERVICE = 0x15
+//}CryptoPrimitiveServiceType;
 
 typedef enum{
     CRYPTO_NB_BLOCK_DEFERRED= 0x01,
@@ -193,10 +206,10 @@ typedef struct{
 }CryptoPrimitiveAlgorithmModeCustom;
 
 typedef struct{
-    CryptoPrimitiveAlgorithmFamilyType CryptoPrimitiveAlgorithmFamily[CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY];
-    CryptoPrimitiveAlgorithmModeType CryptoPrimitiveAlgorithmMode[CRYPTO_NUM_PRIMITIVE_ALGORITHM_MODE];
-    CryptoPrimitiveAlgorithmFamilyType CryptoPrimitiveAlgorithmSecondaryFamily[CRYPTO_NUM_PRIMITIVE_ALGORITHM_SECONDARY_FAMILY]; // Determines the algorithm family used for the crypto service
-    CryptoPrimitiveServiceType CryptoPrimitiveService;
+    Crypto_AlgorithmFamilyType CryptoPrimitiveAlgorithmFamily[CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY];
+    Crypto_AlgorithmModeType CryptoPrimitiveAlgorithmMode[CRYPTO_NUM_PRIMITIVE_ALGORITHM_MODE];
+    Crypto_AlgorithmFamilyType CryptoPrimitiveAlgorithmSecondaryFamily[CRYPTO_NUM_PRIMITIVE_ALGORITHM_SECONDARY_FAMILY]; // Determines the algorithm family used for the crypto service
+    Crypto_ServiceInfoType CryptoPrimitiveService;
     boolean CryptoPrimitiveSupportContext;
     CryptoPrimitiveAlgorithmFamilyCustom*  CryptoPrimitiveAlgorithmFamilyCustomRef[CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM];
     CryptoPrimitiveAlgorithmModeCustom* CryptoPrimitiveAlgorithmModeCustomRef[CRYPTO_NUM_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM]; // Determines the algorithm mode used for the crypto service
@@ -240,7 +253,7 @@ typedef struct{
     CryptoPrimitive* CryptoDefaultRandomPrimitiveRef;// This is a reference to a primitive that configures a default random number generator. If a CryptoDriver object needs to perform a crypto primitive that requires a random number generator, but the configuration of this primitive does not provide a parameter for a random number generator, then this default random number generator shall be used.
     //EcucPartition* CryptoDriverObjectEcucPartitionRef;
     CryptoPrimitive* CryptoPrimitiveRef[CRYPTO_NUM_PRIMITIVE_REFS];
-    Status;
+
 }CryptoDriverObject;
 
 typedef struct{
