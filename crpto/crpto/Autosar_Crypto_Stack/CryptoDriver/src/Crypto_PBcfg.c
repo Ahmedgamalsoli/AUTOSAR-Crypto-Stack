@@ -37,7 +37,7 @@ CryptoPrimitive MacGenerate_Primitive = {
 };
 
 
-CryptoDriverObject CryptoObject_MAC = {
+extern CryptoDriverObject CryptoObject_MAC = {
     .CryptoDriverObjectId = 0,
     .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
     .CryptoDefaultRandomKeyRef = NULL_PTR,  // not needed for MAC operations

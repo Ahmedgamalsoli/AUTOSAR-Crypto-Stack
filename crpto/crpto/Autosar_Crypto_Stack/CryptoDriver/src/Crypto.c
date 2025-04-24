@@ -5,29 +5,15 @@
  *      Author: Ahmed Gamal
  */
 
-// CryptoSW.c
-
-//static const uint8_t SoftwareKeyTable[][16] = {
-//    { 0x00, 0x01, 0x02, ..., 0x0F },  // Key index 0
-//    { 0x10, 0x11, 0x12, ..., 0x1F },  // Key index 1
-//};
-
-//Std_ReturnType CryptoSW_PerformAesEncrypt(uint8 KeyIndex, const uint8* PlainText, uint8* CipherText)
-//{
-//    const uint8_t* key = SoftwareKeyTable[KeyIndex];
-//
-//
-//}
-
-
 #include "../include/Crypto.h"
 #include "../include/Crypto_Cfg.h"
 #include "../include/Crypto_GeneralTypes.h"
 #include "../include/Std_Types.h"
 #include "stdbool.h"
 
-
 bool Crypto_ModuleInitialized= FALSE;
+Crypto_JobStateType ObjectsStatus[10] ={CRYPTO_JOBSTATE_IDLE}; //Accessed by object id
+
 
 /* Function for Crypto Initialization API */
 void Crypto_Init (const Crypto_ConfigType* configPtr)
@@ -50,100 +36,100 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
     bool canProcessJob = FALSE;
     bool needsReset = FALSE; //Will be used when Start or Finish happens
     
-    /* [SWS_Crypto_00057] Check initialization */
-    if (!Crypto_ModuleInitialized) {//this parameter will be a bool var and i will initialize then check it
-        Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_UNINIT);
-        return E_NOT_OK;
-    }
+    // /* [SWS_Crypto_00057] Check initialization */
+    // if (!Crypto_ModuleInitialized) {//this parameter will be a bool var and i will initialize then check it
+    //     Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_UNINIT);
+    //     return E_NOT_OK;
+    // }
 
-    SchM_Enter_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    // SchM_Enter_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
 
-    /* [SWS_Crypto_00059] Null pointer check */
-    if (job == NULL_PTR) {
-        Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_POINTER);
-        SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-        return E_NOT_OK;
-    }
+    // /* [SWS_Crypto_00059] Null pointer check */
+    // if (job == NULL_PTR) {
+    //     Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_POINTER);
+    //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //     return E_NOT_OK;
+    // }
 
-    /* [SWS_Crypto_00058] Validate objectId range */
-    driverObject = Crypto_GetDriverObject(objectId);//will be implemented
-    if (driverObject == NULL_PTR) {
-        Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
-        SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-        return E_NOT_OK;
-    }
+    // /* [SWS_Crypto_00058] Validate objectId range */
+    // driverObject = Crypto_GetDriverObject(objectId);//will be implemented
+    // if (driverObject == NULL_PTR) {
+    //     Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
+    //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //     return E_NOT_OK;
+    // }
 
-    /* [SWS_Crypto_00064] Validate supported service */
-    if (!Crypto_IsServiceSupported(driverObject, job->jobPrimitiveInfo->primitiveInfo->service)) {//this function will be implemented
-        Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
-        SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-        return E_NOT_OK;
-    }
+    // /* [SWS_Crypto_00064] Validate supported service */
+    // if (!Crypto_IsServiceSupported(driverObject, job->jobPrimitiveInfo->primitiveInfo->service)) {//this function will be implemented
+    //     Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
+    //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //     return E_NOT_OK;
+    // }
 
-    /* [SWS_Crypto_00202] Key derivation validation */
-    if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYDERIVE) {
-        if (!Crypto_IsKeyIdValid(job->targetCryptoKeyId)) {
-            Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
-            SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-            return E_NOT_OK;
-        }
-    }
+    // /* [SWS_Crypto_00202] Key derivation validation */
+    // if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYDERIVE) {
+    //     if (!Crypto_IsKeyIdValid(job->targetCryptoKeyId)) {
+    //         Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
+    //         SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //         return E_NOT_OK;
+    //     }
+    // }
 
-    /* [SWS_Crypto_00067] Algorithm validation */
-    if (!Crypto_CheckAlgorithmSupport(driverObject, job->jobPrimitiveInfo->primitiveInfo->algorithm)) {//this function will be implemented
-        Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
-        SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-        return E_NOT_OK;
-    }
+    // /* [SWS_Crypto_00067] Algorithm validation */
+    // if (!Crypto_CheckAlgorithmSupport(driverObject, job->jobPrimitiveInfo->primitiveInfo->algorithm)) {//this function will be implemented
+    //     Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_HANDLE);
+    //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //     return E_NOT_OK;
+    // }
 
-    /* [SWS_Crypto_00070] Buffer pointer validation */
-    if (!Crypto_ValidateRequiredPointers(job)) {//this function will be implemented
-        Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_POINTER);
-        SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-        return E_NOT_OK;
-    }
+    // /* [SWS_Crypto_00070] Buffer pointer validation */
+    // if (!Crypto_ValidateRequiredPointers(job)) {//this function will be implemented
+    //     Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_POINTER);
+    //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //     return E_NOT_OK;
+    // }
 
-    /* [SWS_Crypto_00142] Length validation */
-    if (!Crypto_ValidateLengths(job)) {//this function will be implemented
-        Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_VALUE);
-        SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-        return E_NOT_OK;
-    }
+    // /* [SWS_Crypto_00142] Length validation */
+    // if (!Crypto_ValidateLengths(job)) {//this function will be implemented
+    //     Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_PARAM_VALUE);
+    //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //     return E_NOT_OK;
+    // }
 
-    /* Context handling [SWS_Crypto_00228-00231] */
-    if (job->jobPrimitiveInputOutput->mode == CRYPTO_OPERATIONMODE_SAVE_CONTEXT ||
-        job->jobPrimitiveInputOutput->mode == CRYPTO_OPERATIONMODE_RESTORE_CONTEXT) {
+    // /* Context handling [SWS_Crypto_00228-00231] */
+    // if (job->jobPrimitiveInputOutput->mode == CRYPTO_OPERATIONMODE_SAVE_CONTEXT ||
+    //     job->jobPrimitiveInputOutput->mode == CRYPTO_OPERATIONMODE_RESTORE_CONTEXT) {
 
-        if (!driverObject->config.supportContext) {//i will see it later
-            SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-            return E_NOT_OK;
-        }
+    //     if (!driverObject->config.supportContext) {//i will see it later
+    //         SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //         return E_NOT_OK;
+    //     }
 
-        if (job->jobPrimitiveInputOutput->mode == CRYPTO_OPERATIONMODE_SAVE_CONTEXT) {
-            /* [SWS_Crypto_00229] Save context validation */
-            if (job->jobPrimitiveInputOutput->outputLengthPtr < driverObject->contextSize) {
-                SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-                return E_NOT_OK;
-            }
+    //     if (job->jobPrimitiveInputOutput->mode == CRYPTO_OPERATIONMODE_SAVE_CONTEXT) {
+    //         /* [SWS_Crypto_00229] Save context validation */
+    //         if (job->jobPrimitiveInputOutput->outputLengthPtr < driverObject->contextSize) {
+    //             SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //             return E_NOT_OK;
+    //         }
 
-            /* [SWS_Crypto_00230] Save context implementation */
-            retVal = Crypto_SaveContext(driverObject, job);//i will see it later
-        }
-        else {
-            /* [SWS_Crypto_00231] Restore context validation */
-            if (job->jobPrimitiveInputOutput->inputLength < driverObject->contextSize) {
-                SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-                return E_NOT_OK;
-            }
+    //         /* [SWS_Crypto_00230] Save context implementation */
+    //         retVal = Crypto_SaveContext(driverObject, job);//i will see it later
+    //     }
+    //     else {
+    //         /* [SWS_Crypto_00231] Restore context validation */
+    //         if (job->jobPrimitiveInputOutput->inputLength < driverObject->contextSize) {
+    //             SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //             return E_NOT_OK;
+    //         }
 
-            retVal = Crypto_RestoreContext(driverObject, job);//i will see it later
-        }
+    //         retVal = Crypto_RestoreContext(driverObject, job);//i will see it later
+    //     }
 
-        SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
-        return retVal;
-    }
+    //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
+    //     return retVal;
+    // }
 
-    if (DriverState == ACTIVE)
+    if (ObjectsStatus[objectId] == CRYPTO_JOBSTATE_ACTIVE)
     {
         if (job == currentJob)
         {
@@ -153,16 +139,10 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
                 canProcessJob = true;
                 needsReset = true;
             }
-<<<<<<< HEAD
-            else if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_UPDATE)
-            {
-                // Process next chunk
-=======
-            else //Update Or Finish(Don't forget to go to idle state and reset buffers)
+            else //Update Or Finish(Don't forget to go to idle state and reset buffers)0x02 Error, 0x03 
             {
                 canProcessJob = true;
                 needsReset = false;
->>>>>>> 965f9c66509804dc45774afb2b9f77ecea7be8b6
             }
 			else //Finish Op-Flag
 			{
@@ -187,7 +167,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
             }
         }
     }
-    else // DriverState == IDLE
+    else if (ObjectsStatus[objectId] == CRYPTO_JOBSTATE_IDLE)// DriverState == IDLE
     {
         if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
         {

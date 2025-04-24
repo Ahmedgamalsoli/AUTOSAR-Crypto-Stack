@@ -240,7 +240,7 @@ typedef struct{
     CryptoPrimitive* CryptoDefaultRandomPrimitiveRef;// This is a reference to a primitive that configures a default random number generator. If a CryptoDriver object needs to perform a crypto primitive that requires a random number generator, but the configuration of this primitive does not provide a parameter for a random number generator, then this default random number generator shall be used.
     //EcucPartition* CryptoDriverObjectEcucPartitionRef;
     CryptoPrimitive* CryptoPrimitiveRef[CRYPTO_NUM_PRIMITIVE_REFS];
-
+    Status;
 }CryptoDriverObject;
 
 typedef struct{
