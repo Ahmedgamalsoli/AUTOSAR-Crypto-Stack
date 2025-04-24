@@ -12,15 +12,33 @@
  #ifndef CRYPTO_H_
  #define CRYPTO_H_
  #include "Crypto_GeneralTypes.h"
+ #include "Crypto_Cfg.h"
+
+
+
+#define KEY_STATE_VALID      ((uint8)0)
+#define KEY_STATE_INVALID    ((uint8)1)
+/*******************************************************************************
+ *                              API IDs                              *
+ *******************************************************************************/
+#define CRYPTO_INIT_API_ID 0
+#define CRYPTO_PROCESSJOB_API_ID 1
  /*******************************************************************************
   *                              Module Data Types                              *
   *******************************************************************************/
  
  /* Data Structure required for initializing the Crypto Driver */
- typedef struct Crypto_ConfigType
- {
- 
- }Crypto_ConfigType;
+typedef struct {
+  uint8   NumPrimitives;
+  const CryptoPrimitive*       PrimitiveRefs[CRYPTO_MAX_PRIMITIVES];
+
+  uint8   NumDriverObjects;
+  const CryptoDriverObject*    DriverObjectRefs[CRYPTO_MAX_DRIVER_OBJECTS];
+
+  uint8   NumKeys;
+  const CryptoKey*             KeyRefs[CRYPTO_MAX_KEYS];
+} Crypto_ConfigType;
+
  
  /*******************************************************************************
   *                      DET Error Codes                                        *
@@ -51,23 +69,13 @@
  /* Function for Crypto Initialization API */
  void Crypto_Init (const Crypto_ConfigType* configPtr);
  
- /* Function for Crypto Get Version Info API */
- #if (CRYPTO_VERSION_INFO_API == STD_ON)
- void Crypto_GetVersionInfo (Std_VersionInfoType* versioninfo);
- #endif
- 
- /* Function for Cancel Processing of jobs in Crypto stack */
- Std_ReturnType Crypto_CancelJob (uint32 objectId,Crypto_JobType* job);
- 
- /* Function for Process jobs in Crypto stack */
- Std_ReturnType Crypto_ProcessJob (uint32 objectId,Crypto_JobType* job);
- 
+
  /*******************************************************************************
   *                       External Variables                                    *
   *******************************************************************************/
  
  /* Extern PB structures to be used by Crypto and other modules */
- extern const Crypto_ConfigType Crypto_Configuration;
+ extern const Crypto_ConfigType Crypto_PBConfig;
  
  #endif /* CRYPTO_H_ */
  
