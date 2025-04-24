@@ -20,74 +20,14 @@
 //}
 
 
-#include "Crypto.h"
-#include "Crypto_Cfg.h"
-#include "Crypto_GeneralTypes.h"
-#include "Std_Types.h"
+#include "../include/Crypto.h"
+#include "../include/Crypto_Cfg.h"
+#include "../include/Crypto_GeneralTypes.h"
+#include "../include/Std_Types.h"
 #include "stdbool.h"
 
 
-
-CryptoPrimitive MacVerify_Primitive = {
-    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},    
-    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},   
-    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
-    .CryptoPrimitiveService = CRYPTO_MACVERIFY,
-    .CryptoPrimitiveSupportContext = false,
-    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL},
-    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL},                
-    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL}      
-};
-
-CryptoPrimitive MacGenerate_Primitive = {
-    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
-    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},    
-    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
-    .CryptoPrimitiveService = CRYPTO_MACGENERATE,
-    .CryptoPrimitiveSupportContext = false,
-    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL},
-    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL},               
-    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL}     
-};
-
-
-
-CryptoDriverObject CryptoObject_MAC = {
-    .CryptoDriverObjectId = 0,
-    .CryptoQueueSize = 5,  // or whatever queue size you want
-    .CryptoDefaultRandomKeyRef = NULL,  // not needed for MAC operations
-    .CryptoDefaultRandomPrimitiveRef = NULL,  // also not needed for MAC
-    .CryptoPrimitiveRef = {
-        &MacGenerate_Primitive,
-        &MacVerify_Primitive
-    }
-};
-
-CryptoKeyType GCM_KeyType = {
-    .CryptoKeyElementArray = { &GCM_KeyElement }
-};
-
-CryptoKeyElement GCM_KeyElement = {
-    .CryptoKeyElementAllowPartialAccess = false,
-    .CryptoKeyElementFormat = CRYPTO_KE_FORMAT_BIN_OCTET,
-    .CryptoKeyElementInitValue = "AA",
-    .CryptoKeyElementPersist = false,
-    .CryptoKeyElementReadAccess = CRYPTO_RA_DENIED,
-    .CryptoKeyElementSize = 16,
-    .CryptoKeyElementWriteAccess =  CRYPTO_WA_DENIED  
-};
-
-
-
-CryptoKey CryptoKey1 = {
-    .CryptoKeyId = 0,
-    .CryptoKeyNvBlockRef={NULL},
-    .CryptoKeyTypeRef = {&GCM_KeyElement}
-};
-
-
-
-bool Crypto_ModuleInitialized= false;
+bool Crypto_ModuleInitialized= FALSE;
 
 /* Function for Crypto Initialization API */
 void Crypto_Init (const Crypto_ConfigType* configPtr)
@@ -107,7 +47,9 @@ Std_ReturnType Crypto_CancelJob (uint32 objectId,Crypto_JobType* job);
 Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
     CryptoDriverObject* driverObject;
     Std_ReturnType retVal = E_NOT_OK;
-
+    bool canProcessJob = FALSE;
+    bool needsReset = FALSE; //Will be used when Start or Finish happens
+    
     /* [SWS_Crypto_00057] Check initialization */
     if (!Crypto_ModuleInitialized) {//this parameter will be a bool var and i will initialize then check it
         Crypto_ReportError(CRYPTO_PROCESSJOB_API_ID, CRYPTO_E_UNINIT);
@@ -201,29 +143,6 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
         return retVal;
     }
 
-    /* Handle standard processing */
-    //we will stress here later
-    switch(job->jobPrimitiveInfo->primitiveInfo->service) {
-        case CRYPTO_HASH:
-        case CRYPTO_MACGENERATE:
-            /* [SWS_Crypto_00065] Truncate output if needed */
-            retVal = Crypto_HandleHmacHash(job, driverObject);
-            break;
-
-        case CRYPTO_RANDOMGENERATE:
-            /* [SWS_Crypto_00252] Random generation handling */
-            retVal = Crypto_HandleRandomGeneration(job, driverObject);
-            break;
-
-        default:
-            /* Standard processing */
-            if (driverObject->config.executionMode == CRYPTO_EXECUTION_SYNC) {
-                retVal = Crypto_ProcessJobSync(driverObject, job);
-            } else {
-                retVal = Crypto_QueueJob(driverObject, job);
-            }
-            break;
-    }
     if (DriverState == ACTIVE)
     {
         if (job == currentJob)
@@ -231,10 +150,19 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
             if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)//#define CRYPTO_OPERATIONMODE_START 0x01
             {
                 // Reset buffers and restart current job
+                canProcessJob = true;
+                needsReset = true;
             }
+<<<<<<< HEAD
             else if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_UPDATE)
             {
                 // Process next chunk
+=======
+            else //Update Or Finish(Don't forget to go to idle state and reset buffers)
+            {
+                canProcessJob = true;
+                needsReset = false;
+>>>>>>> 965f9c66509804dc45774afb2b9f77ecea7be8b6
             }
 			else //Finish Op-Flag
 			{
@@ -248,11 +176,13 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
             {
                 // Cancel currentJob and start new job
                 currentJob = job;
+                canProcessJob = true;
+                needsReset = true;
                 // Reset buffers, enter ACTIVE state
             }
             else
             {
-                // Another job called UPDATE or FINISH — reject
+                canProcessJob = false;
                 retVal = CRYPTO_E_BUSY;
             }
         }
@@ -262,15 +192,50 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
         if (job->jobPrimitiveInputOutput.mode == CRYPTO_OPERATIONMODE_START)
         {
             // Initialize job context, move to ACTIVE
+            canProcessJob = true;
+            //needsReset = true; we don't need that here as IDLE = Reseted
             currentJob = job;
             DriverState = ACTIVE;
         }
         else
         {
             // No active job to update/finish — reject
+            canProcessJob = false;
             retVal = CRYPTO_E_NOT_OK;
+        }
+    }
+
+    if (needsReset) {
+        Crypto_ResetBuffers(driverObject);//Needs to be implemented
+    }
+    
+    if(canProcessJob)
+    {
+        /* Handle standard processing */
+        //we will stress here later
+        switch(job->jobPrimitiveInfo->primitiveInfo->service) {
+            case CRYPTO_HASH:
+            case CRYPTO_MACGENERATE:
+                /* [SWS_Crypto_00065] Truncate output if needed */
+                retVal = Crypto_HandleHmacHash(job, driverObject);
+                break;
+
+            case CRYPTO_RANDOMGENERATE:
+                /* [SWS_Crypto_00252] Random generation handling */
+                retVal = Crypto_HandleRandomGeneration(job, driverObject);
+                break;
+
+            default:
+                /* Standard processing */
+                if (driverObject->config.executionMode == CRYPTO_EXECUTION_SYNC) {
+                    retVal = Crypto_ProcessJobSync(driverObject, job);
+                } else {
+                    retVal = Crypto_QueueJob(driverObject, job);
+                }
+                break;
         }
     }
     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();
     return retVal;
 }
+
