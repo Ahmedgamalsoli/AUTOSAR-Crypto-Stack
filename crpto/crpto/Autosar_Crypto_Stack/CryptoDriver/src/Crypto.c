@@ -96,7 +96,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
     CryptoDriverObject* driverObject;
     Std_ReturnType retVal = E_NOT_OK;
     bool canProcessJob = FALSE;
-    bool needsReset = FALSE; //Will be used when Start or Finish happens
+    // bool needsReset = FALSE; //Will be used when Start or Finish happens
     
     // /* [SWS_Crypto_00057] Check initialization */
     // if (!Crypto_ModuleInitialized) {//this parameter will be a bool var and i will initialize then check it
@@ -190,7 +190,11 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
     //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();//i will make it as soon as possible
     //     return retVal;
     // }
-
+/*
+    mac_gen(job1,data,start)
+    mac_gen(job1,data1,update)
+    mac_gen(job2,data,start)
+*/
     if (ObjectsStatus[objectId] == CRYPTO_JOBSTATE_ACTIVE)
     {
         if (job == CurrentJobs[objectId])
@@ -199,12 +203,12 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
             {
                 // Reset buffers and restart current job
                 canProcessJob = true;
-                needsReset = true;
+                // needsReset = true;
             }
             else //Update Or Finish(Don't forget to go to idle state and reset buffers)0x02 Error, 0x03 
             {
                 canProcessJob = true;
-                needsReset = false;
+                // needsReset = false;
             }
         }
         else // job != currentJob
@@ -213,8 +217,10 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
             {
                 // Cancel currentJob and start new job
                 CurrentJobs[objectId] = job;
+                // input = *CurrentJobs[objectId]->jobPrimitiveInputOutput->inputptr;
+                // output = *CurrentJobs[objectId]->jobPrimitiveInputOutput->outputptr;
                 canProcessJob = true;
-                needsReset = true;
+                // needsReset = true;
                 // Reset buffers, enter ACTIVE state
             }
             else
@@ -230,21 +236,23 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
         {
             // Initialize job context, move to ACTIVE
             canProcessJob = true;
-            //needsReset = true; we don't need that here as IDLE = Reseted
-            currentJob = job;
-            DriverState = ACTIVE;
+            // needsReset = false; //we don't need that here as IDLE = Reseted
+            CurrentJobs[objectId] = job;
+            ObjectsStatus[objectId] = CRYPTO_JOBSTATE_ACTIVE;
+            job->jobState = CRYPTO_JOBSTATE_ACTIVE;
         }
         else
         {
             // No active job to update/finish — reject
             canProcessJob = false;
-            retVal = CRYPTO_E_NOT_OK;
+            // needsReset=false;
+            retVal = E_NOT_OK;
         }
     }
 
-    if (needsReset) {
-        Crypto_ResetBuffers(driverObject);//Needs to be implemented
-    }
+    // if (needsReset) {
+    //     Crypto_ResetBuffers(driverObject);//Needs to be implemented
+    // }
     
     if(canProcessJob)
     {
@@ -263,13 +271,13 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job) {
                 break;
 
             default:
-                /* Standard processing */
-                if (driverObject->config.executionMode == CRYPTO_EXECUTION_SYNC) {
-                    retVal = Crypto_ProcessJobSync(driverObject, job);
-                } else {
-                    retVal = Crypto_QueueJob(driverObject, job);
-                }
-                break;
+                // /* Standard processing */
+                // if (driverObject->config.executionMode == CRYPTO_EXECUTION_SYNC) {
+                //     retVal = Crypto_ProcessJobSync(driverObject, job);
+                // } else {
+                //     retVal = Crypto_QueueJob(driverObject, job);
+                // }
+                // break;
         }
     }
     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();
