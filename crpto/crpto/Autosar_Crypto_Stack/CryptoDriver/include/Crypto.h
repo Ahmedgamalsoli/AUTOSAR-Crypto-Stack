@@ -26,7 +26,16 @@
  /*******************************************************************************
   *                              Module Data Types                              *
   *******************************************************************************/
- 
+ typedef struct {
+    uint32 DriverObjectId; // Identifier of the Driver Object.
+    Crypto_JobStateType status;       // Idle or Active
+    uint32 jobId;   // Current job being handled
+//    boolean        isProcessing; // Flag: job actively processing
+//    const CryptoServiceHandler* handler;    // Active service handler
+    CryptoKeyElement Key;
+} driveobject_type;
+
+
  /* Data Structure required for initializing the Crypto Driver */
 typedef struct {
   uint8   NumPrimitives;
@@ -73,7 +82,18 @@ typedef struct {
  /*******************************************************************************
   *                       External Variables                                    *
   *******************************************************************************/
- 
+ /* Extern declarations for Crypto primitives */
+extern CryptoPrimitive MacVerify_Primitive;
+extern CryptoPrimitive MacGenerate_Primitive;
+
+/* Extern declaration for Crypto driver object */
+extern CryptoDriverObject CryptoObject_MAC;
+
+/* Extern declarations for Crypto key element and key types */
+extern CryptoKeyElement GCM_KeyElement;
+extern CryptoKeyType GCM_KeyType;
+extern CryptoKey CryptoKey1;
+
  /* Extern PB structures to be used by Crypto and other modules */
  extern const Crypto_ConfigType Crypto_PBConfig;
  
