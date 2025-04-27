@@ -48,6 +48,7 @@ CryptoDriverObject CryptoObject_MAC = {
 };
 
 CryptoKeyElement GCM_KeyElement = {
+    .CryptoKeyElementId=0,
     .CryptoKeyElementAllowPartialAccess = false,
     .CryptoKeyElementFormat = CRYPTO_KE_FORMAT_BIN_OCTET,
     .CryptoKeyElementInitValue = "AA",
