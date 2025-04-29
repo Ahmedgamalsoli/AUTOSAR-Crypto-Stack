@@ -59,11 +59,10 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
         for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumDriverObjects; ++i) {
             if (Crypto_GlobalConfigPtr->DriverObjectRefs[i] == NULL_PTR) {
                 initFailed = TRUE;
+            }
                 Driverobjects[i]->DriverObjectId = Crypto_GlobalConfigPtr->DriverObjectRefs[i]->CryptoDriverObjectId;
                 Driverobjects[i]->status=CRYPTO_JOBSTATE_IDLE;
                 
-            }
-            
         }
     }
 
