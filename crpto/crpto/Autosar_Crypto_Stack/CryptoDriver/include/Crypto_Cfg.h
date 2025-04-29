@@ -277,7 +277,7 @@ CryptoKeyElement* CryptoKeyElementArray[CRYPTO_KEY_ELEMENT_ARRAY_SIZE];
 
 
 typedef struct{
-    CryptoKeyType CryptokeyTypeArray[CRYPTO_KEY_TYPE_ARRAY_SIZE];
+    CryptoKeyType* CryptokeyTypeArray[CRYPTO_KEY_TYPE_ARRAY_SIZE];
 }CryptoKeyTypes;
 
 
