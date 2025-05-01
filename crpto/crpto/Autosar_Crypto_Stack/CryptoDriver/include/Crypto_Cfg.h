@@ -228,7 +228,7 @@ typedef struct{
 }CryptoKeyElement;
 
 typedef struct{
-    CryptoKeyElement* CryptoKeyElementArray[CRYPTO_KEY_ELEMENT_ARRAY_SIZE];
+    CryptoKeyElement* CryptoKeyElementRef;
 }CryptoKeyType;
 
 /*Container to configure key storage in NVM*/
