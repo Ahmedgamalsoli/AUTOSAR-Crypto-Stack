@@ -11,6 +11,82 @@
 #include "stdio.h"
 #include "mbedtls/gcm.h"
 
+// CryptoObject Instantation
+CryptoPrimitive MacVerify_Primitive = {
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},    
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},   
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+    .CryptoPrimitiveService = CRYPTO_MACVERIFY,
+    .CryptoPrimitiveSupportContext = false,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},                
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}      
+};
+
+CryptoPrimitive MacGenerate_Primitive = {
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},    
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+    .CryptoPrimitiveService = CRYPTO_MACGENERATE,
+    .CryptoPrimitiveSupportContext = false,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},               
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
+};
+
+
+CryptoDriverObject CryptoObject_MAC = {
+    .CryptoDriverObjectId = 0,
+    .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
+    .CryptoDefaultRandomKeyRef = NULL_PTR,  // not needed for MAC operations
+    .CryptoDefaultRandomPrimitiveRef = NULL_PTR,  // also not needed for MAC
+    .CryptoPrimitiveRef = {
+        &MacGenerate_Primitive,
+        &MacVerify_Primitive
+    }
+};
+
+CryptoKeyElement GCM_KeyElement = {
+    .CryptoKeyElementId=0,
+    .CryptoKeyElementAllowPartialAccess = false,
+    .CryptoKeyElementFormat = CRYPTO_KE_FORMAT_BIN_OCTET,
+    .CryptoKeyElementInitValue = "AA",
+    .CryptoKeyElementPersist = false,
+    .CryptoKeyElementReadAccess = CRYPTO_RA_DENIED,
+    .CryptoKeyElementSize = 16,
+    .CryptoKeyElementWriteAccess =  CRYPTO_WA_DENIED  
+};
+
+CryptoKeyType GCM_KeyType = {
+    .CryptoKeyElementRef = { &GCM_KeyElement }
+};
+
+CryptoKey CryptoKey1 = {
+    .CryptoKeyId = 0,
+    .CryptoKeyNvBlockRef=NULL_PTR,
+    .CryptoKeyTypeRef = &GCM_KeyType
+};
+
+
+/* PB structure used with Crypto_Init API */
+const Crypto_ConfigType Crypto_PBConfig = {
+  .NumPrimitives     = CRYPTO_MAX_PRIMITIVES,
+  .PrimitiveRefs     = {
+    &MacGenerate_Primitive,
+    &MacVerify_Primitive
+  },
+
+  .NumDriverObjects  = CRYPTO_MAX_DRIVER_OBJECTS,
+  .DriverObjectRefs  = {
+    &CryptoObject_MAC
+  },
+
+  .NumKeys           = CRYPTO_MAX_KEYS,
+  .KeyRefs           = {
+    &CryptoKey1
+  }
+};
+
 
 void Crypto_ReportError(uint8 ApiId, uint8 ErrorId)
 {
@@ -26,7 +102,7 @@ static const Crypto_ConfigType* Crypto_GlobalConfigPtr = NULL_PTR;
 /* Tracks each key’s validity (0 = valid, 1 = invalid) */
 static uint8 Crypto_KeyState[CRYPTO_MAX_KEYS];
 
- driveobject_type*       Driverobjects[CRYPTO_MAX_DRIVER_OBJECTS];
+driveobject_type Driverobjects[CRYPTO_MAX_DRIVER_OBJECTS] ;
 
 /**
  * @brief   Initialize the Crypto driver.
@@ -37,7 +113,7 @@ static uint8 Crypto_KeyState[CRYPTO_MAX_KEYS];
  */
 void Crypto_Init(const Crypto_ConfigType* configPtr)
 {
-    printf("11111Hello, World!\n");
+    // printf("11111Hello, World!\n");
 
     boolean initFailed = FALSE;
 
@@ -47,19 +123,25 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
     } else {
         Crypto_GlobalConfigPtr = configPtr;
     }
-
+    // printf("10\n");
+   
     /* 2) Initialize Driver Objects */
     if (Crypto_GlobalConfigPtr != NULL_PTR) {
-        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumDriverObjects; ++i) {
+        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumDriverObjects; ++i) {//2
+            // printf("%d\n", Crypto_GlobalConfigPtr->NumDriverObjects);
             if (Crypto_GlobalConfigPtr->DriverObjectRefs[i] == NULL_PTR) {
+                // printf("%d\n", Crypto_GlobalConfigPtr->NumDriverObjects);
                 initFailed = TRUE;
+                // printf("11\n");
             }
-                Driverobjects[i]->DriverObjectId = Crypto_GlobalConfigPtr->DriverObjectRefs[i]->CryptoDriverObjectId;
-                Driverobjects[i]->status=CRYPTO_JOBSTATE_IDLE;
-                
+            // printf("12\n");
+            Driverobjects[i].DriverObjectId = Crypto_GlobalConfigPtr->DriverObjectRefs[i]->CryptoDriverObjectId;
+            // printf("13\n");
+            Driverobjects[i].status=CRYPTO_JOBSTATE_IDLE;
+            // printf("14\n"); 
         }
     }
-
+    // printf("15\n");
     /* 3) Initialize Keys (no NVM: just check presence) */
     if (Crypto_GlobalConfigPtr != NULL_PTR) {
         for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumKeys; ++i) {
@@ -72,6 +154,10 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
         }
     }
 
+    {
+        /* code */
+    }
+    
     /* 4) Report overall init failure if any sub-step failed */
     if (initFailed) {
         Crypto_ReportError(CRYPTO_INIT_API_ID, CRYPTO_E_INIT_FAILED);
@@ -194,7 +280,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
     }
 
     const CryptoDriverObject* const* drv = &Crypto_GlobalConfigPtr->DriverObjectRefs[objectId];
-    driveobject_type*            obj   = Driverobjects[objectId];                            // our driver object that holds the status
+    driveobject_type*            obj   =  &Driverobjects[objectId];                            // our driver object that holds the status
   
 //    Crypto_JobStateType          state = ObjectsStatus[objectId];
     uint8  mode  = job->jobPrimitiveInputOutput.mode;
@@ -286,6 +372,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 
 int main()
 {
+    // printf("1\n");
     Crypto_JobType macVerifyJob;
     macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
@@ -300,7 +387,7 @@ int main()
     const uint8* dataPtr = data;
     const uint8* macPtr = mac;
     Crypto_VerifyResultType* verifyPtr = &verifyResult;
-
+    
     // Configure Input/Output parameters
     macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
     macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
@@ -313,8 +400,9 @@ int main()
 
     macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_START;
     // Initialize Crypto module with configuration
+    // printf("3\n");
     Crypto_Init(&Crypto_PBConfig);
-
+    // printf("4\n");
     // Configure Primitive Information (algorithm details)
     // macVerifyJob.jobPrimitiveInfo.primitiveInfo.service = CRYPTO_MACVERIFY;
     // macVerifyJob.jobPrimitiveInfo.primitiveInfo.algorithm.family = CRYPTO_ALGOFAMILY_CMAC; // Example: CMAC
@@ -339,7 +427,7 @@ int main()
         printf("MAC verification failed - Potential tampering detected!\n");
         // You might also want to handle the error here
     }
-
+    while (1);
     return 0;
 }
 
