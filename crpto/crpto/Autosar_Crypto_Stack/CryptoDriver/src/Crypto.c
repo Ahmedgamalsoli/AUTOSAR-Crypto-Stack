@@ -3,10 +3,10 @@
  *
  */
 
-#include "../include/Crypto.h"
-#include "../include/Crypto_Cfg.h"
-#include "../include/Crypto_GeneralTypes.h"
-#include "../include/Std_Types.h"
+#include "Crypto.h"
+#include "Crypto_Cfg.h"
+#include "Crypto_GeneralTypes.h"
+#include "Std_Types.h"
 #include "stdbool.h"
 #include "stdio.h"
 #include "mbedtls/gcm.h"
