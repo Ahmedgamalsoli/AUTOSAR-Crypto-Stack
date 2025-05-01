@@ -9,7 +9,7 @@
 #include "../include/Std_Types.h"
 #include "stdbool.h"
 #include "stdio.h"
-
+#include "mbedtls/gcm.h"
 
 
 void Crypto_ReportError(uint8 ApiId, uint8 ErrorId)
@@ -83,7 +83,8 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
 
 
 static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job) {
-    mbedtls_gcm_init(&mbedtls_gcm_context);
+    mbedtls_gcm_context gcm;
+    mbedtls_gcm_init(&gcm);
 
     // [!] Get key from driveobject_type's CryptoKey
     const CryptoKey* key = &drv->Key;
@@ -107,25 +108,26 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
                 MBEDTLS_GCM_ENCRYPT : MBEDTLS_GCM_DECRYPT;
 
     // [!] Set key from CryptoKeyElementInitValue
-    int ret = mbedtls_gcm_setkey(&mbedtls_gcm_context, MBEDTLS_CIPHER_ID_AES,
+    int ret = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES,
                                 keyData, keyLength * 8);
     if (ret != 0) return E_NOT_OK;
 
     // [!] Initialize with IV
     uint8 iv[12] = { 0x00, 0x11, 0x22, 0x33, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0xFF, 0xFF };
     size_t iv_len = 12;
-    ret = mbedtls_gcm_starts(&mbedtls_gcm_context, mode, iv, iv_len);
+    ret = mbedtls_gcm_starts(&gcm, mode, iv, iv_len);
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
 
 
 static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
+    mbedtls_gcm_context gcm;
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
     size_t input_len = job->jobPrimitiveInputOutput.inputLength;
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
 
     size_t output_len;
-    int ret = mbedtls_gcm_update(&mbedtls_gcm_context, input, input_len,
+    int ret = mbedtls_gcm_update(&gcm, input, input_len,
                                 output, input_len, &output_len);
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
@@ -133,17 +135,19 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
     uint8* tag = job->jobPrimitiveInputOutput.inputPtr;
     size_t tag_len = job->jobPrimitiveInputOutput.inputLength;
+    uint8* output = job->jobPrimitiveInputOutput.outputPtr;
+    size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
     int ret;
-
+    mbedtls_gcm_context gcm;
     // [!] Finalize and handle Generate/Verify logic
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
         // Generate MAC tag
-        ret = mbedtls_gcm_finish(&mbedtls_gcm_context, tag, tag_len);
+        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
     } else {
 //        // Verify MAC tag
-        ret = mbedtls_gcm_finish(&mbedtls_gcm_context, tag, tag_len);
+        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
         if (ret == MBEDTLS_ERR_GCM_AUTH_FAILED) {
-            job->jobPrimitiveInputOutput.verifyPtr = CRYPTO_E_VER_NOT_OK;
+            *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_NOT_OK;
             ret = 0; // Override error to indicate completion
         } else if (ret == 0) {
             job->jobPrimitiveInputOutput.verifyPtr = CRYPTO_E_VER_OK;
@@ -154,7 +158,8 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
 }
 
 static void AesGcm_Reset(driveobject_type* drv) {
-    mbedtls_gcm_free(&mbedtls_gcm_context);
+    mbedtls_gcm_context gcm;
+    mbedtls_gcm_free(&gcm);
 }
 
 
@@ -188,12 +193,11 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
         return E_NOT_OK;
     }
 
-    CryptoDriverObject*          drv   = &Crypto_GlobalConfigPtr->DriverObjectRefs[objectId]; //cfg cyptodriver
+    const CryptoDriverObject* const* drv = &Crypto_GlobalConfigPtr->DriverObjectRefs[objectId];
     driveobject_type*            obj   = Driverobjects[objectId];                            // our driver object that holds the status
   
 //    Crypto_JobStateType          state = ObjectsStatus[objectId];
     uint8  mode  = job->jobPrimitiveInputOutput.mode;
-
     bool start  = (mode & CRYPTO_OPERATIONMODE_START)  != 0;
     bool update = (mode & CRYPTO_OPERATIONMODE_UPDATE) != 0;
     bool finish = (mode & CRYPTO_OPERATIONMODE_FINISH) != 0;
@@ -211,8 +215,8 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
             obj->jobId   = job->jobId;
             obj->status = CRYPTO_JOBSTATE_ACTIVE;
             job->jobState           = CRYPTO_JOBSTATE_ACTIVE;
-            AesGcm_Reset(drv);
-            AesGcm_Start(drv, job);
+            AesGcm_Reset(obj);
+            AesGcm_Start(obj, job);
             
             
         } else {
@@ -224,8 +228,8 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
                 obj->jobId   = job->jobId;
                 obj->status = CRYPTO_JOBSTATE_ACTIVE;
                 job->jobState = CRYPTO_JOBSTATE_ACTIVE;
-                AesGcm_Reset(drv);
-                AesGcm_Start(drv, job);
+                AesGcm_Reset(obj);
+                AesGcm_Start(obj, job);
 
             } else if (obj->jobId   != job->jobId) { //lw galy update aw finish mn job tanya fa da error
                 /* UPDATE/FINISH on wrong job */
@@ -241,7 +245,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 
         /* UPDATE: feed streaming chunks [SWS_Crypto_00118 note] */
         if (update) {
-            retVal = AesGcm_Update(drv, job);
+            retVal = AesGcm_Update(obj, job);
             if (retVal != E_OK) {
                 /* Cleanup on streaming error [SWS_Crypto_00025] */
                 //ObjectsStats[objectId] = CRYPTO_JOBSTATE_IDLE;
@@ -256,18 +260,20 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
         /* FINISH: finalize, output, and go to Idle [SWS_Crypto_00023] */
         if (finish) {
             
-            retVal =  AesGcm_Finish(drv, job);
+            retVal =  AesGcm_Finish(obj, job);
             if (retVal == E_OK) {
                 //ObjectsStatus[objectId] = CRYPTO_JOBSTATE_IDLE;
                 obj->status = CRYPTO_JOBSTATE_IDLE;
                 job->jobState = CRYPTO_JOBSTATE_IDLE;
-                Crypto_ResetBuffers(drv);
+                // Crypto_ResetBuffers(obj);//////////////problem not defined
+                AesGcm_Reset(obj);
             } else {
                 /* Cleanup on finalization error [SWS_Crypto_00025/00119] */
                 //ObjectsStatus[objectId] = CRYPTO_JOBSTATE_IDLE;
                 obj->status = CRYPTO_JOBSTATE_IDLE;
                 job->jobState           = CRYPTO_JOBSTATE_IDLE;
-                Crypto_ResetBuffers(drv);
+                // Crypto_ResetBuffers(drv);/////////////////problem not defined
+                AesGcm_Reset(obj);
                 
             }
             return retVal;
@@ -278,7 +284,64 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
     
 
 
+int main()
+{
+    Crypto_JobType macVerifyJob;
+    macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
+    // Initialize your data, MAC, and result variables (example values)
+    uint8 data[] = {0x01, 0x02, 0x03}; // Your actual data
+    uint32 dataLength = sizeof(data);
+    uint8 mac[] = {0xA1, 0xB2, 0xC3}; // Your actual MAC value
+    uint32 macLength = sizeof(mac);
+    Crypto_VerifyResultType verifyResult;
+
+    // Assign pointers to your data and MAC
+    const uint8* dataPtr = data;
+    const uint8* macPtr = mac;
+    Crypto_VerifyResultType* verifyPtr = &verifyResult;
+
+    // Configure Input/Output parameters
+    macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+    macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
+
+    macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
+    macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
+
+    macVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyPtr;
+
+
+    macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_START;
+    // Initialize Crypto module with configuration
+    Crypto_Init(&Crypto_PBConfig);
+
+    // Configure Primitive Information (algorithm details)
+    // macVerifyJob.jobPrimitiveInfo.primitiveInfo.service = CRYPTO_MACVERIFY;
+    // macVerifyJob.jobPrimitiveInfo.primitiveInfo.algorithm.family = CRYPTO_ALGOFAMILY_CMAC; // Example: CMAC
+    // macVerifyJob.jobPrimitiveInfo.primitiveInfo.algorithm.keyLength = 128; // Key length in bits
+    // macVerifyJob.jobPrimitiveInfo.primitiveInfo.algorithm.mode = CRYPTO_ALGOMODE_CBC; // Example mode
+
+    // Set cryptographic key ID (example value)
+    macVerifyJob.cryptoKeyId = 0; // Use your actual key ID
+
+    // Configure job parameters
+    // macVerifyJob.jobPriority = CRYPTO_JOB_PRIORITY_MEDIUM; // Example priority
+    // macVerifyJob.PrimitiveInfo.processingType = CRYPTO_PROCESSING_SYNCHRONOUS; // Sync processing
+    macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+
+    // Process the job
+    Crypto_ProcessJob(0, &macVerifyJob);
+
+    // Check verification result
+    if(*verifyPtr == 0x00) {
+        printf("MAC verification succeeded - Message is authentic\n");
+    } else {
+        printf("MAC verification failed - Potential tampering detected!\n");
+        // You might also want to handle the error here
+    }
+
+    return 0;
+}
 
 
 
@@ -590,5 +653,28 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 //     }
 //     SchM_Exit_Crypto_CRYPTO_EXCLUSIVE_AREA();
 //     return retVal;
+// }
+
+// int main()
+// {
+//     Crypto_JobType macVerifyJob;
+//     macVerifyJob.jobState =  CRYPTO_JOBSTATE_IDLE;
+//     const uint8* dataPtr=;
+//     uint32 dataLength=;
+//     const uint8* macPtr=;
+//     uint32 macLength=;
+//     Crypto_VerifyResultType* verifyPtr=;
+//     macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+//     macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
+    
+//     macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
+//     macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
+
+//     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyPtr;
+    
+//     Crypto_Init(&Crypto_PBConfig);
+//     Crypto_ProcessJob(0,&macVerifyJob);
+
+//     return 0;
 // }
 
