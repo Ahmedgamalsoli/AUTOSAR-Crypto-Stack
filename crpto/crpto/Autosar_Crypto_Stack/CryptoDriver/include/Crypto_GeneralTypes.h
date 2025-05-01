@@ -236,7 +236,7 @@ typedef enum {
 
 /* Primitive information structure. Available via Crypto_GeneralTypes.h */
 typedef struct {
-    const Crypto_ServiceInfoType service;   /* Service type (e.g., Encrypt/Decrypt) */
+    Crypto_ServiceInfoType service;   /* Service type (e.g., Encrypt/Decrypt) */
     const Crypto_AlgorithmInfoType algorithm; /* Algorithm configuration */
 } Crypto_PrimitiveInfoType;
 
@@ -277,7 +277,7 @@ typedef struct {
 /* Structure containing job-specific primitive information. Available via Crypto_GeneralTypes.h */
 typedef struct {
     uint32 callbackId;        /* Internal callback function identifier (called when service completes) */
-    const Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
+    Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
     uint32 crylfKeyId;        /* Identifier of the Crylf key used for the operation */
     Crypto_ProcessingType processingType; /* Synchronous/Asynchronous behavior selector (CRYPTO_PROCESSING_SYNC/ASYNC) */
 } Crypto_JobPrimitiveInfoType;

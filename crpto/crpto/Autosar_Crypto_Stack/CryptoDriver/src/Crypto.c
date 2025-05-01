@@ -46,6 +46,30 @@ CryptoDriverObject CryptoObject_MAC = {
     }
 };
 
+
+
+
+const Crypto_AlgorithmInfoType aesGCM = {
+    .family = CRYPTO_ALGOFAM_AES,
+    .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+    .keyLength = 128,                        // AES-128
+    .mode = CRYPTO_ALGOMODE_GCM
+};
+const Crypto_PrimitiveInfoType verifyPrimitive = {
+    .service = CRYPTO_MACVERIFY,
+    .algorithm = aesGCM
+};
+
+Crypto_JobPrimitiveInfoType encryptJob = {
+    .callbackId = 1,                              // Assume 1 maps to a callback in your callback table
+    .primitiveInfo = &verifyPrimitive,
+    .crylfKeyId = 10,                             // Example key ID
+    .processingType = CRYPTO_PROCESSING_SYNC
+};
+
+
+
+
 CryptoKeyElement GCM_KeyElement = {
     .CryptoKeyElementId=0,
     .CryptoKeyElementAllowPartialAccess = false,
@@ -113,7 +137,7 @@ driveobject_type Driverobjects[CRYPTO_MAX_DRIVER_OBJECTS] ;
  */
 void Crypto_Init(const Crypto_ConfigType* configPtr)
 {
-    // printf("11111Hello, World!\n");
+    printf("11111Hello, World!\n");
 
     boolean initFailed = FALSE;
 
@@ -171,7 +195,7 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
 static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job) {
     // printf("Start");
     mbedtls_gcm_init(&gcm);
-    printf("Start");
+    printf("Start\n");
     // [!] Get key from driveobject_type's CryptoKey
     const CryptoKey* key = &drv->Key;
     if (key->CryptoKeyTypeRef == NULL ||
@@ -192,7 +216,8 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     // [!] Determine mode (Encrypt for Generate, Decrypt for Verify)
     int mode = (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) ?
                 MBEDTLS_GCM_ENCRYPT : MBEDTLS_GCM_DECRYPT;
-
+    printf("%d\n",job->jobPrimitiveInfo->primitiveInfo->service);
+    printf("3\n");
     // [!] Set key from CryptoKeyElementInitValue
     int ret = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES,
                                 keyData, keyLength * 8);
@@ -216,7 +241,7 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
                                 output, sizeof(output), &output_len);
     printf("%d\n",ret);
 
-    return (ret == 0) ? E_OK : E_OK;
+    return (ret == 0) ? E_OK : E_NOT_OK;
 }
 //
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
@@ -385,7 +410,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 
 int main()
 {
-    // printf("1\n");
+    printf("1\n");
     Crypto_JobType macVerifyJob;
     macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
@@ -395,25 +420,29 @@ int main()
     uint8 mac[] = {0xA1, 0xB2, 0xC3}; // Your actual MAC value
     uint32 macLength = sizeof(mac);
     Crypto_VerifyResultType verifyResult;
-
+    printf("2\n");
     // Assign pointers to your data and MAC
     const uint8* dataPtr = data;
     const uint8* macPtr = mac;
     Crypto_VerifyResultType* verifyPtr = &verifyResult;
-    
+    printf("3\n");
     // Configure Input/Output parameters
     macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
     macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
-
+    
     macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
     macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
 
     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyPtr;
-
-    macVerifyJob.jobPrimitiveInfo->primitiveInfo->service = CRYPTO_MACVERIFY;
+    printf("4\n");
+    // if (macVerifyJob.jobPrimitiveInfo->primitiveInfo != NULL) {
+    macVerifyJob.jobPrimitiveInfo = &encryptJob ;
+    // }
+    printf("5\n");
+    printf("%d",macVerifyJob.jobPrimitiveInfo->primitiveInfo->service);
     macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
     // Initialize Crypto module with configuration
-    // printf("3\n");
+     printf("6\n");
     Crypto_Init(&Crypto_PBConfig);
     // printf("4\n");
     // Configure Primitive Information (algorithm details)
