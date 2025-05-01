@@ -171,7 +171,7 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
 static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job) {
     mbedtls_gcm_context gcm;
     mbedtls_gcm_init(&gcm);
-
+    printf("Start");
     // [!] Get key from driveobject_type's CryptoKey
     const CryptoKey* key = &drv->Key;
     if (key->CryptoKeyTypeRef == NULL ||
@@ -211,7 +211,7 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
     size_t input_len = job->jobPrimitiveInputOutput.inputLength;
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
-
+    printf("Update");
     size_t output_len;
     int ret = mbedtls_gcm_update(&gcm, input, input_len,
                                 output, input_len, &output_len);
@@ -229,14 +229,19 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
         // Generate MAC tag
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
+        printf("Finish");
     } else {
 //        // Verify MAC tag
+        // printf("Hamada");
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
+        
         if (ret == MBEDTLS_ERR_GCM_AUTH_FAILED) {
             *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_NOT_OK;
             ret = 0; // Override error to indicate completion
+            // printf("not done");
         } else if (ret == 0) {
             job->jobPrimitiveInputOutput.verifyPtr = CRYPTO_E_VER_OK;
+            // printf("done");
         }
     }
 
@@ -398,7 +403,7 @@ int main()
     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyPtr;
 
 
-    macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_START;
+    macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
     // Initialize Crypto module with configuration
     // printf("3\n");
     Crypto_Init(&Crypto_PBConfig);
