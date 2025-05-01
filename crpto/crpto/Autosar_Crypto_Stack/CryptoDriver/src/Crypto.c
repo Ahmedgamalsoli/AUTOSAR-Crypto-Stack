@@ -26,13 +26,7 @@ static const Crypto_ConfigType* Crypto_GlobalConfigPtr = NULL_PTR;
 /* Tracks each key’s validity (0 = valid, 1 = invalid) */
 static uint8 Crypto_KeyState[CRYPTO_MAX_KEYS];
 
-
-
-
  driveobject_type*       Driverobjects[CRYPTO_MAX_DRIVER_OBJECTS];
-
-
-
 
 /**
  * @brief   Initialize the Crypto driver.
