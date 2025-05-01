@@ -88,12 +88,12 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     // [!] Get key from driveobject_type's CryptoKey
     const CryptoKey* key = &drv->Key;
     if (key->CryptoKeyTypeRef == NULL ||
-        key->CryptoKeyTypeRef->CryptoKeyElementArray[0] == NULL) {
+        key->CryptoKeyTypeRef->CryptoKeyElementRef == NULL) {
         return E_NOT_OK; // Key not configured
     }
 
     // [!] Access the first CryptoKeyElement
-    const CryptoKeyElement* keyElement = key->CryptoKeyTypeRef->CryptoKeyElementArray[0];
+    const CryptoKeyElement* keyElement = key->CryptoKeyTypeRef->CryptoKeyElementRef;
     const uint8* keyData = keyElement->CryptoKeyElementInitValue;
     size_t keyLength = keyElement->CryptoKeyElementSize;
 
@@ -212,7 +212,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
             obj->status = CRYPTO_JOBSTATE_ACTIVE;
             job->jobState           = CRYPTO_JOBSTATE_ACTIVE;
             AesGcm_Reset(drv);
-            AesGcm_Start(*drv, job)
+            AesGcm_Start(drv, job);
             
             
         } else {
@@ -225,9 +225,9 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
                 obj->status = CRYPTO_JOBSTATE_ACTIVE;
                 job->jobState = CRYPTO_JOBSTATE_ACTIVE;
                 AesGcm_Reset(drv);
-                AesGcm_Start(*drv, job)
+                AesGcm_Start(drv, job);
 
-            } else if (CurrentJobs[objectId] != job) { //lw galy update aw finish mn job tanya fa da error
+            } else if (obj->jobId   != job->jobId) { //lw galy update aw finish mn job tanya fa da error
                 /* UPDATE/FINISH on wrong job */
                 return CRYPTO_E_BUSY;
             }
@@ -235,7 +235,8 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 
         /* Single-call must perform START, UPDATE, FINISH in order [SWS_Crypto_00017] */
         if (single) {
-            update = finish = true;
+            update = true;
+            finish = true;
         }
 
         /* UPDATE: feed streaming chunks [SWS_Crypto_00118 note] */
@@ -243,7 +244,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
             retVal = AesGcm_Update(drv, job);
             if (retVal != E_OK) {
                 /* Cleanup on streaming error [SWS_Crypto_00025] */
-                ObjectsStatus[objectId] = CRYPTO_JOBSTATE_IDLE;
+                //ObjectsStats[objectId] = CRYPTO_JOBSTATE_IDLE;
                 obj->status = CRYPTO_JOBSTATE_IDLE;
                 job->jobState = CRYPTO_JOBSTATE_IDLE;
                 return retVal;
@@ -255,15 +256,16 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
         /* FINISH: finalize, output, and go to Idle [SWS_Crypto_00023] */
         if (finish) {
             
-            AesGcm_Finish(drv, job)
+            retVal =  AesGcm_Finish(drv, job);
             if (retVal == E_OK) {
-                ObjectsStatus[objectId] = CRYPTO_JOBSTATE_IDLE;
+                //ObjectsStatus[objectId] = CRYPTO_JOBSTATE_IDLE;
                 obj->status = CRYPTO_JOBSTATE_IDLE;
                 job->jobState = CRYPTO_JOBSTATE_IDLE;
                 Crypto_ResetBuffers(drv);
             } else {
                 /* Cleanup on finalization error [SWS_Crypto_00025/00119] */
-                ObjectsStatus[objectId] = CRYPTO_JOBSTATE_IDLE;
+                //ObjectsStatus[objectId] = CRYPTO_JOBSTATE_IDLE;
+                obj->status = CRYPTO_JOBSTATE_IDLE;
                 job->jobState           = CRYPTO_JOBSTATE_IDLE;
                 Crypto_ResetBuffers(drv);
                 
@@ -274,7 +276,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
        
     }
     
-}
+
 
 
 

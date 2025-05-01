@@ -32,7 +32,7 @@
     uint32 jobId;   // Current job being handled
 //    boolean        isProcessing; // Flag: job actively processing
 //    const CryptoServiceHandler* handler;    // Active service handler
-    CryptoKeyElement Key;
+    CryptoKey Key;
 } driveobject_type;
 
 
