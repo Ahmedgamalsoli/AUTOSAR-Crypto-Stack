@@ -59,7 +59,7 @@ CryptoKeyElement GCM_KeyElement = {
 };
 
 CryptoKeyType GCM_KeyType = {
-    .CryptoKeyElementArray = { &GCM_KeyElement }
+    .CryptoKeyElementRef = { &GCM_KeyElement }
 };
 
 CryptoKey CryptoKey1 = {
