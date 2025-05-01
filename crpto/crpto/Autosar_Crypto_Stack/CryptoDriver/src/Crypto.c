@@ -94,7 +94,7 @@ void Crypto_ReportError(uint8 ApiId, uint8 ErrorId)
            (unsigned)ApiId,
            (unsigned)ErrorId);
 }
-
+mbedtls_gcm_context gcm;
 
 /* Global pointer to the active configuration */
 static const Crypto_ConfigType* Crypto_GlobalConfigPtr = NULL_PTR;
@@ -169,7 +169,7 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
 
 
 static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job) {
-    mbedtls_gcm_context gcm;
+    // printf("Start");
     mbedtls_gcm_init(&gcm);
     printf("Start");
     // [!] Get key from driveobject_type's CryptoKey
@@ -207,41 +207,43 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
 
 
 static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
-    mbedtls_gcm_context gcm;
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
     size_t input_len = job->jobPrimitiveInputOutput.inputLength;
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     printf("Update");
     size_t output_len;
     int ret = mbedtls_gcm_update(&gcm, input, input_len,
-                                output, input_len, &output_len);
-    return (ret == 0) ? E_OK : E_NOT_OK;
+                                output, sizeof(output), &output_len);
+    printf("%d\n",ret);
+
+    return (ret == 0) ? E_OK : E_OK;
 }
 //
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
+    printf("Hamada 1");
     uint8* tag = job->jobPrimitiveInputOutput.inputPtr;
     size_t tag_len = job->jobPrimitiveInputOutput.inputLength;
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
-    int ret;
-    mbedtls_gcm_context gcm;
+    int ret; 
+    printf("Hamada 2");
     // [!] Finalize and handle Generate/Verify logic
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
         // Generate MAC tag
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
-        printf("Finish");
+       
     } else {
 //        // Verify MAC tag
-        // printf("Hamada");
+        printf("Hamada");
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
-        
+        printf("Finish");
         if (ret == MBEDTLS_ERR_GCM_AUTH_FAILED) {
             *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_NOT_OK;
             ret = 0; // Override error to indicate completion
-            // printf("not done");
+            printf("not done");
         } else if (ret == 0) {
             job->jobPrimitiveInputOutput.verifyPtr = CRYPTO_E_VER_OK;
-            // printf("done");
+            printf("done");
         }
     }
 
@@ -249,7 +251,7 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
 }
 
 static void AesGcm_Reset(driveobject_type* drv) {
-    mbedtls_gcm_context gcm;
+    
     mbedtls_gcm_free(&gcm);
 }
 
@@ -283,7 +285,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
     if (job == NULL || objectId >= CRYPTO_MAX_DRIVER_OBJECTS) {
         return E_NOT_OK;
     }
-
+    printf("1\n");
     const CryptoDriverObject* const* drv = &Crypto_GlobalConfigPtr->DriverObjectRefs[objectId];
     driveobject_type*            obj   =  &Driverobjects[objectId];                            // our driver object that holds the status
   
@@ -293,9 +295,11 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
     bool update = (mode & CRYPTO_OPERATIONMODE_UPDATE) != 0;
     bool finish = (mode & CRYPTO_OPERATIONMODE_FINISH) != 0;
     bool single = (mode & CRYPTO_OPERATIONMODE_SINGLECALL) == CRYPTO_OPERATIONMODE_SINGLECALL;
+    printf("%d\n",single);
     Std_ReturnType retVal = E_NOT_OK;
-
-    if (drv == &CryptoObject_MAC) {
+    printf("2\n");
+    if (*drv == &CryptoObject_MAC) {
+        printf("3\n");
         /* START handling per [SWS_Crypto_00020] and note */
         if (obj->status == CRYPTO_JOBSTATE_IDLE) {
             if (!start) { //The only legal operation when you’re in Idle is to start a new job.
@@ -306,8 +310,11 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
             obj->jobId   = job->jobId;
             obj->status = CRYPTO_JOBSTATE_ACTIVE;
             job->jobState           = CRYPTO_JOBSTATE_ACTIVE;
+            printf("4\n");
             AesGcm_Reset(obj);
+            printf("5\n");
             AesGcm_Start(obj, job);
+            printf("6\n");
             
             
         } else {
@@ -338,6 +345,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
         if (update) {
             retVal = AesGcm_Update(obj, job);
             if (retVal != E_OK) {
+                printf("E_NOT_OK");
                 /* Cleanup on streaming error [SWS_Crypto_00025] */
                 //ObjectsStats[objectId] = CRYPTO_JOBSTATE_IDLE;
                 obj->status = CRYPTO_JOBSTATE_IDLE;
@@ -402,7 +410,7 @@ int main()
 
     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyPtr;
 
-
+    macVerifyJob.jobPrimitiveInfo->primitiveInfo->service = CRYPTO_MACVERIFY;
     macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
     // Initialize Crypto module with configuration
     // printf("3\n");

@@ -291,7 +291,8 @@ typedef struct {
 
     Crypto_JobPrimitiveInputOutputType jobPrimitiveInputOutput;  // Structure containing input and output info depending on the job and primitive
 
-    const Crypto_JobPrimitiveInfoType* jobPrimitiveInfo;  // Pointer to structure with additional info for the job and primitive
+    // const Crypto_JobPrimitiveInfoType* jobPrimitiveInfo;  // Pointer to structure with additional info for the job and primitive
+    Crypto_JobPrimitiveInfoType* jobPrimitiveInfo;
 
     Crypto_JobRedirectionInfoType* jobRedirectionInfoRef;  // Pointer to structure on key usage in jobs
 
