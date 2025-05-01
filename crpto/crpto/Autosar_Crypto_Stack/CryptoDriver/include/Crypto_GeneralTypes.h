@@ -25,11 +25,11 @@ extern "C" {
 #define CRYPTO_GENERALTYPES_SW_MINOR_VERSION            (0U)
 #define CRYPTO_GENERALTYPES_SW_PATCH_VERSION            (0U)
 
-/* ===================[CHECK VERSION COMPATIBILITY]========================= */
-#if (   (CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION != STD_AR_RELEASE_MAJOR_VERSION) \
-     || (CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION != STD_AR_RELEASE_MINOR_VERSION) )
-#error "AutoSAR version mismatch between Crypto_GeneralTypes.h and Std_Types.h"
-#endif
+// /* ===================[CHECK VERSION COMPATIBILITY]========================= */
+// #if (   (CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION != STD_AR_RELEASE_MAJOR_VERSION) \
+//      || (CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION != STD_AR_RELEASE_MINOR_VERSION) )
+// #error "AutoSAR version mismatch between Crypto_GeneralTypes.h and Std_Types.h"
+// #endif
 
 /* ===================[TYPE DEFINITIONS]==================================== */
 

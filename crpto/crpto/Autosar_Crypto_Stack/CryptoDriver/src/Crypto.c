@@ -112,8 +112,8 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     if (ret != 0) return E_NOT_OK;
 
     // [!] Initialize with IV
-    const uint8* iv = ;
-    size_t iv_len = ;
+    uint8 iv[12] = { 0x00, 0x11, 0x22, 0x33, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0xFF, 0xFF };
+    size_t iv_len = 12;
     ret = mbedtls_gcm_starts(&mbedtls_gcm_context, mode, iv, iv_len);
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
@@ -131,8 +131,8 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
 }
 //
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
-    uint8* tag = job->jobPrimitiveInputOutput.macData;
-    size_t tag_len = job->jobPrimitiveInputOutput.macLength;
+    uint8* tag = job->jobPrimitiveInputOutput.inputPtr;
+    size_t tag_len = job->jobPrimitiveInputOutput.inputLength;
     int ret;
 
     // [!] Finalize and handle Generate/Verify logic
