@@ -77,15 +77,53 @@ const Crypto_AlgorithmInfoType aesGCM = {
     .keyLength = 128,                        // AES-128
     .mode = CRYPTO_ALGOMODE_GCM
 };
+// Primitive info definitions
 const Crypto_PrimitiveInfoType verifyPrimitive = {
     .service = CRYPTO_MACVERIFY,
     .algorithm = aesGCM
 };
 
-Crypto_JobPrimitiveInfoType encryptJob = {
-    .callbackId = 1,                              // Assume 1 maps to a callback in your callback table
+const Crypto_PrimitiveInfoType macGeneratePrimitive = {
+    .service = CRYPTO_MACGENERATE,
+    .algorithm = aesGCM
+};
+
+const Crypto_PrimitiveInfoType encryptPrimitive = {
+    .service = CRYPTO_ENCRYPT,
+    .algorithm = aesGCM
+};
+
+const Crypto_PrimitiveInfoType decryptPrimitive = {
+    .service = CRYPTO_DECRYPT,
+    .algorithm = aesGCM
+};
+
+// Job definitions
+Crypto_JobPrimitiveInfoType verifyJob = {
+    .callbackId = 1,                              // Assume 1 maps to MAC verify callback
     .primitiveInfo = &verifyPrimitive,
     .crylfKeyId = 10,                             // Example key ID
+    .processingType = CRYPTO_PROCESSING_SYNC
+};
+
+Crypto_JobPrimitiveInfoType macGenerateJob = {
+    .callbackId = 2,                              // Assume 2 maps to MAC generate callback
+    .primitiveInfo = &macGeneratePrimitive,
+    .crylfKeyId = 11,
+    .processingType = CRYPTO_PROCESSING_SYNC
+};
+
+Crypto_JobPrimitiveInfoType encryptJob = {
+    .callbackId = 3,                              // Assume 3 maps to encryption callback
+    .primitiveInfo = &encryptPrimitive,
+    .crylfKeyId = 12,
+    .processingType = CRYPTO_PROCESSING_SYNC
+};
+
+Crypto_JobPrimitiveInfoType decryptJob = {
+    .callbackId = 4,                              // Assume 4 maps to decryption callback
+    .primitiveInfo = &decryptPrimitive,
+    .crylfKeyId = 13,
     .processingType = CRYPTO_PROCESSING_SYNC
 };
 
@@ -245,7 +283,7 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
         {
             mode =MBEDTLS_GCM_ENCRYPT;
         }
-    else(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT)
+    else if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT)
         {
             mode =MBEDTLS_GCM_DECRYPT;
         }
@@ -279,21 +317,18 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
 
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
-//
+//s
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
     size_t tag_len=16;
     uint8 tag[tag_len];
     size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
-    uint8 output [output_length];
+    uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     int ret; 
     // [!] Finalize and handle Generate/Verify logic
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len); 
-        for(int i =0 ;i<tag_len;i++)
-        {
-            job->jobPrimitiveInputOutput.outputPtr[i] = tag[i];
-        }
-        *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)tag_len;
+
+        
         printf("Finish :");
         for (size_t i = 0; i < 16; i++) {
             printf("%02x ", output[i]);
@@ -302,6 +337,11 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
         for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
             printf("%02x ", tag[i]);
         }  
+        for(int i =0 ;i<tag_len;i++)
+        {
+            job->jobPrimitiveInputOutput.outputPtr[i] = tag[i];
+        }
+        *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)tag_len;
     } 
     else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
     {
@@ -339,6 +379,8 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
             job->jobPrimitiveInputOutput.outputPtr[i] = output[i];
         }
         *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)output_length;
+        printf("%d\n",*(job->jobPrimitiveInputOutput.outputLengthPtr));
+        printf("%d\n",output_length);
         printf("Finish :");
         for (size_t i = 0; i < 16; i++) {
             printf("%02x ", output[i]);
@@ -475,12 +517,15 @@ int main()
 {
     Crypto_JobType macVerifyJob;
     macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
-
-    // Initialize your data, MAC, and result variables (example values)
     uint8_t data[] = {
-        0x01, 0x02, 0x03, // Original data
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        0xbc, 0x4f, 0x08, // Original data
+        0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
     };
+    // Initialize your data, MAC, and result variables (example values)
+    // uint8_t data[] = {
+    //     0x01, 0x02, 0x03, // Original data
+    //     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    // };
 
     uint32 dataLength = sizeof(data);
     printf("%d",dataLength);
@@ -524,13 +569,13 @@ int main()
     uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
     // Check verification result
     
-    if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
-    {
-        printf("\nOutput Tag :");
-        for (size_t i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-            printf("%02x ", output1[i]);
-        }
+    // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
+    // {
+    printf("\nOutput:");
+    for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+        printf("%02x ", output1[i]);
     }
+
     if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
     {
         if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
