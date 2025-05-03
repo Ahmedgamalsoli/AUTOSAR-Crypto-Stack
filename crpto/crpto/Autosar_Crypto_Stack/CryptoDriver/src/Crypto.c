@@ -196,13 +196,14 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     // printf("Start");
     mbedtls_gcm_init(&gcm);
     printf("Start\n");
+    printf("55\n");
     // [!] Get key from driveobject_type's CryptoKey
     const CryptoKey* key = &drv->Key;
     if (key->CryptoKeyTypeRef == NULL ||
         key->CryptoKeyTypeRef->CryptoKeyElementRef == NULL) {
         return E_NOT_OK; // Key not configured
     }
-
+    printf("5\n");
     // [!] Access the first CryptoKeyElement
     const CryptoKeyElement* keyElement = key->CryptoKeyTypeRef->CryptoKeyElementRef;
     const uint8* keyData = keyElement->CryptoKeyElementInitValue;
@@ -212,11 +213,11 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     if (keyLength != 16 && keyLength != 24 && keyLength != 32) {
         return E_NOT_OK; // Invalid AES key size
     }
-
+    printf("4\n");
     // [!] Determine mode (Encrypt for Generate, Decrypt for Verify)
     int mode = (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) ?
                 MBEDTLS_GCM_ENCRYPT : MBEDTLS_GCM_DECRYPT;
-    printf("%d\n",job->jobPrimitiveInfo->primitiveInfo->service);
+    printf("%d Service\n",job->jobPrimitiveInfo->primitiveInfo->service);
     printf("3\n");
     // [!] Set key from CryptoKeyElementInitValue
     int ret = mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES,
