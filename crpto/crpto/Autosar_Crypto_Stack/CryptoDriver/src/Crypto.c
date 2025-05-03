@@ -48,7 +48,7 @@ CryptoDriverObject CryptoObject_MAC = {
 
 
 
-
+//Crpto_job
 const Crypto_AlgorithmInfoType aesGCM = {
     .family = CRYPTO_ALGOFAM_AES,
     .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
@@ -68,13 +68,18 @@ Crypto_JobPrimitiveInfoType encryptJob = {
 };
 
 
-
+const char AES_KEY_DATA[AES_KEY_SIZE] = {
+    0x00, 0x11, 0x22, 0x33,
+    0x44, 0x55, 0x66, 0x77,
+    0x88, 0x99, 0xaa, 0xbb,
+    0xcc, 0xdd, 0xee, 0xff
+};
 
 CryptoKeyElement GCM_KeyElement = {
     .CryptoKeyElementId=0,
     .CryptoKeyElementAllowPartialAccess = false,
     .CryptoKeyElementFormat = CRYPTO_KE_FORMAT_BIN_OCTET,
-    .CryptoKeyElementInitValue = "AA",
+    .CryptoKeyElementInitValue = AES_KEY_DATA,
     .CryptoKeyElementPersist = false,
     .CryptoKeyElementReadAccess = CRYPTO_RA_DENIED,
     .CryptoKeyElementSize = 16,
@@ -215,8 +220,11 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     }
     printf("4\n");
     // [!] Determine mode (Encrypt for Generate, Decrypt for Verify)
-    int mode = (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) ?
-                MBEDTLS_GCM_ENCRYPT : MBEDTLS_GCM_DECRYPT;
+    int mode;
+    if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
+        {
+            mode =MBEDTLS_GCM_ENCRYPT;
+        }  
     printf("%d Service\n",job->jobPrimitiveInfo->primitiveInfo->service);
     printf("3\n");
     // [!] Set key from CryptoKeyElementInitValue
@@ -228,6 +236,7 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     uint8 iv[12] = { 0x00, 0x11, 0x22, 0x33, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0xFF, 0xFF };
     size_t iv_len = 12;
     ret = mbedtls_gcm_starts(&gcm, mode, iv, iv_len);
+    printf("Start : %d/n",ret);
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
 
@@ -237,9 +246,11 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
     size_t input_len = job->jobPrimitiveInputOutput.inputLength;
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     printf("Update");
-    size_t output_len;
+    size_t output_len = *(job->jobPrimitiveInputOutput.outputLengthPtr);
+    printf("10\n");
     int ret = mbedtls_gcm_update(&gcm, input, input_len,
-                                output, sizeof(output), &output_len);
+                                output, 32, &output_len);//data --> mac
+    printf("11\n");
     printf("%d\n",ret);
 
     return (ret == 0) ? E_OK : E_NOT_OK;
@@ -247,8 +258,8 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
 //
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
     printf("Hamada 1");
-    uint8* tag = job->jobPrimitiveInputOutput.inputPtr;
-    size_t tag_len = job->jobPrimitiveInputOutput.inputLength;
+    size_t tag_len=16;
+    uint8 tag[tag_len];
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
     int ret; 
@@ -256,20 +267,58 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
     // [!] Finalize and handle Generate/Verify logic
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
         // Generate MAC tag
-        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
-       
-    } else {
-//        // Verify MAC tag
+        // printf("\nTag :");
+        // for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+        //     printf("%02x ", tag[i]);
+        // }
+        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len); 
+        for(int i =0 ;i<tag_len;i++)
+        {
+            job->jobPrimitiveInputOutput.outputPtr[i] = tag[i];
+        }
+        *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)tag_len;
+        printf("Finish :");
+        for (size_t i = 0; i < 16; i++) {
+            printf("%02x ", output[i]);
+        }
+        printf("\nTag :");
+        for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+            printf("%02x ", tag[i]);
+        }  
+    } 
+    else 
+    {
+        // Verify MAC tag
+        uint8* expected_tag = job->jobPrimitiveInputOutput.secondaryInputPtr;
+        // size_t expacted_tag_len = job->jobPrimitiveInputOutput.secondaryInputLength;
+        // printf("\nTag :");
+        // for (size_t i = 0; i < tag_len; i++) {
+        //     printf("%02x ", tag[i]);
+        // }
         printf("Hamada");
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
-        printf("Finish");
-        if (ret == MBEDTLS_ERR_GCM_AUTH_FAILED) {
-            *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_NOT_OK;
-            ret = 0; // Override error to indicate completion
-            printf("not done");
-        } else if (ret == 0) {
-            job->jobPrimitiveInputOutput.verifyPtr = CRYPTO_E_VER_OK;
+        printf("Finish :");
+        for (size_t i = 0; i < tag_len; i++) {
+            printf("%02x ", output[i]);
+        }
+        printf("\nTag :");
+        for (size_t i = 0; i < tag_len; i++) {
+            printf("%02x ", tag[i]);
+        }
+
+        if (ret == 0 ) {
+            *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_OK;
+            for(int i = 0;i<tag_len;i++)
+            {
+                if(expected_tag[i] != tag[i])
+                {
+                    *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_NOT_OK;
+                }
+            }
             printf("done");
+        } else{
+            printf("not done");
+
         }
     }
 
@@ -280,9 +329,6 @@ static void AesGcm_Reset(driveobject_type* drv) {
     
     mbedtls_gcm_free(&gcm);
 }
-
-
-
 
 
 //static const CryptoServiceHandler AesGcmHandler = {
@@ -324,6 +370,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
     printf("%d\n",single);
     Std_ReturnType retVal = E_NOT_OK;
     printf("2\n");
+    obj->Key=CryptoKey1;
     if (*drv == &CryptoObject_MAC) {
         printf("3\n");
         /* START handling per [SWS_Crypto_00020] and note */
@@ -408,7 +455,7 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
     }
     
 
-
+//main code
 int main()
 {
     printf("1\n");
@@ -416,16 +463,30 @@ int main()
     macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
     // Initialize your data, MAC, and result variables (example values)
-    uint8 data[] = {0x01, 0x02, 0x03}; // Your actual data
+    uint8_t data[] = {
+        0x01, 0x02, 0x03, // Original data
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    // uint8_t data[] = {
+    //     0xbc, 0x4f, 0x08, // Original data
+    //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
+    // };
+     // Your actual data
     uint32 dataLength = sizeof(data);
-    uint8 mac[] = {0xA1, 0xB2, 0xC3}; // Your actual MAC value
+    printf("%d",dataLength);
+    // MAC array (16 bytes)
+    uint8_t mac[] = {
+        0xb8, 0xfb , 0x4b , 0x0f , 0x2a , 0xd0 , 0x25 , 0xbc , 0xe4 , 0x6b , 0x67 , 0x62 , 0x9f , 0x1b , 0xed , 0x9f 
+    }; // Your actual MAC value
     uint32 macLength = sizeof(mac);
     Crypto_VerifyResultType verifyResult;
     printf("2\n");
     // Assign pointers to your data and MAC
     const uint8* dataPtr = data;
     const uint8* macPtr = mac;
-    Crypto_VerifyResultType* verifyPtr = &verifyResult;
+    uint8 output[32] ;
+    uint32 outputLenght = 32;
+    // Crypto_VerifyResultType* verifyPtr = &verifyResult;
     printf("3\n");
     // Configure Input/Output parameters
     macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
@@ -434,7 +495,10 @@ int main()
     macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
     macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
 
-    macVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyPtr;
+    macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
+    macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+
+    macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
     printf("4\n");
     // if (macVerifyJob.jobPrimitiveInfo->primitiveInfo != NULL) {
     macVerifyJob.jobPrimitiveInfo = &encryptJob ;
@@ -462,14 +526,26 @@ int main()
 
     // Process the job
     Crypto_ProcessJob(0, &macVerifyJob);
-
+    uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
     // Check verification result
-    if(*verifyPtr == 0x00) {
-        printf("MAC verification succeeded - Message is authentic\n");
-    } else {
-        printf("MAC verification failed - Potential tampering detected!\n");
-        // You might also want to handle the error here
+    
+    if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
+    {
+        printf("\nOutput Tag :");
+        for (size_t i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+            printf("%02x ", output1[i]);
+        }
     }
+    if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
+    {
+        if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
+            printf("MAC verification succeeded - Message is authentic\n");
+        } else {
+            printf("MAC verification failed - Potential tampering detected!\n");
+            // You might also want to handle the error here
+        }
+    }
+
     while (1);
     return 0;
 }
@@ -477,7 +553,142 @@ int main()
 
 
 
+// // #include <stdio.h>
+// #include <string.h>
+// // #include <mbedtls/gcm.h>
+// // #include <mbedtls/platform.h>
 
+// #define AES_KEY_SIZE 256
+// #define IV_LEN 12
+// #define TAG_LEN 16
+
+
+// int main() {
+//     mbedtls_gcm_context ctx;
+//     int ret;
+
+//     // Sample data
+//     unsigned char plaintext[] = "Hello, AES-GCM!";
+//     unsigned char key[AES_KEY_SIZE/8] = {
+//         0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+//         0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
+//         0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
+//         0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f
+//     };
+    
+//     unsigned char iv[IV_LEN] = {
+//         0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27,
+//         0x28, 0x29, 0x2a, 0x2b
+//     };
+
+//     // Buffers for encryption results
+//     unsigned char ciphertext[sizeof(plaintext)];
+//     unsigned char decrypted[sizeof(plaintext)];
+//     unsigned char tag[TAG_LEN];
+//     size_t output_len;
+
+//     /*********************
+//      * Encryption + MAC Generation
+//      *********************/
+//     mbedtls_gcm_init(&ctx);
+
+//     // 1. Set AES key
+//     if ((ret = mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, 
+//                                 key, AES_KEY_SIZE)) != 0) {
+//         printf("Key setup failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     // 2. Initialize encryption operation
+//     if ((ret = mbedtls_gcm_starts(&ctx, MBEDTLS_GCM_ENCRYPT,
+//                                  iv, IV_LEN)) != 0) {
+//         printf("GCM start failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     // 3. Process plaintext
+//     size_t input_len = strlen((const char *)plaintext);
+//     if ((ret = mbedtls_gcm_update(&ctx, plaintext, input_len,
+//                                   ciphertext, sizeof(ciphertext),
+//                                   &output_len)) != 0) {
+//         printf("Encryption failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     // 4. Finalize encryption and get MAC tag
+//     if ((ret = mbedtls_gcm_finish(&ctx, 
+//                                 ciphertext + output_len,  // Final output (if any)
+//                                 sizeof(ciphertext) - output_len,
+//                                 &output_len,             // Final output length
+//                                 tag,                     // Tag buffer
+//                                 TAG_LEN)) != 0) {
+//         printf("Finish failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     mbedtls_gcm_free(&ctx);
+
+//     printf("Encryption successful!\n");
+//     printf("Ciphertext: ");
+//     for (size_t i = 0; i < input_len; i++) printf("%02x ", ciphertext[i]);
+//     printf("\nTag: ");
+//     for (int i = 0; i < TAG_LEN; i++) printf("%02x ", tag[i]);
+//     printf("\n\n");
+
+//     /*********************
+//      * Decryption + MAC Verification
+//      *********************/
+//     mbedtls_gcm_init(&ctx);
+
+//     // 1. Set same AES key
+//     if ((ret = mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES,
+//                                 key, AES_KEY_SIZE)) != 0) {
+//         printf("Key setup failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     // 2. Initialize decryption with same IV
+//     if ((ret = mbedtls_gcm_starts(&ctx, MBEDTLS_GCM_DECRYPT,
+//                                  iv, IV_LEN)) != 0) {
+//         printf("GCM start failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     // 3. Process ciphertext
+//     if ((ret = mbedtls_gcm_update(&ctx, ciphertext, input_len,
+//                                   decrypted, sizeof(decrypted),
+//                                   &output_len)) != 0) {
+//         printf("Decryption failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     // 4. Finalize and verify MAC
+//     unsigned char check_tag[TAG_LEN];
+//     if ((ret = mbedtls_gcm_finish(&ctx,
+//                                 decrypted + output_len,   // Final output
+//                                 sizeof(decrypted) - output_len,
+//                                 &output_len,             // Final output length
+//                                 check_tag,               // Tag buffer
+//                                 TAG_LEN)) != 0) {
+//         printf("Finish failed: %d\n", ret);
+//         return 1;
+//     }
+
+//     mbedtls_gcm_free(&ctx);
+
+//     // Verify MAC
+//     if (memcmp(tag, check_tag, TAG_LEN) != 0) {
+//         printf("MAC verification failed!\n");
+//         return 1;
+//     }
+
+//     printf("Decryption successful!\n");
+//     printf("Decrypted: %s\n", decrypted);
+//     printf("MAC verification succeeded!\n");
+//     while (1);
+    
+//     return 0;
+// }
 
 
 

@@ -576,7 +576,7 @@ int mbedtls_gcm_update(mbedtls_gcm_context *ctx,
         return MBEDTLS_ERR_GCM_BUFFER_TOO_SMALL;
     }
     *output_length = input_length;
-
+    printf("1\n");
     /* Exit early if input_length==0 so that we don't do any pointer arithmetic
      * on a potentially null pointer.
      * Returning early also means that the last partial block of AD remains
@@ -584,22 +584,22 @@ int mbedtls_gcm_update(mbedtls_gcm_context *ctx,
     if (input_length == 0) {
         return 0;
     }
-
+    printf("1\n");
     if (output > input && (size_t) (output - input) < input_length) {
         return MBEDTLS_ERR_GCM_BAD_INPUT;
     }
-
+    printf("1\n");
     /* Total length is restricted to 2^39 - 256 bits, ie 2^36 - 2^5 bytes
      * Also check for possible overflow */
     if (ctx->len + input_length < ctx->len ||
         (uint64_t) ctx->len + input_length > 0xFFFFFFFE0ull) {
         return MBEDTLS_ERR_GCM_BAD_INPUT;
     }
-
+    printf("1\n");
     if (ctx->len == 0 && ctx->add_len % 16 != 0) {
         gcm_mult(ctx, ctx->buf, ctx->buf);
     }
-
+    printf("1\n");
     offset = ctx->len % 16;
     if (offset != 0) {
         size_t use_len = 16 - offset;
@@ -620,29 +620,30 @@ int mbedtls_gcm_update(mbedtls_gcm_context *ctx,
         p += use_len;
         out_p += use_len;
     }
-
+    printf("1\n");
     ctx->len += input_length;
-
+    printf("1\n");
     while (input_length >= 16) {
         gcm_incr(ctx->y);
         if ((ret = gcm_mask(ctx, ectr, 0, 16, p, out_p)) != 0) {
             return ret;
         }
-
+        
         gcm_mult(ctx, ctx->buf, ctx->buf);
 
         input_length -= 16;
         p += 16;
         out_p += 16;
     }
-
+    printf("4\n");
     if (input_length > 0) {
         gcm_incr(ctx->y);
         if ((ret = gcm_mask(ctx, ectr, 0, input_length, p, out_p)) != 0) {
+            printf("ret :%d\n",ret);
             return ret;
         }
     }
-
+    printf("1/n");
     mbedtls_platform_zeroize(ectr, sizeof(ectr));
     return 0;
 }
