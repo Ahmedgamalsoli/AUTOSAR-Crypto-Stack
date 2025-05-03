@@ -34,7 +34,27 @@ CryptoPrimitive MacGenerate_Primitive = {
     .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
 };
 
+CryptoPrimitive Encrypt_Primitive = {
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},    
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+    .CryptoPrimitiveService = CRYPTO_ENCRYPT,
+    .CryptoPrimitiveSupportContext = false,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},               
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
+};
 
+CryptoPrimitive Decrypt_Primitive = {
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},    
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+    .CryptoPrimitiveService = CRYPTO_DECRYPT,
+    .CryptoPrimitiveSupportContext = false,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},               
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
+};
 CryptoDriverObject CryptoObject_MAC = {
     .CryptoDriverObjectId = 0,
     .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
@@ -42,7 +62,9 @@ CryptoDriverObject CryptoObject_MAC = {
     .CryptoDefaultRandomPrimitiveRef = NULL_PTR,  // also not needed for MAC
     .CryptoPrimitiveRef = {
         &MacGenerate_Primitive,
-        &MacVerify_Primitive
+        &MacVerify_Primitive,
+        &Encrypt_Primitive,
+        &Decrypt_Primitive
     }
 };
 
@@ -102,7 +124,9 @@ const Crypto_ConfigType Crypto_PBConfig = {
   .NumPrimitives     = CRYPTO_MAX_PRIMITIVES,
   .PrimitiveRefs     = {
     &MacGenerate_Primitive,
-    &MacVerify_Primitive
+    &MacVerify_Primitive,
+    &Encrypt_Primitive,
+    &Decrypt_Primitive
   },
 
   .NumDriverObjects  = CRYPTO_MAX_DRIVER_OBJECTS,
@@ -215,10 +239,16 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
     printf("4\n");
     // [!] Determine mode (Encrypt for Generate, Decrypt for Verify)
     int mode;
-    if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
+    if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE 
+       || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY
+       || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_ENCRYPT)
         {
             mode =MBEDTLS_GCM_ENCRYPT;
-        }  
+        }
+    else(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT)
+        {
+            mode =MBEDTLS_GCM_DECRYPT;
+        }
     printf("%d Service\n",job->jobPrimitiveInfo->primitiveInfo->service);
     printf("3\n");
     // [!] Set key from CryptoKeyElementInitValue
@@ -253,8 +283,8 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
     size_t tag_len=16;
     uint8 tag[tag_len];
-    uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
+    uint8 output [output_length];
     int ret; 
     // [!] Finalize and handle Generate/Verify logic
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
@@ -273,7 +303,7 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
             printf("%02x ", tag[i]);
         }  
     } 
-    else 
+    else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
     {
         // Verify MAC tag
         uint8* expected_tag = job->jobPrimitiveInputOutput.secondaryInputPtr;
@@ -300,6 +330,40 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
             printf("not done");
 
         }
+    }
+    else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_ENCRYPT)
+    {
+        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len); 
+        for(int i =0 ;i<tag_len;i++)
+        {
+            job->jobPrimitiveInputOutput.outputPtr[i] = output[i];
+        }
+        *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)output_length;
+        printf("Finish :");
+        for (size_t i = 0; i < 16; i++) {
+            printf("%02x ", output[i]);
+        }
+        printf("\nTag :");
+        for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+            printf("%02x ", tag[i]);
+        }  
+    }
+else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT)
+    {
+        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len); 
+        for(int i =0 ;i<tag_len;i++)
+        {
+            job->jobPrimitiveInputOutput.outputPtr[i] = output[i];
+        }
+        *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)output_length;
+        printf("Finish :");
+        for (size_t i = 0; i < 16; i++) {
+            printf("%02x ", output[i]);
+        }
+        printf("\nTag :");
+        for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+            printf("%02x ", tag[i]);
+        }  
     }
 
     return (ret == 0) ? E_OK : E_NOT_OK;
