@@ -4,3 +4,12 @@ crpto/crpto/.vscode/settings.json
 crpto/crpto/build/config/history.yml
 crpto/crpto/build/config/setting.yml
 crpto/crpto/build/obj/main.c.o
+.vscode/launch.json
+.gitignore
+.vscode/tasks.json
+build/config/history.yml
+build/config/setting.yml
+crpto/crpto/Autosar_Crypto_Stack/library/bash.sh
+crpto/crpto/Autosar_Crypto_Stack/CryptoDriver/src/Crypto.exe
+.vscode/tasks.json
+.vscode/tasks.json
