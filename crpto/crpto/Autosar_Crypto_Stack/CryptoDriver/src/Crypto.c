@@ -306,37 +306,39 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
 static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
     size_t input_len = job->jobPrimitiveInputOutput.inputLength;
+    printf("%d\n",input_len);
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     printf("Update");
     size_t output_len = *(job->jobPrimitiveInputOutput.outputLengthPtr);
     printf("10\n");
     int ret = mbedtls_gcm_update(&gcm, input, input_len,
-                                output, 32, &output_len);//data --> mac
+                                output, 16, &output_len);//data --> mac
     printf("11\n");
     printf("%d\n",ret);
 
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
-//s
+
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
     size_t tag_len=16;
     uint8 tag[tag_len];
-    size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
+    
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
+    size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
     int ret; 
     // [!] Finalize and handle Generate/Verify logic
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len); 
 
         
-        printf("Finish :");
-        for (size_t i = 0; i < 16; i++) {
-            printf("%02x ", output[i]);
-        }
-        printf("\nTag :");
-        for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
-            printf("%02x ", tag[i]);
-        }  
+        // printf("Finish :");
+        // for (size_t i = 0; i < 16; i++) {
+        //     printf("%02x ", output[i]);
+        // }
+        // printf("\nTag :");
+        // for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+        //     printf("%02x ", tag[i]);
+        // }  
         for(int i =0 ;i<tag_len;i++)
         {
             job->jobPrimitiveInputOutput.outputPtr[i] = tag[i];
@@ -348,13 +350,13 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
         // Verify MAC tag
         uint8* expected_tag = job->jobPrimitiveInputOutput.secondaryInputPtr;
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
-        for (size_t i = 0; i < tag_len; i++) {
-            printf("%02x ", output[i]);
-        }
-        printf("\nTag :");
-        for (size_t i = 0; i < tag_len; i++) {
-            printf("%02x ", tag[i]);
-        }
+        // for (size_t i = 0; i < tag_len; i++) {
+        //     printf("%02x ", output[i]);
+        // }
+        // printf("\nTag :");
+        // for (size_t i = 0; i < tag_len; i++) {
+        //     printf("%02x ", tag[i]);
+        // }
 
         if (ret == 0 ) {
             *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_OK;
@@ -378,17 +380,17 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
         {
             job->jobPrimitiveInputOutput.outputPtr[i] = output[i];
         }
-        *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)output_length;
-        printf("%d\n",*(job->jobPrimitiveInputOutput.outputLengthPtr));
-        printf("%d\n",output_length);
-        printf("Finish :");
-        for (size_t i = 0; i < 16; i++) {
-            printf("%02x ", output[i]);
-        }
-        printf("\nTag :");
-        for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
-            printf("%02x ", tag[i]);
-        }  
+        // *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)output_length;
+        // printf("%d\n",*(job->jobPrimitiveInputOutput.outputLengthPtr));
+        // printf("%d\n",output_length);
+        // printf("Finish :");
+        // for (size_t i = 0; i < 16; i++) {
+        //     printf("%02x ", output[i]);
+        // }
+        // printf("\nTag :");
+        // for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+        //     printf("%02x ", tag[i]);
+        // }  
     }
 else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT)
     {
@@ -397,15 +399,14 @@ else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT)
         {
             job->jobPrimitiveInputOutput.outputPtr[i] = output[i];
         }
-        *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)output_length;
-        printf("Finish :");
-        for (size_t i = 0; i < 16; i++) {
-            printf("%02x ", output[i]);
-        }
-        printf("\nTag :");
-        for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
-            printf("%02x ", tag[i]);
-        }  
+        // printf("Finish :");
+        // for (size_t i = 0; i < 16; i++) {
+        //     printf("%02x ", output[i]);
+        // }
+        // printf("\nTag :");
+        // for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+        //     printf("%02x ", tag[i]);
+        // }  
     }
 
     return (ret == 0) ? E_OK : E_NOT_OK;
@@ -517,15 +518,15 @@ int main()
 {
     Crypto_JobType macVerifyJob;
     macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
-    uint8_t data[] = {
-        0xbc, 0x4f, 0x08, // Original data
-        0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
-    };
-    // Initialize your data, MAC, and result variables (example values)
     // uint8_t data[] = {
-    //     0x01, 0x02, 0x03, // Original data
-    //     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    //     0xbc, 0x4f, 0x08, // Original data
+    //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
     // };
+    // Initialize your data, MAC, and result variables (example values)
+    uint8_t data[] = {
+        0x01, 0x02, 0x03, // Original data
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
 
     uint32 dataLength = sizeof(data);
     printf("%d",dataLength);
@@ -540,10 +541,9 @@ int main()
     // Assign pointers to your data and MAC
     const uint8* dataPtr = data;
     const uint8* macPtr = mac;
-    uint8 output[32] ;
-    uint32 outputLenght = 32;
-
-   
+    uint32 outputLenght = 16;
+    uint8 output[16] ;
+    
     macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
     macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
     
@@ -556,7 +556,7 @@ int main()
     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
     
     
-    macVerifyJob.jobPrimitiveInfo = &encryptJob ;
+    macVerifyJob.jobPrimitiveInfo = &verifyJob ;
    
     macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
     // Initialize Crypto module with configuration
@@ -579,9 +579,9 @@ int main()
     if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
     {
         if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
-            printf("MAC verification succeeded - Message is authentic\n");
+            printf("\nMAC verification succeeded - Message is authentic\n");
         } else {
-            printf("MAC verification failed - Potential tampering detected!\n");
+            printf("\nMAC verification failed - Potential tampering detected!\n");
         }
     }
 
