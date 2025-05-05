@@ -17,7 +17,7 @@ if (macLength % 8 != 0) {
 }
 Std_ReturnType returnVal;
 Crypto_JobType macVerifyJob;
-
+CsmKey_Type CsmKey = CsmKeys[JobList[jobid].CsmJobKeyRef->CsmKeyId]; // Getting the the required CsmKey from the CsmJob
 macVerifyJob.jobId = jobId; // Make an algorithm for id assignments
 
 // Set the input data and MAC pointers along with their lengths
@@ -44,7 +44,7 @@ macVerifyJob.PrimitiveInfo.primitiveInfo.algorithm.keyLength = JobList[jobid].cs
 macVerifyJob.PrimitiveInfo.primitiveInfo.algorithm.mode =JobList[jobid].csmjobprimitiveref.csmMacVerify.csmmacverifyconfig.CsmMacVerifyAlgorithmMode ;
 
 macVerifyJob.jobPriority = JobList[jobid].CsmJobPriority;
-macVerifyJob.PrimitiveInfo.cryIfKeyId = JobList[jobid].CsmJobKeyRef->CsmKeyId;
+macVerifyJob.PrimitiveInfo.cryIfKeyId = CsmKey.CsmKeyRef->CryifKeyId; //Getting the cryifKeyid from the CsmKey
 //macVerifyJob.cryptokeyid = cryifkey[cryIfKeyId].keyref->id //Cryif -> Cryptokey in CRYIF layer
 macVerifyJob.PrimitiveInfo.processingType = JobList[jobid].CsmProcessingMode;
 macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
