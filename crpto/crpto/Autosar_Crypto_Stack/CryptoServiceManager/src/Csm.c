@@ -62,4 +62,5 @@ switch (returnVal) {
             // All other CryIf-specific errors are not in CSM's return spec.
             return E_NOT_OK;
 }
-} 
+}
+

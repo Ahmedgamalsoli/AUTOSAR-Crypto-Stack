@@ -169,7 +169,7 @@ typedef enum {
 //}CryptoPrimitiveAlgorithmFamilyType;
 
 
-//typedef enum{
+// typedef enum{
 //    CRYPTO_HASH = 0x00,
 //    CRYPTO_MACGENERATE = 0x01,
 //    CRYPTO_MACVERIFY = 0x02,
@@ -190,7 +190,7 @@ typedef enum {
 //    CRYPTO_KEYSETVALID = 0x13,
 //    CRYPTO_KEYSETINVALID = 0x14,
 //    CUSTOM_SERVICE = 0x15
-//}CryptoPrimitiveServiceType;
+// }CryptoPrimitiveServiceType;
 
 typedef enum{
     CRYPTO_NB_BLOCK_DEFERRED= 0x01,
