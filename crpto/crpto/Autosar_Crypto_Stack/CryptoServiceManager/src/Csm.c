@@ -1,4 +1,87 @@
+#include "Csm.h"
+#include "Csm_Cfg.h"
+#include "Crypto.h"
+#include "Crypto_Cfg.h"
+#include "Crypto_GeneralTypes.h"
+#include "Std_Types.h"
+#include "stdbool.h"
+#include "stdio.h"
+#include "mbedtls/gcm.h"
+
 uint32_t jobtypeID_Counter = 0;
+Std_ReturnType Csm_MacGenerate(
+    uint32 jobId,
+    Crypto_OperationModeType mode,
+    const uint8* dataPtr,
+    uint32 dataLength,
+    const uint8* macPtr,
+    uint32* macLengthPtr,
+   )
+   {
+   if (dataPtr == NULL || macPtr == NULL || macLengthPtr == NULL || jobId >= NUM_CSM_JOBS) {
+       return E_NOT_OK;
+   }
+//    if (macLength % 8 != 0) {
+//        return E_NOT_OK; // OR Error handling
+//    }
+
+   Std_ReturnType returnVal;
+   Crypto_JobType macGenerateJob ={
+    .jobPriority = JobList[jobId].CsmJobPriority,
+   };
+
+
+
+   CsmKey CsmKey = CsmKeys[JobList[jobId].CsmJobKeyRef->CsmKeyId]; // Getting the the required CsmKey from the CsmJob
+   macGenerateJob.jobId = jobId; // Make an algorithm for id assignments
+   
+   // Set the input data and MAC pointers along with their lengths
+   macGenerateJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+   macGenerateJob.jobPrimitiveInputOutput.inputLength = dataLength;
+
+   // Set the output data and MAC pointers along with their lengths
+   macGenerateJob.jobPrimitiveInputOutput.outputPtr = macPtr ;      				
+   macGenerateJob.jobPrimitiveInputOutput.outputLengthPtr = macLengthPtr;				
+   
+   macGenerateJob.jobPrimitiveInputOutput.mode = mode ;
+   
+
+   macGenerateJob.jobPrimitiveInfo->crylfKeyId = CsmKey.CsmKeyRef->CryifKeyId; //Fetch the cryIfKeyId from the referenced CsmKey
+
+   macGenerateJob.jobPrimitiveInfo->processingType = JobList[jobId].CsmProcessingMode;
+   
+   
+   Crypto_PrimitiveInfoType primitiveInfoInstance ={
+    .service= CRYPTO_MACGENERATE,   // Set the crypto service type to MAC generation
+
+    /* Configure algorithm parameters for the MAC operation*/
+    .algorithm.family= JobList[jobId].CsmJobPrimitiveRef.CsmMacGenerate.CsmMacGenerateConfig.CsmMacGenerateAlgorithmFamily,
+    .algorithm.keyLength = JobList[jobId].CsmJobPrimitiveRef.CsmMacGenerate.CsmMacGenerateConfig.CsmMacGenerateAlgorithmKeyLength,
+    .algorithm.mode =JobList[jobId].CsmJobPrimitiveRef.CsmMacGenerate.CsmMacGenerateConfig.CsmMacGenerateAlgorithmMode,
+   };
+
+
+   macGenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+   
+   returnVal = CryIf_ProcessJob(channelId, &macVerifyJob);
+   switch (returnVal) {
+           case E_OK:
+           case CRYPTO_E_BUSY:
+           case CRYPTO_E_KEY_NOT_VALID:
+           case CRYPTO_E_KEY_SIZE_MISMATCH:
+           case CRYPTO_E_KEY_EMPTY:
+               return returnVal;
+   
+           default:
+               // All other CryIf-specific errors are not in CSM's return spec.
+               return E_NOT_OK;
+   }
+   }
+   
+   
+
+
+
 Std_ReturnType Csm_MacVerify(
  uint32 jobId,
  Crypto_OperationModeType mode,
