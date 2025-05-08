@@ -48,8 +48,9 @@ Std_ReturnType Csm_MacGenerate(
 
    macGenerateJob.jobPrimitiveInputOutput.cryIfKeyId = CsmKey.CsmKeyRef->CryifKeyId; //Fetch the cryIfKeyId from the referenced CsmKey
 
-   macGenerateJob.jobPrimitiveInfo->processingType = JobList[jobId].CsmProcessingMode;
    
+   Crypto_JobPrimitiveInfoType Crypto_JobPrimitiveInfoInstance;
+
    
    Crypto_PrimitiveInfoType primitiveInfoInstance ={
     .service= CRYPTO_MACGENERATE,   // Set the crypto service type to MAC generation
@@ -61,8 +62,10 @@ Std_ReturnType Csm_MacGenerate(
         .mode =JobList[jobId].CsmJobPrimitiveRef.CsmMacGenerate.CsmMacGenerateConfig.CsmMacGenerateAlgorithmMode,
     }
    };
-
+   macGenerateJob.jobPrimitiveInfo= &Crypto_JobPrimitiveInfoInstance;
    macGenerateJob.jobPrimitiveInfo->primitiveInfo= &primitiveInfoInstance;
+   macGenerateJob.jobPrimitiveInfo->processingType = JobList[jobId].CsmProcessingMode;
+   macGenerateJob.jobPrimitiveInfo->crylfKeyId =  CsmKey.CsmKeyRef->CryifKeyId;
    macGenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
    
    returnVal = CryIf_ProcessJob(channelId, &macGenerateJob);
