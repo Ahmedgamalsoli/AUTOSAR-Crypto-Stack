@@ -17,7 +17,9 @@ if (macLength % 8 != 0) {
 }
 Std_ReturnType returnVal;
 Crypto_JobType macVerifyJob;
-CsmKey_Type CsmKey = CsmKeys[JobList[jobid].CsmJobKeyRef->CsmKeyId]; // Getting the the required CsmKey from the CsmJob
+//JOBID-->Job-->         CSMKEYID-->CSMKEY-->REF -----> CRYIFKEYID
+CsmKey_Type CsmKey = JobList[jobid].CsmJobKeyRef; // Getting the the required CsmKey from the CsmJob
+
 macVerifyJob.jobId = jobId; // Make an algorithm for id assignments
 
 // Set the input data and MAC pointers along with their lengths

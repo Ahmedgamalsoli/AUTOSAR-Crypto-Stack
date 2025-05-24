@@ -82,20 +82,37 @@ typedef struct {
  /*******************************************************************************
   *                       External Variables                                    *
   *******************************************************************************/
- /* Extern declarations for Crypto primitives */
-extern CryptoPrimitive MacVerify_Primitive;
+ // CryptoObject Instantation
+extern CryptoPrimitive MacVerify_Primitive ;
 extern CryptoPrimitive MacGenerate_Primitive;
+extern CryptoPrimitive Encrypt_Primitive ;
+extern CryptoPrimitive Decrypt_Primitive ;
+extern CryptoDriverObject CryptoObject_MAC ;
 
-/* Extern declaration for Crypto driver object */
-extern CryptoDriverObject CryptoObject_MAC;
+extern const Crypto_AlgorithmInfoType aesGCM ;
 
-/* Extern declarations for Crypto key element and key types */
-extern CryptoKeyElement GCM_KeyElement;
-extern CryptoKeyType GCM_KeyType;
+extern const Crypto_PrimitiveInfoType verifyPrimitive ;
+extern const Crypto_PrimitiveInfoType macGeneratePrimitive ;
+extern const Crypto_PrimitiveInfoType encryptPrimitive ;
+extern const Crypto_PrimitiveInfoType decryptPrimitive ;
+extern Crypto_JobPrimitiveInfoType verifyJob ;
+
+extern Crypto_JobPrimitiveInfoType macGenerateJob ;
+
+extern Crypto_JobPrimitiveInfoType encryptJob ;
+
+extern Crypto_JobPrimitiveInfoType decryptJob;
+
+
+extern const char AES_KEY_DATA[AES_KEY_SIZE] ;
+
+extern CryptoKeyElement GCM_KeyElement ;
+
+extern CryptoKeyType GCM_KeyType ;
+
 extern CryptoKey CryptoKey1;
-
- /* Extern PB structures to be used by Crypto and other modules */
- extern const Crypto_ConfigType Crypto_PBConfig;
+/* PB structure used with Crypto_Init API */
+extern const Crypto_ConfigType Crypto_PBConfig;
  
  #endif /* CRYPTO_H_ */
  
