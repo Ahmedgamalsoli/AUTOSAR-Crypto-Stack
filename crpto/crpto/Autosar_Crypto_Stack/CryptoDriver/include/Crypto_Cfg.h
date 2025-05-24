@@ -14,7 +14,7 @@ extern "C" {
 
 /* ===================[INCLUDES]============================================= */
 #include "Std_Types.h"
-
+#include "Crypto_GeneralTypes.h"
 /* ===================[VERSION INFORMATION]================================== */
 #define CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION    (4U)
 #define CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION    (4U)

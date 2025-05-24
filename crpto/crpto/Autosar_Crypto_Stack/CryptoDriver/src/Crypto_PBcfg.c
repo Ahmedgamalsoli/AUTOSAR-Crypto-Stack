@@ -7,7 +7,7 @@
  updated :Ahmed Khalifa
  */
 // #include "Crypto.h"
-#include "crypto.h"
+#include "Crypto.h"
 #include "../include/Crypto_Cfg.h"
 #include <stdbool.h>
 
@@ -46,6 +46,7 @@ CryptoPrimitive Encrypt_Primitive = {
   .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},               
   .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
 };
+
 
 CryptoPrimitive Decrypt_Primitive = {
   .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
@@ -175,7 +176,9 @@ const Crypto_ConfigType Crypto_PBConfig = {
 },
 
 .NumKeys           = CRYPTO_MAX_KEYS,
+
 .KeyRefs           = {
   &CryptoKey1
 }
+
 };
