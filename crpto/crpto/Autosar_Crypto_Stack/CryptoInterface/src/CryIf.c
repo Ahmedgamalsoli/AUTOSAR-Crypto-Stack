@@ -5,6 +5,13 @@
  *      Author: Ahmed Gamal
  */
 
+ #include "Crypto.h"
+ #include "Crypto_Cfg.h"
+ #include "Crypto_GeneralTypes.h"
+ #include "Std_Types.h"
+ #include "stdbool.h"
+ #include "stdio.h"
+ #include "mbedtls/gcm.h"
 
 
 void CryIf_Init(void)
@@ -21,11 +28,30 @@ void CryIf_Init(void)
 
 Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job)
 {
+
     if (!CryIf_Initialized)
         return E_NOT_OK;
 
     if (job == NULL)
         return E_NOT_OK;
+
+    if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYSETVALID ||
+        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYSETINVALID ||
+        job->jobPrimitiveInfo->primitiveInfo->service ==  CRYPTO_RANDOMSEED ||
+        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYGENERATE ||
+        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYDERIVE ||
+        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYEXCHANGE_CALCPUBVAL ||
+        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYEXCHANGECALCSECRET ){
+
+          if(job->jobPrimitiveInputOutput.cryIfKeyId  <= 10) {
+
+          }
+          else return CRYIF_E_PARAM_HANDLE;
+          if(job->jobPrimitiveInputOutput.targetCryIfKeyId  <= 10 ){
+    
+          }
+          else return CRYIF_E_PARAM_HANDLE
+        }
 
     // Find channel config
     const CryIf_ChannelConfigType* config = NULL;
@@ -69,6 +95,18 @@ Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job)
 
     return E_NOT_OK;
 }
+
+
+Std_ReturnType CryIf_CancelJob(uint32 channelId, Crypto_JobType* job)
+{
+    if(job == NULL_PTR  ){
+        return CRYIF_E_PARAM_HANDLE;
+    }
+    Std_ReturnType retval = Crypto_CancelJob(1, job);
+    return retval;
+}
+
+
 
 //should be handeled in csm
 void CryIf_MainFunction(void)
