@@ -11,7 +11,7 @@
  */
 
 #include "common.h"
-
+#define MBEDTLS_CTR_DRBG_C
 #if defined(MBEDTLS_CTR_DRBG_C)
 
 #include "ctr.h"

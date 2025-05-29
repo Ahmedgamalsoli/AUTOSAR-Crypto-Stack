@@ -6,7 +6,14 @@
  */
 
 #include "common.h"
+// Ensure entropy and SHA-256 are enabled
+#define MBEDTLS_ENTROPY_C
+#define MBEDTLS_SHA256_C
+#define MBEDTLS_MD_C
 
+// Define required entropy constants
+#define MBEDTLS_ENTROPY_MD MBEDTLS_MD_SHA256
+#define MBEDTLS_ENTROPY_BLOCK_SIZE 64  // SHA-256 block size
 #if defined(MBEDTLS_ENTROPY_C)
 
 #include "mbedtls/entropy.h"

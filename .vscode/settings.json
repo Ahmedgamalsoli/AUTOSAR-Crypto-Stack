@@ -1,5 +1,7 @@
 {
     "files.associations": {
-        "crypto_cfg.h": "c"
+        "crypto_cfg.h": "c",
+        "ctr_drbg.h": "c",
+        "common.h": "c"
     }
 }

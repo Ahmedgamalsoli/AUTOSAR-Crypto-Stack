@@ -9,6 +9,9 @@
 #include "Std_Types.h"
 #include "stdbool.h"
 #include "stdio.h"
+#include <string.h>
+#include "mbedtls/entropy.h"
+#include "mbedtls/ctr_drbg.h"
 #include "mbedtls/gcm.h"
 
 
@@ -364,77 +367,139 @@ Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
         }    
 }   
 
+void print_hex(const char* label, const unsigned char* buf, size_t len){
+    printf("%s: ", label);
+    for (size_t i = 0; i < len; i++) {
+        printf("%02x", buf[i]);
+    }
+    printf("\n");
+}
+
+
 //main code
 int main()
 {
-    Crypto_JobType macVerifyJob;
-    macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
-    // uint8_t data[] = {
-    //     0xbc, 0x4f, 0x08, // Original data
-    //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
-    // };
-    // Initialize your data, MAC, and result variables (example values)
-    uint8_t data[] = {
-        0x01, 0x02, 0x03, // Original data
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-    };
+    static mbedtls_entropy_context entropy;
+    static mbedtls_ctr_drbg_context ctr_drbg;
+    static boolean rngSeeded = FALSE;
+    // static uint8 aesKeyBuffer[AES_KEY_SIZE_BYTES] = {0};
+    mbedtls_ctr_drbg_context saved_state;
+    unsigned char key1[32];
+    unsigned char key2[32];
 
-    uint32 dataLength = sizeof(data);
-    printf("%d",dataLength);
-    // MAC array (16 bytes)
-    uint8_t mac[] = {
-        0xb8, 0xfb , 0x4b , 0x0f , 0x2a , 0xd0 , 0x25 , 0xbc , 0xe4 , 0x6b , 0x67 , 0x62 , 0x9f , 0x1b , 0xed , 0x9f 
-    }; 
-    // Your actual MAC value
-    uint32 macLength = sizeof(mac);
-    Crypto_VerifyResultType verifyResult;
-    
-    // Assign pointers to your data and MAC
-    const uint8* dataPtr = data;
-    const uint8* macPtr = mac;
-    uint32 outputLenght = 16;
-    uint8 output[16] ;
-    
-    macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
-    macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
-    
-    macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
-    macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
 
-    macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
-    macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+    // First initialization and key generation
+    {
+        mbedtls_entropy_init(&entropy);
+        mbedtls_ctr_drbg_init(&ctr_drbg);
+    
+        int ret = mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy, NULL, 0);
+        if (ret != 0) {
+            // handle error
+        }
+            memcpy(&saved_state, &ctr_drbg, sizeof(mbedtls_ctr_drbg_context));
 
-    macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
-    
-    
-    macVerifyJob.jobPrimitiveInfo = &verifyJob ;
-   
-    macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
-    // Initialize Crypto module with configuration
-    Crypto_Init(&Crypto_PBConfig);
-    macVerifyJob.cryptoKeyId = 0; // Use your actual key ID
-    macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+        // Generate first key
+        ret = mbedtls_ctr_drbg_random(&ctr_drbg, key1, sizeof(key1));
+        print_hex("Key1", key1, sizeof(key1));
 
-    // Process the job
-    Crypto_ProcessJob(0, &macVerifyJob);
-    uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
-    // Check verification result
-    
-    // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
-    // {
-    printf("\nOutput:");
-    for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-        printf("%02x ", output1[i]);
+        // Save the state
     }
 
-    if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
+    // Later, to generate the same key again
     {
-        if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
-            printf("\nMAC verification succeeded - Message is authentic\n");
-        } else {
-            printf("\nMAC verification failed - Potential tampering detected!\n");
+        // Restore the state
+        memcpy(&ctr_drbg, &saved_state, sizeof(mbedtls_ctr_drbg_context));
+
+        // Generate second key (should be identical to first)
+        int ret = mbedtls_ctr_drbg_random(&ctr_drbg, key2, sizeof(key2));
+        print_hex("Key2", key2, sizeof(key2));
+
+        // Verify keys are identical
+        if (memcmp(key1, key2, sizeof(key1)) == 0) {
+
         }
     }
+    // Crypto_JobType macVerifyJob;
+    // macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
+    // // uint8_t data[] = {
+    // //     0xbc, 0x4f, 0x08, // Original data
+    // //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
+    // // };
+    // // Initialize your data, MAC, and result variables (example values)
+    // uint8_t data[] = {
+    //     0x37, 0x6f, 0x41, // Original data
+    //     0x82, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    // };
+
+    // // data[0]=(*uint8)(mpdu & 0x0000000000ff)
+    // // data[1]=(*uint8)(mpdu & 0x00000000ff00)
+    // // data[2]=(*uint8)(mpdu & 0x000000ff0000)
+    // // data[3]=(*uint8)(mpdu & 0x0000000000ff)
+    // // data[4]=(*uint8)(mpdu & 0x0000000000ff)
+    // // data[5]=(*uint8)(mpdu & 0x0000000000ff)
+    // // data[6]=(*uint8)(mpdu & 0x0000000000ff)
+    // // data[0]=(*uint8)(mpdu & 0x0000000000ff)
+
+
+ 
+    // uint32 dataLength = sizeof(data);
+    // printf("%d",dataLength);
+    // // MAC array (16 bytes)
+    // uint8_t mac[] = {
+    //     0xf2, 0xf9 , 0x1f , 0xdb , 0x01 , 0x8a , 0x9a , 0x53 , 0x98 , 0x30 , 0x58 , 0xf0 , 0x00 , 0xa4 , 0xae , 0xb0
+    // }; 
+    // // f2f91fdb018a9a53983058f000a4aeb0
+    // // 8a224a6f583667f30e08c9a9e67f7c77
+    // // Your actual MAC value
+    // uint32 macLength = sizeof(mac);
+    // Crypto_VerifyResultType verifyResult;
+    
+    // // Assign pointers to your data and MAC
+    // const uint8* dataPtr = data;
+    // const uint8* macPtr = mac;
+    // uint32 outputLenght = 16;
+    // uint8 output[16] ;
+    
+    // macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+    // macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
+    
+    // macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
+    // macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
+
+    // macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
+    // macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+
+    // macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
+    
+    // macVerifyJob.jobPrimitiveInfo = &verifyJob;
+   
+    // macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
+    // // Initialize Crypto module with configuration
+    // Crypto_Init(&Crypto_PBConfig);
+    // macVerifyJob.cryptoKeyId = 0; // Use your actual key ID
+    // macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+
+    // // Process the job
+    // Crypto_ProcessJob(0, &macVerifyJob);
+    // uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
+    // // Check verification result
+    
+    // // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
+    // // {
+    // printf("\nOutput:");
+    // for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+    //     printf("%02x ", output1[i]);
+    // }
+
+    // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
+    // {
+    //     if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
+    //         printf("\nMAC verification succeeded - Message is authentic\n");
+    //     } else {
+    //         printf("\nMAC verification failed - Potential tampering detected!\n");
+    //     }
+    // }
 
     while (1);
     return 0;
