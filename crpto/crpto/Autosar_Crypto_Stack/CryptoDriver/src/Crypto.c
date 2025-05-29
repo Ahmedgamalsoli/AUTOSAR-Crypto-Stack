@@ -16,6 +16,12 @@
 
 
 
+static mbedtls_entropy_context entropy;
+static mbedtls_ctr_drbg_context ctr_drbg;
+static boolean rngSeeded = FALSE;
+
+
+
 void Crypto_ReportError(uint8 ApiId, uint8 ErrorId)
 {
     printf("Crypto Error - API ID: 0x%02X, Error ID: 0x%02X\n",
@@ -154,6 +160,37 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
     printf("%d\n",ret);
 
     return (ret == 0) ? E_OK : E_NOT_OK;
+}
+Std_ReturnType Crypto_RandomSeed(
+    uint32 cryptoKeyId,
+    const uint8* seedPtr,
+    uint32 seedLength
+) {
+    if (seedPtr == NULL || seedLength == 0) {
+        return E_NOT_OK;
+    }
+
+    if (rngSeeded) {
+        return E_OK;  // Already seeded
+    }
+
+    mbedtls_entropy_init(&entropy);
+    mbedtls_ctr_drbg_init(&ctr_drbg);
+
+    int ret = mbedtls_ctr_drbg_seed(
+        &ctr_drbg,
+        mbedtls_entropy_func,
+        &entropy,
+        seedPtr,
+        seedLength
+    );
+
+    if (ret != 0) {
+        return E_NOT_OK;
+    }
+
+    rngSeeded = TRUE;
+    return E_OK;
 }
 
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
@@ -400,6 +437,8 @@ int main()
             memcpy(&saved_state, &ctr_drbg, sizeof(mbedtls_ctr_drbg_context));
 
         // Generate first key
+
+        
         ret = mbedtls_ctr_drbg_random(&ctr_drbg, key1, sizeof(key1));
         print_hex("Key1", key1, sizeof(key1));
 
