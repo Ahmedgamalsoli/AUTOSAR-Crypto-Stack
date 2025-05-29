@@ -83,22 +83,38 @@ const Crypto_AlgorithmInfoType aesGCM = {
 // Primitive info definitions
 const Crypto_PrimitiveInfoType verifyPrimitive = {
   .service = CRYPTO_MACVERIFY,
-  .algorithm = aesGCM
+  .algorithm =  {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_GCM
+  }
 };
 
 const Crypto_PrimitiveInfoType macGeneratePrimitive = {
   .service = CRYPTO_MACGENERATE,
-  .algorithm = aesGCM
+  .algorithm = {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_GCM
+  }
 };
 
 const Crypto_PrimitiveInfoType encryptPrimitive = {
   .service = CRYPTO_ENCRYPT,
-  .algorithm = aesGCM
+  .algorithm =  {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_GCM
+  }
 };
 
 const Crypto_PrimitiveInfoType decryptPrimitive = {
   .service = CRYPTO_DECRYPT,
-  .algorithm = aesGCM
+  .algorithm =  {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_GCM
+  }
 };
 
 // Job definitions
