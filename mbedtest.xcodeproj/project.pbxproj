@@ -1,0 +1,1082 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		29E890922DE8C4D9002798BA /* libmbedtls.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 29E8908F2DE8C4D9002798BA /* libmbedtls.a */; };
+		29E890932DE8C4D9002798BA /* libmbedcrypto.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 29E890902DE8C4D9002798BA /* libmbedcrypto.a */; };
+		29E890942DE8C4D9002798BA /* libmbedx509.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 29E890912DE8C4D9002798BA /* libmbedx509.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		29BDB8E52DE0D1DE00CD4E94 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = /usr/share/man/man1/;
+			dstSubfolderSpec = 0;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		29BDB8E72DE0D1DE00CD4E94 /* mbedtest */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = mbedtest; sourceTree = BUILT_PRODUCTS_DIR; };
+		29E88F362DE8C206002798BA /* 7187679823f38a2a940e0043cdf9d637-common-args.resp */ = {isa = PBXFileReference; lastKnownFileType = text; path = "7187679823f38a2a940e0043cdf9d637-common-args.resp"; sourceTree = "<group>"; };
+		29E88F372DE8C206002798BA /* debug.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = debug.d; sourceTree = "<group>"; };
+		29E88F382DE8C206002798BA /* debug.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = debug.dia; sourceTree = "<group>"; };
+		29E88F392DE8C206002798BA /* debug.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = debug.o; sourceTree = "<group>"; };
+		29E88F3A2DE8C206002798BA /* mbedtls.LinkFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedtls.LinkFileList; sourceTree = "<group>"; };
+		29E88F3B2DE8C206002798BA /* mbedtls_libtool_dependency_info.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = mbedtls_libtool_dependency_info.dat; sourceTree = "<group>"; };
+		29E88F3C2DE8C206002798BA /* mps_reader.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = mps_reader.d; sourceTree = "<group>"; };
+		29E88F3D2DE8C206002798BA /* mps_reader.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = mps_reader.dia; sourceTree = "<group>"; };
+		29E88F3E2DE8C206002798BA /* mps_reader.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = mps_reader.o; sourceTree = "<group>"; };
+		29E88F3F2DE8C206002798BA /* mps_trace.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = mps_trace.d; sourceTree = "<group>"; };
+		29E88F402DE8C206002798BA /* mps_trace.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = mps_trace.dia; sourceTree = "<group>"; };
+		29E88F412DE8C206002798BA /* mps_trace.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = mps_trace.o; sourceTree = "<group>"; };
+		29E88F422DE8C206002798BA /* net_sockets.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = net_sockets.d; sourceTree = "<group>"; };
+		29E88F432DE8C206002798BA /* net_sockets.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = net_sockets.dia; sourceTree = "<group>"; };
+		29E88F442DE8C206002798BA /* net_sockets.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = net_sockets.o; sourceTree = "<group>"; };
+		29E88F452DE8C206002798BA /* ssl_cache.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_cache.d; sourceTree = "<group>"; };
+		29E88F462DE8C206002798BA /* ssl_cache.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_cache.dia; sourceTree = "<group>"; };
+		29E88F472DE8C206002798BA /* ssl_cache.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_cache.o; sourceTree = "<group>"; };
+		29E88F482DE8C206002798BA /* ssl_ciphersuites.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_ciphersuites.d; sourceTree = "<group>"; };
+		29E88F492DE8C206002798BA /* ssl_ciphersuites.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_ciphersuites.dia; sourceTree = "<group>"; };
+		29E88F4A2DE8C206002798BA /* ssl_ciphersuites.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_ciphersuites.o; sourceTree = "<group>"; };
+		29E88F4B2DE8C206002798BA /* ssl_client.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_client.d; sourceTree = "<group>"; };
+		29E88F4C2DE8C206002798BA /* ssl_client.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_client.dia; sourceTree = "<group>"; };
+		29E88F4D2DE8C206002798BA /* ssl_client.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_client.o; sourceTree = "<group>"; };
+		29E88F4E2DE8C206002798BA /* ssl_cookie.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_cookie.d; sourceTree = "<group>"; };
+		29E88F4F2DE8C206002798BA /* ssl_cookie.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_cookie.dia; sourceTree = "<group>"; };
+		29E88F502DE8C206002798BA /* ssl_cookie.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_cookie.o; sourceTree = "<group>"; };
+		29E88F512DE8C206002798BA /* ssl_debug_helpers_generated.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_debug_helpers_generated.d; sourceTree = "<group>"; };
+		29E88F522DE8C206002798BA /* ssl_debug_helpers_generated.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_debug_helpers_generated.dia; sourceTree = "<group>"; };
+		29E88F532DE8C206002798BA /* ssl_debug_helpers_generated.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_debug_helpers_generated.o; sourceTree = "<group>"; };
+		29E88F542DE8C206002798BA /* ssl_msg.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_msg.d; sourceTree = "<group>"; };
+		29E88F552DE8C206002798BA /* ssl_msg.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_msg.dia; sourceTree = "<group>"; };
+		29E88F562DE8C206002798BA /* ssl_msg.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_msg.o; sourceTree = "<group>"; };
+		29E88F572DE8C206002798BA /* ssl_ticket.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_ticket.d; sourceTree = "<group>"; };
+		29E88F582DE8C206002798BA /* ssl_ticket.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_ticket.dia; sourceTree = "<group>"; };
+		29E88F592DE8C206002798BA /* ssl_ticket.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_ticket.o; sourceTree = "<group>"; };
+		29E88F5A2DE8C206002798BA /* ssl_tls.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_tls.d; sourceTree = "<group>"; };
+		29E88F5B2DE8C206002798BA /* ssl_tls.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_tls.dia; sourceTree = "<group>"; };
+		29E88F5C2DE8C206002798BA /* ssl_tls.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_tls.o; sourceTree = "<group>"; };
+		29E88F5D2DE8C206002798BA /* ssl_tls12_client.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_tls12_client.d; sourceTree = "<group>"; };
+		29E88F5E2DE8C206002798BA /* ssl_tls12_client.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_tls12_client.dia; sourceTree = "<group>"; };
+		29E88F5F2DE8C206002798BA /* ssl_tls12_client.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_tls12_client.o; sourceTree = "<group>"; };
+		29E88F602DE8C206002798BA /* ssl_tls12_server.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_tls12_server.d; sourceTree = "<group>"; };
+		29E88F612DE8C206002798BA /* ssl_tls12_server.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_tls12_server.dia; sourceTree = "<group>"; };
+		29E88F622DE8C206002798BA /* ssl_tls12_server.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_tls12_server.o; sourceTree = "<group>"; };
+		29E88F632DE8C206002798BA /* ssl_tls13_client.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_tls13_client.d; sourceTree = "<group>"; };
+		29E88F642DE8C206002798BA /* ssl_tls13_client.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_tls13_client.dia; sourceTree = "<group>"; };
+		29E88F652DE8C206002798BA /* ssl_tls13_client.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_tls13_client.o; sourceTree = "<group>"; };
+		29E88F662DE8C206002798BA /* ssl_tls13_generic.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_tls13_generic.d; sourceTree = "<group>"; };
+		29E88F672DE8C206002798BA /* ssl_tls13_generic.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_tls13_generic.dia; sourceTree = "<group>"; };
+		29E88F682DE8C206002798BA /* ssl_tls13_generic.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_tls13_generic.o; sourceTree = "<group>"; };
+		29E88F692DE8C206002798BA /* ssl_tls13_keys.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_tls13_keys.d; sourceTree = "<group>"; };
+		29E88F6A2DE8C206002798BA /* ssl_tls13_keys.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_tls13_keys.dia; sourceTree = "<group>"; };
+		29E88F6B2DE8C206002798BA /* ssl_tls13_keys.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_tls13_keys.o; sourceTree = "<group>"; };
+		29E88F6C2DE8C206002798BA /* ssl_tls13_server.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ssl_tls13_server.d; sourceTree = "<group>"; };
+		29E88F6D2DE8C206002798BA /* ssl_tls13_server.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ssl_tls13_server.dia; sourceTree = "<group>"; };
+		29E88F6E2DE8C206002798BA /* ssl_tls13_server.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ssl_tls13_server.o; sourceTree = "<group>"; };
+		29E88F712DE8C206002798BA /* mbedtls.DependencyMetadataFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedtls.DependencyMetadataFileList; sourceTree = "<group>"; };
+		29E88F722DE8C206002798BA /* mbedtls.DependencyStaticMetadataFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedtls.DependencyStaticMetadataFileList; sourceTree = "<group>"; };
+		29E88F752DE8C206002798BA /* 7187679823f38a2a940e0043cdf9d637-common-args.resp */ = {isa = PBXFileReference; lastKnownFileType = text; path = "7187679823f38a2a940e0043cdf9d637-common-args.resp"; sourceTree = "<group>"; };
+		29E88F762DE8C206002798BA /* aes.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = aes.d; sourceTree = "<group>"; };
+		29E88F772DE8C206002798BA /* aes.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = aes.dia; sourceTree = "<group>"; };
+		29E88F782DE8C206002798BA /* aes.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = aes.o; sourceTree = "<group>"; };
+		29E88F792DE8C206002798BA /* aesce.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = aesce.d; sourceTree = "<group>"; };
+		29E88F7A2DE8C206002798BA /* aesce.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = aesce.dia; sourceTree = "<group>"; };
+		29E88F7B2DE8C206002798BA /* aesce.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = aesce.o; sourceTree = "<group>"; };
+		29E88F7C2DE8C206002798BA /* aesni.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = aesni.d; sourceTree = "<group>"; };
+		29E88F7D2DE8C206002798BA /* aesni.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = aesni.dia; sourceTree = "<group>"; };
+		29E88F7E2DE8C206002798BA /* aesni.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = aesni.o; sourceTree = "<group>"; };
+		29E88F7F2DE8C206002798BA /* aria.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = aria.d; sourceTree = "<group>"; };
+		29E88F802DE8C206002798BA /* aria.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = aria.dia; sourceTree = "<group>"; };
+		29E88F812DE8C206002798BA /* aria.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = aria.o; sourceTree = "<group>"; };
+		29E88F822DE8C206002798BA /* asn1parse.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = asn1parse.d; sourceTree = "<group>"; };
+		29E88F832DE8C206002798BA /* asn1parse.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = asn1parse.dia; sourceTree = "<group>"; };
+		29E88F842DE8C206002798BA /* asn1parse.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = asn1parse.o; sourceTree = "<group>"; };
+		29E88F852DE8C206002798BA /* asn1write.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = asn1write.d; sourceTree = "<group>"; };
+		29E88F862DE8C206002798BA /* asn1write.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = asn1write.dia; sourceTree = "<group>"; };
+		29E88F872DE8C206002798BA /* asn1write.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = asn1write.o; sourceTree = "<group>"; };
+		29E88F882DE8C206002798BA /* base64.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = base64.d; sourceTree = "<group>"; };
+		29E88F892DE8C206002798BA /* base64.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = base64.dia; sourceTree = "<group>"; };
+		29E88F8A2DE8C206002798BA /* base64.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = base64.o; sourceTree = "<group>"; };
+		29E88F8B2DE8C206002798BA /* bignum.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = bignum.d; sourceTree = "<group>"; };
+		29E88F8C2DE8C206002798BA /* bignum.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = bignum.dia; sourceTree = "<group>"; };
+		29E88F8D2DE8C206002798BA /* bignum.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = bignum.o; sourceTree = "<group>"; };
+		29E88F8E2DE8C206002798BA /* bignum_core.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = bignum_core.d; sourceTree = "<group>"; };
+		29E88F8F2DE8C206002798BA /* bignum_core.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = bignum_core.dia; sourceTree = "<group>"; };
+		29E88F902DE8C206002798BA /* bignum_core.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = bignum_core.o; sourceTree = "<group>"; };
+		29E88F912DE8C206002798BA /* bignum_mod.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = bignum_mod.d; sourceTree = "<group>"; };
+		29E88F922DE8C206002798BA /* bignum_mod.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = bignum_mod.dia; sourceTree = "<group>"; };
+		29E88F932DE8C206002798BA /* bignum_mod.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = bignum_mod.o; sourceTree = "<group>"; };
+		29E88F942DE8C206002798BA /* bignum_mod_raw.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = bignum_mod_raw.d; sourceTree = "<group>"; };
+		29E88F952DE8C206002798BA /* bignum_mod_raw.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = bignum_mod_raw.dia; sourceTree = "<group>"; };
+		29E88F962DE8C206002798BA /* bignum_mod_raw.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = bignum_mod_raw.o; sourceTree = "<group>"; };
+		29E88F972DE8C206002798BA /* camellia.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = camellia.d; sourceTree = "<group>"; };
+		29E88F982DE8C206002798BA /* camellia.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = camellia.dia; sourceTree = "<group>"; };
+		29E88F992DE8C206002798BA /* camellia.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = camellia.o; sourceTree = "<group>"; };
+		29E88F9A2DE8C206002798BA /* ccm.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ccm.d; sourceTree = "<group>"; };
+		29E88F9B2DE8C206002798BA /* ccm.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ccm.dia; sourceTree = "<group>"; };
+		29E88F9C2DE8C206002798BA /* ccm.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ccm.o; sourceTree = "<group>"; };
+		29E88F9D2DE8C206002798BA /* chacha20.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = chacha20.d; sourceTree = "<group>"; };
+		29E88F9E2DE8C206002798BA /* chacha20.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = chacha20.dia; sourceTree = "<group>"; };
+		29E88F9F2DE8C206002798BA /* chacha20.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = chacha20.o; sourceTree = "<group>"; };
+		29E88FA02DE8C206002798BA /* chachapoly.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = chachapoly.d; sourceTree = "<group>"; };
+		29E88FA12DE8C206002798BA /* chachapoly.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = chachapoly.dia; sourceTree = "<group>"; };
+		29E88FA22DE8C206002798BA /* chachapoly.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = chachapoly.o; sourceTree = "<group>"; };
+		29E88FA32DE8C206002798BA /* cipher.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = cipher.d; sourceTree = "<group>"; };
+		29E88FA42DE8C206002798BA /* cipher.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = cipher.dia; sourceTree = "<group>"; };
+		29E88FA52DE8C206002798BA /* cipher.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = cipher.o; sourceTree = "<group>"; };
+		29E88FA62DE8C206002798BA /* cipher_wrap.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = cipher_wrap.d; sourceTree = "<group>"; };
+		29E88FA72DE8C206002798BA /* cipher_wrap.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = cipher_wrap.dia; sourceTree = "<group>"; };
+		29E88FA82DE8C206002798BA /* cipher_wrap.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = cipher_wrap.o; sourceTree = "<group>"; };
+		29E88FA92DE8C206002798BA /* cmac.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = cmac.d; sourceTree = "<group>"; };
+		29E88FAA2DE8C206002798BA /* cmac.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = cmac.dia; sourceTree = "<group>"; };
+		29E88FAB2DE8C206002798BA /* cmac.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = cmac.o; sourceTree = "<group>"; };
+		29E88FAC2DE8C206002798BA /* constant_time.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = constant_time.d; sourceTree = "<group>"; };
+		29E88FAD2DE8C206002798BA /* constant_time.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = constant_time.dia; sourceTree = "<group>"; };
+		29E88FAE2DE8C206002798BA /* constant_time.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = constant_time.o; sourceTree = "<group>"; };
+		29E88FAF2DE8C206002798BA /* ctr_drbg.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ctr_drbg.d; sourceTree = "<group>"; };
+		29E88FB02DE8C206002798BA /* ctr_drbg.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ctr_drbg.dia; sourceTree = "<group>"; };
+		29E88FB12DE8C206002798BA /* ctr_drbg.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ctr_drbg.o; sourceTree = "<group>"; };
+		29E88FB22DE8C206002798BA /* des.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = des.d; sourceTree = "<group>"; };
+		29E88FB32DE8C206002798BA /* des.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = des.dia; sourceTree = "<group>"; };
+		29E88FB42DE8C206002798BA /* des.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = des.o; sourceTree = "<group>"; };
+		29E88FB52DE8C206002798BA /* dhm.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = dhm.d; sourceTree = "<group>"; };
+		29E88FB62DE8C206002798BA /* dhm.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = dhm.dia; sourceTree = "<group>"; };
+		29E88FB72DE8C206002798BA /* dhm.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = dhm.o; sourceTree = "<group>"; };
+		29E88FB82DE8C206002798BA /* ecdh.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ecdh.d; sourceTree = "<group>"; };
+		29E88FB92DE8C206002798BA /* ecdh.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecdh.dia; sourceTree = "<group>"; };
+		29E88FBA2DE8C206002798BA /* ecdh.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ecdh.o; sourceTree = "<group>"; };
+		29E88FBB2DE8C206002798BA /* ecdsa.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ecdsa.d; sourceTree = "<group>"; };
+		29E88FBC2DE8C206002798BA /* ecdsa.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecdsa.dia; sourceTree = "<group>"; };
+		29E88FBD2DE8C206002798BA /* ecdsa.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ecdsa.o; sourceTree = "<group>"; };
+		29E88FBE2DE8C206002798BA /* ecjpake.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ecjpake.d; sourceTree = "<group>"; };
+		29E88FBF2DE8C206002798BA /* ecjpake.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecjpake.dia; sourceTree = "<group>"; };
+		29E88FC02DE8C206002798BA /* ecjpake.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ecjpake.o; sourceTree = "<group>"; };
+		29E88FC12DE8C206002798BA /* ecp.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ecp.d; sourceTree = "<group>"; };
+		29E88FC22DE8C206002798BA /* ecp.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecp.dia; sourceTree = "<group>"; };
+		29E88FC32DE8C206002798BA /* ecp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ecp.o; sourceTree = "<group>"; };
+		29E88FC42DE8C206002798BA /* ecp_curves.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ecp_curves.d; sourceTree = "<group>"; };
+		29E88FC52DE8C206002798BA /* ecp_curves.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecp_curves.dia; sourceTree = "<group>"; };
+		29E88FC62DE8C206002798BA /* ecp_curves.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ecp_curves.o; sourceTree = "<group>"; };
+		29E88FC72DE8C206002798BA /* ecp_curves_new.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ecp_curves_new.d; sourceTree = "<group>"; };
+		29E88FC82DE8C206002798BA /* ecp_curves_new.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecp_curves_new.dia; sourceTree = "<group>"; };
+		29E88FC92DE8C206002798BA /* ecp_curves_new.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ecp_curves_new.o; sourceTree = "<group>"; };
+		29E88FCA2DE8C206002798BA /* entropy.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = entropy.d; sourceTree = "<group>"; };
+		29E88FCB2DE8C206002798BA /* entropy.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = entropy.dia; sourceTree = "<group>"; };
+		29E88FCC2DE8C206002798BA /* entropy.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = entropy.o; sourceTree = "<group>"; };
+		29E88FCD2DE8C206002798BA /* entropy_poll.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = entropy_poll.d; sourceTree = "<group>"; };
+		29E88FCE2DE8C206002798BA /* entropy_poll.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = entropy_poll.dia; sourceTree = "<group>"; };
+		29E88FCF2DE8C206002798BA /* entropy_poll.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = entropy_poll.o; sourceTree = "<group>"; };
+		29E88FD02DE8C206002798BA /* error.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = error.d; sourceTree = "<group>"; };
+		29E88FD12DE8C206002798BA /* error.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = error.dia; sourceTree = "<group>"; };
+		29E88FD22DE8C206002798BA /* error.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = error.o; sourceTree = "<group>"; };
+		29E88FD32DE8C206002798BA /* gcm.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = gcm.d; sourceTree = "<group>"; };
+		29E88FD42DE8C206002798BA /* gcm.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = gcm.dia; sourceTree = "<group>"; };
+		29E88FD52DE8C206002798BA /* gcm.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = gcm.o; sourceTree = "<group>"; };
+		29E88FD62DE8C206002798BA /* hkdf.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = hkdf.d; sourceTree = "<group>"; };
+		29E88FD72DE8C206002798BA /* hkdf.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = hkdf.dia; sourceTree = "<group>"; };
+		29E88FD82DE8C206002798BA /* hkdf.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = hkdf.o; sourceTree = "<group>"; };
+		29E88FD92DE8C206002798BA /* hmac_drbg.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = hmac_drbg.d; sourceTree = "<group>"; };
+		29E88FDA2DE8C206002798BA /* hmac_drbg.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = hmac_drbg.dia; sourceTree = "<group>"; };
+		29E88FDB2DE8C206002798BA /* hmac_drbg.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = hmac_drbg.o; sourceTree = "<group>"; };
+		29E88FDC2DE8C206002798BA /* lmots.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = lmots.d; sourceTree = "<group>"; };
+		29E88FDD2DE8C206002798BA /* lmots.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = lmots.dia; sourceTree = "<group>"; };
+		29E88FDE2DE8C206002798BA /* lmots.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = lmots.o; sourceTree = "<group>"; };
+		29E88FDF2DE8C206002798BA /* lms.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = lms.d; sourceTree = "<group>"; };
+		29E88FE02DE8C206002798BA /* lms.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = lms.dia; sourceTree = "<group>"; };
+		29E88FE12DE8C206002798BA /* lms.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = lms.o; sourceTree = "<group>"; };
+		29E88FE22DE8C206002798BA /* mbedcrypto.LinkFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedcrypto.LinkFileList; sourceTree = "<group>"; };
+		29E88FE32DE8C206002798BA /* mbedcrypto_libtool_dependency_info.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = mbedcrypto_libtool_dependency_info.dat; sourceTree = "<group>"; };
+		29E88FE42DE8C206002798BA /* md.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = md.d; sourceTree = "<group>"; };
+		29E88FE52DE8C206002798BA /* md.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = md.dia; sourceTree = "<group>"; };
+		29E88FE62DE8C206002798BA /* md.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = md.o; sourceTree = "<group>"; };
+		29E88FE72DE8C206002798BA /* md5.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = md5.d; sourceTree = "<group>"; };
+		29E88FE82DE8C206002798BA /* md5.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = md5.dia; sourceTree = "<group>"; };
+		29E88FE92DE8C206002798BA /* md5.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = md5.o; sourceTree = "<group>"; };
+		29E88FEA2DE8C206002798BA /* memory_buffer_alloc.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = memory_buffer_alloc.d; sourceTree = "<group>"; };
+		29E88FEB2DE8C206002798BA /* memory_buffer_alloc.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = memory_buffer_alloc.dia; sourceTree = "<group>"; };
+		29E88FEC2DE8C206002798BA /* memory_buffer_alloc.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = memory_buffer_alloc.o; sourceTree = "<group>"; };
+		29E88FED2DE8C206002798BA /* nist_kw.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = nist_kw.d; sourceTree = "<group>"; };
+		29E88FEE2DE8C206002798BA /* nist_kw.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = nist_kw.dia; sourceTree = "<group>"; };
+		29E88FEF2DE8C206002798BA /* nist_kw.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = nist_kw.o; sourceTree = "<group>"; };
+		29E88FF02DE8C206002798BA /* oid.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = oid.d; sourceTree = "<group>"; };
+		29E88FF12DE8C206002798BA /* oid.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = oid.dia; sourceTree = "<group>"; };
+		29E88FF22DE8C206002798BA /* oid.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = oid.o; sourceTree = "<group>"; };
+		29E88FF32DE8C206002798BA /* padlock.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = padlock.d; sourceTree = "<group>"; };
+		29E88FF42DE8C206002798BA /* padlock.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = padlock.dia; sourceTree = "<group>"; };
+		29E88FF52DE8C206002798BA /* padlock.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = padlock.o; sourceTree = "<group>"; };
+		29E88FF62DE8C206002798BA /* pem.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pem.d; sourceTree = "<group>"; };
+		29E88FF72DE8C206002798BA /* pem.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pem.dia; sourceTree = "<group>"; };
+		29E88FF82DE8C206002798BA /* pem.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pem.o; sourceTree = "<group>"; };
+		29E88FF92DE8C206002798BA /* pk.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pk.d; sourceTree = "<group>"; };
+		29E88FFA2DE8C206002798BA /* pk.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pk.dia; sourceTree = "<group>"; };
+		29E88FFB2DE8C206002798BA /* pk.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pk.o; sourceTree = "<group>"; };
+		29E88FFC2DE8C206002798BA /* pk_wrap.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pk_wrap.d; sourceTree = "<group>"; };
+		29E88FFD2DE8C206002798BA /* pk_wrap.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pk_wrap.dia; sourceTree = "<group>"; };
+		29E88FFE2DE8C206002798BA /* pk_wrap.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pk_wrap.o; sourceTree = "<group>"; };
+		29E88FFF2DE8C206002798BA /* pkcs5.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pkcs5.d; sourceTree = "<group>"; };
+		29E890002DE8C206002798BA /* pkcs5.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pkcs5.dia; sourceTree = "<group>"; };
+		29E890012DE8C206002798BA /* pkcs5.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pkcs5.o; sourceTree = "<group>"; };
+		29E890022DE8C206002798BA /* pkcs12.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pkcs12.d; sourceTree = "<group>"; };
+		29E890032DE8C206002798BA /* pkcs12.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pkcs12.dia; sourceTree = "<group>"; };
+		29E890042DE8C206002798BA /* pkcs12.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pkcs12.o; sourceTree = "<group>"; };
+		29E890052DE8C206002798BA /* pkparse.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pkparse.d; sourceTree = "<group>"; };
+		29E890062DE8C206002798BA /* pkparse.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pkparse.dia; sourceTree = "<group>"; };
+		29E890072DE8C206002798BA /* pkparse.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pkparse.o; sourceTree = "<group>"; };
+		29E890082DE8C206002798BA /* pkwrite.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pkwrite.d; sourceTree = "<group>"; };
+		29E890092DE8C206002798BA /* pkwrite.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pkwrite.dia; sourceTree = "<group>"; };
+		29E8900A2DE8C206002798BA /* pkwrite.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pkwrite.o; sourceTree = "<group>"; };
+		29E8900B2DE8C206002798BA /* platform.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = platform.d; sourceTree = "<group>"; };
+		29E8900C2DE8C206002798BA /* platform.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = platform.dia; sourceTree = "<group>"; };
+		29E8900D2DE8C206002798BA /* platform.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = platform.o; sourceTree = "<group>"; };
+		29E8900E2DE8C206002798BA /* platform_util.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = platform_util.d; sourceTree = "<group>"; };
+		29E8900F2DE8C206002798BA /* platform_util.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = platform_util.dia; sourceTree = "<group>"; };
+		29E890102DE8C206002798BA /* platform_util.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = platform_util.o; sourceTree = "<group>"; };
+		29E890112DE8C206002798BA /* poly1305.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = poly1305.d; sourceTree = "<group>"; };
+		29E890122DE8C206002798BA /* poly1305.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = poly1305.dia; sourceTree = "<group>"; };
+		29E890132DE8C206002798BA /* poly1305.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = poly1305.o; sourceTree = "<group>"; };
+		29E890142DE8C206002798BA /* psa_crypto.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto.d; sourceTree = "<group>"; };
+		29E890152DE8C206002798BA /* psa_crypto.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto.dia; sourceTree = "<group>"; };
+		29E890162DE8C206002798BA /* psa_crypto.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto.o; sourceTree = "<group>"; };
+		29E890172DE8C206002798BA /* psa_crypto_aead.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_aead.d; sourceTree = "<group>"; };
+		29E890182DE8C206002798BA /* psa_crypto_aead.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_aead.dia; sourceTree = "<group>"; };
+		29E890192DE8C206002798BA /* psa_crypto_aead.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_aead.o; sourceTree = "<group>"; };
+		29E8901A2DE8C206002798BA /* psa_crypto_cipher.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_cipher.d; sourceTree = "<group>"; };
+		29E8901B2DE8C206002798BA /* psa_crypto_cipher.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_cipher.dia; sourceTree = "<group>"; };
+		29E8901C2DE8C206002798BA /* psa_crypto_cipher.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_cipher.o; sourceTree = "<group>"; };
+		29E8901D2DE8C206002798BA /* psa_crypto_client.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_client.d; sourceTree = "<group>"; };
+		29E8901E2DE8C206002798BA /* psa_crypto_client.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_client.dia; sourceTree = "<group>"; };
+		29E8901F2DE8C206002798BA /* psa_crypto_client.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_client.o; sourceTree = "<group>"; };
+		29E890202DE8C206002798BA /* psa_crypto_driver_wrappers_no_static.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_driver_wrappers_no_static.d; sourceTree = "<group>"; };
+		29E890212DE8C206002798BA /* psa_crypto_driver_wrappers_no_static.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_driver_wrappers_no_static.dia; sourceTree = "<group>"; };
+		29E890222DE8C206002798BA /* psa_crypto_driver_wrappers_no_static.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_driver_wrappers_no_static.o; sourceTree = "<group>"; };
+		29E890232DE8C206002798BA /* psa_crypto_ecp.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_ecp.d; sourceTree = "<group>"; };
+		29E890242DE8C206002798BA /* psa_crypto_ecp.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_ecp.dia; sourceTree = "<group>"; };
+		29E890252DE8C206002798BA /* psa_crypto_ecp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_ecp.o; sourceTree = "<group>"; };
+		29E890262DE8C206002798BA /* psa_crypto_ffdh.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_ffdh.d; sourceTree = "<group>"; };
+		29E890272DE8C206002798BA /* psa_crypto_ffdh.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_ffdh.dia; sourceTree = "<group>"; };
+		29E890282DE8C206002798BA /* psa_crypto_ffdh.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_ffdh.o; sourceTree = "<group>"; };
+		29E890292DE8C206002798BA /* psa_crypto_hash.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_hash.d; sourceTree = "<group>"; };
+		29E8902A2DE8C206002798BA /* psa_crypto_hash.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_hash.dia; sourceTree = "<group>"; };
+		29E8902B2DE8C206002798BA /* psa_crypto_hash.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_hash.o; sourceTree = "<group>"; };
+		29E8902C2DE8C206002798BA /* psa_crypto_mac.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_mac.d; sourceTree = "<group>"; };
+		29E8902D2DE8C206002798BA /* psa_crypto_mac.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_mac.dia; sourceTree = "<group>"; };
+		29E8902E2DE8C206002798BA /* psa_crypto_mac.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_mac.o; sourceTree = "<group>"; };
+		29E8902F2DE8C206002798BA /* psa_crypto_pake.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_pake.d; sourceTree = "<group>"; };
+		29E890302DE8C206002798BA /* psa_crypto_pake.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_pake.dia; sourceTree = "<group>"; };
+		29E890312DE8C206002798BA /* psa_crypto_pake.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_pake.o; sourceTree = "<group>"; };
+		29E890322DE8C206002798BA /* psa_crypto_rsa.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_rsa.d; sourceTree = "<group>"; };
+		29E890332DE8C206002798BA /* psa_crypto_rsa.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_rsa.dia; sourceTree = "<group>"; };
+		29E890342DE8C206002798BA /* psa_crypto_rsa.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_rsa.o; sourceTree = "<group>"; };
+		29E890352DE8C206002798BA /* psa_crypto_se.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_se.d; sourceTree = "<group>"; };
+		29E890362DE8C206002798BA /* psa_crypto_se.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_se.dia; sourceTree = "<group>"; };
+		29E890372DE8C206002798BA /* psa_crypto_se.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_se.o; sourceTree = "<group>"; };
+		29E890382DE8C206002798BA /* psa_crypto_slot_management.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_slot_management.d; sourceTree = "<group>"; };
+		29E890392DE8C206002798BA /* psa_crypto_slot_management.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_slot_management.dia; sourceTree = "<group>"; };
+		29E8903A2DE8C206002798BA /* psa_crypto_slot_management.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_slot_management.o; sourceTree = "<group>"; };
+		29E8903B2DE8C206002798BA /* psa_crypto_storage.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_crypto_storage.d; sourceTree = "<group>"; };
+		29E8903C2DE8C206002798BA /* psa_crypto_storage.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_crypto_storage.dia; sourceTree = "<group>"; };
+		29E8903D2DE8C206002798BA /* psa_crypto_storage.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_crypto_storage.o; sourceTree = "<group>"; };
+		29E8903E2DE8C206002798BA /* psa_its_file.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_its_file.d; sourceTree = "<group>"; };
+		29E8903F2DE8C206002798BA /* psa_its_file.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_its_file.dia; sourceTree = "<group>"; };
+		29E890402DE8C206002798BA /* psa_its_file.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_its_file.o; sourceTree = "<group>"; };
+		29E890412DE8C206002798BA /* psa_util.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = psa_util.d; sourceTree = "<group>"; };
+		29E890422DE8C206002798BA /* psa_util.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = psa_util.dia; sourceTree = "<group>"; };
+		29E890432DE8C206002798BA /* psa_util.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = psa_util.o; sourceTree = "<group>"; };
+		29E890442DE8C206002798BA /* ripemd160.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = ripemd160.d; sourceTree = "<group>"; };
+		29E890452DE8C206002798BA /* ripemd160.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = ripemd160.dia; sourceTree = "<group>"; };
+		29E890462DE8C206002798BA /* ripemd160.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = ripemd160.o; sourceTree = "<group>"; };
+		29E890472DE8C206002798BA /* rsa.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = rsa.d; sourceTree = "<group>"; };
+		29E890482DE8C206002798BA /* rsa.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = rsa.dia; sourceTree = "<group>"; };
+		29E890492DE8C206002798BA /* rsa.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = rsa.o; sourceTree = "<group>"; };
+		29E8904A2DE8C206002798BA /* rsa_alt_helpers.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = rsa_alt_helpers.d; sourceTree = "<group>"; };
+		29E8904B2DE8C206002798BA /* rsa_alt_helpers.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = rsa_alt_helpers.dia; sourceTree = "<group>"; };
+		29E8904C2DE8C206002798BA /* rsa_alt_helpers.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = rsa_alt_helpers.o; sourceTree = "<group>"; };
+		29E8904D2DE8C206002798BA /* sha1.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = sha1.d; sourceTree = "<group>"; };
+		29E8904E2DE8C206002798BA /* sha1.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = sha1.dia; sourceTree = "<group>"; };
+		29E8904F2DE8C206002798BA /* sha1.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = sha1.o; sourceTree = "<group>"; };
+		29E890502DE8C206002798BA /* sha3.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = sha3.d; sourceTree = "<group>"; };
+		29E890512DE8C206002798BA /* sha3.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = sha3.dia; sourceTree = "<group>"; };
+		29E890522DE8C206002798BA /* sha3.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = sha3.o; sourceTree = "<group>"; };
+		29E890532DE8C206002798BA /* sha256.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = sha256.d; sourceTree = "<group>"; };
+		29E890542DE8C206002798BA /* sha256.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = sha256.dia; sourceTree = "<group>"; };
+		29E890552DE8C206002798BA /* sha256.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = sha256.o; sourceTree = "<group>"; };
+		29E890562DE8C206002798BA /* sha512.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = sha512.d; sourceTree = "<group>"; };
+		29E890572DE8C206002798BA /* sha512.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = sha512.dia; sourceTree = "<group>"; };
+		29E890582DE8C206002798BA /* sha512.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = sha512.o; sourceTree = "<group>"; };
+		29E890592DE8C206002798BA /* threading.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = threading.d; sourceTree = "<group>"; };
+		29E8905A2DE8C206002798BA /* threading.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = threading.dia; sourceTree = "<group>"; };
+		29E8905B2DE8C206002798BA /* threading.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = threading.o; sourceTree = "<group>"; };
+		29E8905C2DE8C206002798BA /* timing.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = timing.d; sourceTree = "<group>"; };
+		29E8905D2DE8C206002798BA /* timing.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = timing.dia; sourceTree = "<group>"; };
+		29E8905E2DE8C206002798BA /* timing.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = timing.o; sourceTree = "<group>"; };
+		29E8905F2DE8C206002798BA /* version.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = version.d; sourceTree = "<group>"; };
+		29E890602DE8C206002798BA /* version.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = version.dia; sourceTree = "<group>"; };
+		29E890612DE8C206002798BA /* version.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = version.o; sourceTree = "<group>"; };
+		29E890622DE8C206002798BA /* version_features.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = version_features.d; sourceTree = "<group>"; };
+		29E890632DE8C206002798BA /* version_features.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = version_features.dia; sourceTree = "<group>"; };
+		29E890642DE8C206002798BA /* version_features.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = version_features.o; sourceTree = "<group>"; };
+		29E890672DE8C206002798BA /* mbedcrypto.DependencyMetadataFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedcrypto.DependencyMetadataFileList; sourceTree = "<group>"; };
+		29E890682DE8C206002798BA /* mbedcrypto.DependencyStaticMetadataFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedcrypto.DependencyStaticMetadataFileList; sourceTree = "<group>"; };
+		29E8906B2DE8C206002798BA /* 7187679823f38a2a940e0043cdf9d637-common-args.resp */ = {isa = PBXFileReference; lastKnownFileType = text; path = "7187679823f38a2a940e0043cdf9d637-common-args.resp"; sourceTree = "<group>"; };
+		29E8906C2DE8C206002798BA /* mbedx509.LinkFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedx509.LinkFileList; sourceTree = "<group>"; };
+		29E8906D2DE8C206002798BA /* mbedx509_libtool_dependency_info.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = mbedx509_libtool_dependency_info.dat; sourceTree = "<group>"; };
+		29E8906E2DE8C206002798BA /* pkcs7.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = pkcs7.d; sourceTree = "<group>"; };
+		29E8906F2DE8C206002798BA /* pkcs7.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = pkcs7.dia; sourceTree = "<group>"; };
+		29E890702DE8C206002798BA /* pkcs7.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = pkcs7.o; sourceTree = "<group>"; };
+		29E890712DE8C206002798BA /* x509.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509.d; sourceTree = "<group>"; };
+		29E890722DE8C206002798BA /* x509.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509.dia; sourceTree = "<group>"; };
+		29E890732DE8C206002798BA /* x509.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509.o; sourceTree = "<group>"; };
+		29E890742DE8C206002798BA /* x509_create.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509_create.d; sourceTree = "<group>"; };
+		29E890752DE8C206002798BA /* x509_create.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509_create.dia; sourceTree = "<group>"; };
+		29E890762DE8C206002798BA /* x509_create.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509_create.o; sourceTree = "<group>"; };
+		29E890772DE8C206002798BA /* x509_crl.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509_crl.d; sourceTree = "<group>"; };
+		29E890782DE8C206002798BA /* x509_crl.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509_crl.dia; sourceTree = "<group>"; };
+		29E890792DE8C206002798BA /* x509_crl.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509_crl.o; sourceTree = "<group>"; };
+		29E8907A2DE8C206002798BA /* x509_crt.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509_crt.d; sourceTree = "<group>"; };
+		29E8907B2DE8C206002798BA /* x509_crt.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509_crt.dia; sourceTree = "<group>"; };
+		29E8907C2DE8C206002798BA /* x509_crt.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509_crt.o; sourceTree = "<group>"; };
+		29E8907D2DE8C206002798BA /* x509_csr.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509_csr.d; sourceTree = "<group>"; };
+		29E8907E2DE8C206002798BA /* x509_csr.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509_csr.dia; sourceTree = "<group>"; };
+		29E8907F2DE8C206002798BA /* x509_csr.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509_csr.o; sourceTree = "<group>"; };
+		29E890802DE8C206002798BA /* x509write.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509write.d; sourceTree = "<group>"; };
+		29E890812DE8C206002798BA /* x509write.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509write.dia; sourceTree = "<group>"; };
+		29E890822DE8C206002798BA /* x509write.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509write.o; sourceTree = "<group>"; };
+		29E890832DE8C206002798BA /* x509write_crt.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509write_crt.d; sourceTree = "<group>"; };
+		29E890842DE8C206002798BA /* x509write_crt.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509write_crt.dia; sourceTree = "<group>"; };
+		29E890852DE8C206002798BA /* x509write_crt.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509write_crt.o; sourceTree = "<group>"; };
+		29E890862DE8C206002798BA /* x509write_csr.d */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.dtrace; path = x509write_csr.d; sourceTree = "<group>"; };
+		29E890872DE8C206002798BA /* x509write_csr.dia */ = {isa = PBXFileReference; lastKnownFileType = file; path = x509write_csr.dia; sourceTree = "<group>"; };
+		29E890882DE8C206002798BA /* x509write_csr.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; path = x509write_csr.o; sourceTree = "<group>"; };
+		29E8908B2DE8C206002798BA /* mbedx509.DependencyMetadataFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedx509.DependencyMetadataFileList; sourceTree = "<group>"; };
+		29E8908C2DE8C206002798BA /* mbedx509.DependencyStaticMetadataFileList */ = {isa = PBXFileReference; lastKnownFileType = text; path = mbedx509.DependencyStaticMetadataFileList; sourceTree = "<group>"; };
+		29E8908F2DE8C4D9002798BA /* libmbedtls.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libmbedtls.a; path = lib/Debug/libmbedtls.a; sourceTree = "<group>"; };
+		29E890902DE8C4D9002798BA /* libmbedcrypto.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libmbedcrypto.a; path = lib/Debug/libmbedcrypto.a; sourceTree = "<group>"; };
+		29E890912DE8C4D9002798BA /* libmbedx509.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libmbedx509.a; path = lib/Debug/libmbedx509.a; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		29BDB8E92DE0D1DE00CD4E94 /* mbedtest */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = mbedtest;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		29BDB8E42DE0D1DE00CD4E94 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				29E890922DE8C4D9002798BA /* libmbedtls.a in Frameworks */,
+				29E890932DE8C4D9002798BA /* libmbedcrypto.a in Frameworks */,
+				29E890942DE8C4D9002798BA /* libmbedx509.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		29BDB8DE2DE0D1DE00CD4E94 = {
+			isa = PBXGroup;
+			children = (
+				29BDB8E92DE0D1DE00CD4E94 /* mbedtest */,
+				29E88F352DE8C206002798BA /* Frameworks */,
+				29BDB8E82DE0D1DE00CD4E94 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		29BDB8E82DE0D1DE00CD4E94 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				29BDB8E72DE0D1DE00CD4E94 /* mbedtest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		29E88F352DE8C206002798BA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				29E890902DE8C4D9002798BA /* libmbedcrypto.a */,
+				29E8908F2DE8C4D9002798BA /* libmbedtls.a */,
+				29E890912DE8C4D9002798BA /* libmbedx509.a */,
+				29E8906A2DE8C206002798BA /* mbedcrypto.build */,
+				29E88F742DE8C206002798BA /* mbedtls.build */,
+				29E8908E2DE8C206002798BA /* mbedx509.build */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		29E88F6F2DE8C206002798BA /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+				29E88F362DE8C206002798BA /* 7187679823f38a2a940e0043cdf9d637-common-args.resp */,
+				29E88F372DE8C206002798BA /* debug.d */,
+				29E88F382DE8C206002798BA /* debug.dia */,
+				29E88F392DE8C206002798BA /* debug.o */,
+				29E88F3A2DE8C206002798BA /* mbedtls.LinkFileList */,
+				29E88F3B2DE8C206002798BA /* mbedtls_libtool_dependency_info.dat */,
+				29E88F3C2DE8C206002798BA /* mps_reader.d */,
+				29E88F3D2DE8C206002798BA /* mps_reader.dia */,
+				29E88F3E2DE8C206002798BA /* mps_reader.o */,
+				29E88F3F2DE8C206002798BA /* mps_trace.d */,
+				29E88F402DE8C206002798BA /* mps_trace.dia */,
+				29E88F412DE8C206002798BA /* mps_trace.o */,
+				29E88F422DE8C206002798BA /* net_sockets.d */,
+				29E88F432DE8C206002798BA /* net_sockets.dia */,
+				29E88F442DE8C206002798BA /* net_sockets.o */,
+				29E88F452DE8C206002798BA /* ssl_cache.d */,
+				29E88F462DE8C206002798BA /* ssl_cache.dia */,
+				29E88F472DE8C206002798BA /* ssl_cache.o */,
+				29E88F482DE8C206002798BA /* ssl_ciphersuites.d */,
+				29E88F492DE8C206002798BA /* ssl_ciphersuites.dia */,
+				29E88F4A2DE8C206002798BA /* ssl_ciphersuites.o */,
+				29E88F4B2DE8C206002798BA /* ssl_client.d */,
+				29E88F4C2DE8C206002798BA /* ssl_client.dia */,
+				29E88F4D2DE8C206002798BA /* ssl_client.o */,
+				29E88F4E2DE8C206002798BA /* ssl_cookie.d */,
+				29E88F4F2DE8C206002798BA /* ssl_cookie.dia */,
+				29E88F502DE8C206002798BA /* ssl_cookie.o */,
+				29E88F512DE8C206002798BA /* ssl_debug_helpers_generated.d */,
+				29E88F522DE8C206002798BA /* ssl_debug_helpers_generated.dia */,
+				29E88F532DE8C206002798BA /* ssl_debug_helpers_generated.o */,
+				29E88F542DE8C206002798BA /* ssl_msg.d */,
+				29E88F552DE8C206002798BA /* ssl_msg.dia */,
+				29E88F562DE8C206002798BA /* ssl_msg.o */,
+				29E88F572DE8C206002798BA /* ssl_ticket.d */,
+				29E88F582DE8C206002798BA /* ssl_ticket.dia */,
+				29E88F592DE8C206002798BA /* ssl_ticket.o */,
+				29E88F5A2DE8C206002798BA /* ssl_tls.d */,
+				29E88F5B2DE8C206002798BA /* ssl_tls.dia */,
+				29E88F5C2DE8C206002798BA /* ssl_tls.o */,
+				29E88F5D2DE8C206002798BA /* ssl_tls12_client.d */,
+				29E88F5E2DE8C206002798BA /* ssl_tls12_client.dia */,
+				29E88F5F2DE8C206002798BA /* ssl_tls12_client.o */,
+				29E88F602DE8C206002798BA /* ssl_tls12_server.d */,
+				29E88F612DE8C206002798BA /* ssl_tls12_server.dia */,
+				29E88F622DE8C206002798BA /* ssl_tls12_server.o */,
+				29E88F632DE8C206002798BA /* ssl_tls13_client.d */,
+				29E88F642DE8C206002798BA /* ssl_tls13_client.dia */,
+				29E88F652DE8C206002798BA /* ssl_tls13_client.o */,
+				29E88F662DE8C206002798BA /* ssl_tls13_generic.d */,
+				29E88F672DE8C206002798BA /* ssl_tls13_generic.dia */,
+				29E88F682DE8C206002798BA /* ssl_tls13_generic.o */,
+				29E88F692DE8C206002798BA /* ssl_tls13_keys.d */,
+				29E88F6A2DE8C206002798BA /* ssl_tls13_keys.dia */,
+				29E88F6B2DE8C206002798BA /* ssl_tls13_keys.o */,
+				29E88F6C2DE8C206002798BA /* ssl_tls13_server.d */,
+				29E88F6D2DE8C206002798BA /* ssl_tls13_server.dia */,
+				29E88F6E2DE8C206002798BA /* ssl_tls13_server.o */,
+			);
+			path = arm64;
+			sourceTree = "<group>";
+		};
+		29E88F702DE8C206002798BA /* Objects-normal */ = {
+			isa = PBXGroup;
+			children = (
+				29E88F6F2DE8C206002798BA /* arm64 */,
+			);
+			path = "Objects-normal";
+			sourceTree = "<group>";
+		};
+		29E88F732DE8C206002798BA /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				29E88F702DE8C206002798BA /* Objects-normal */,
+				29E88F712DE8C206002798BA /* mbedtls.DependencyMetadataFileList */,
+				29E88F722DE8C206002798BA /* mbedtls.DependencyStaticMetadataFileList */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
+		29E88F742DE8C206002798BA /* mbedtls.build */ = {
+			isa = PBXGroup;
+			children = (
+				29E88F732DE8C206002798BA /* Debug */,
+			);
+			name = mbedtls.build;
+			path = ../../../../Documents/CryptoDriver/mbedtls/build/build/mbedtls.build;
+			sourceTree = "<group>";
+		};
+		29E890652DE8C206002798BA /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+				29E88F752DE8C206002798BA /* 7187679823f38a2a940e0043cdf9d637-common-args.resp */,
+				29E88F762DE8C206002798BA /* aes.d */,
+				29E88F772DE8C206002798BA /* aes.dia */,
+				29E88F782DE8C206002798BA /* aes.o */,
+				29E88F792DE8C206002798BA /* aesce.d */,
+				29E88F7A2DE8C206002798BA /* aesce.dia */,
+				29E88F7B2DE8C206002798BA /* aesce.o */,
+				29E88F7C2DE8C206002798BA /* aesni.d */,
+				29E88F7D2DE8C206002798BA /* aesni.dia */,
+				29E88F7E2DE8C206002798BA /* aesni.o */,
+				29E88F7F2DE8C206002798BA /* aria.d */,
+				29E88F802DE8C206002798BA /* aria.dia */,
+				29E88F812DE8C206002798BA /* aria.o */,
+				29E88F822DE8C206002798BA /* asn1parse.d */,
+				29E88F832DE8C206002798BA /* asn1parse.dia */,
+				29E88F842DE8C206002798BA /* asn1parse.o */,
+				29E88F852DE8C206002798BA /* asn1write.d */,
+				29E88F862DE8C206002798BA /* asn1write.dia */,
+				29E88F872DE8C206002798BA /* asn1write.o */,
+				29E88F882DE8C206002798BA /* base64.d */,
+				29E88F892DE8C206002798BA /* base64.dia */,
+				29E88F8A2DE8C206002798BA /* base64.o */,
+				29E88F8B2DE8C206002798BA /* bignum.d */,
+				29E88F8C2DE8C206002798BA /* bignum.dia */,
+				29E88F8D2DE8C206002798BA /* bignum.o */,
+				29E88F8E2DE8C206002798BA /* bignum_core.d */,
+				29E88F8F2DE8C206002798BA /* bignum_core.dia */,
+				29E88F902DE8C206002798BA /* bignum_core.o */,
+				29E88F912DE8C206002798BA /* bignum_mod.d */,
+				29E88F922DE8C206002798BA /* bignum_mod.dia */,
+				29E88F932DE8C206002798BA /* bignum_mod.o */,
+				29E88F942DE8C206002798BA /* bignum_mod_raw.d */,
+				29E88F952DE8C206002798BA /* bignum_mod_raw.dia */,
+				29E88F962DE8C206002798BA /* bignum_mod_raw.o */,
+				29E88F972DE8C206002798BA /* camellia.d */,
+				29E88F982DE8C206002798BA /* camellia.dia */,
+				29E88F992DE8C206002798BA /* camellia.o */,
+				29E88F9A2DE8C206002798BA /* ccm.d */,
+				29E88F9B2DE8C206002798BA /* ccm.dia */,
+				29E88F9C2DE8C206002798BA /* ccm.o */,
+				29E88F9D2DE8C206002798BA /* chacha20.d */,
+				29E88F9E2DE8C206002798BA /* chacha20.dia */,
+				29E88F9F2DE8C206002798BA /* chacha20.o */,
+				29E88FA02DE8C206002798BA /* chachapoly.d */,
+				29E88FA12DE8C206002798BA /* chachapoly.dia */,
+				29E88FA22DE8C206002798BA /* chachapoly.o */,
+				29E88FA32DE8C206002798BA /* cipher.d */,
+				29E88FA42DE8C206002798BA /* cipher.dia */,
+				29E88FA52DE8C206002798BA /* cipher.o */,
+				29E88FA62DE8C206002798BA /* cipher_wrap.d */,
+				29E88FA72DE8C206002798BA /* cipher_wrap.dia */,
+				29E88FA82DE8C206002798BA /* cipher_wrap.o */,
+				29E88FA92DE8C206002798BA /* cmac.d */,
+				29E88FAA2DE8C206002798BA /* cmac.dia */,
+				29E88FAB2DE8C206002798BA /* cmac.o */,
+				29E88FAC2DE8C206002798BA /* constant_time.d */,
+				29E88FAD2DE8C206002798BA /* constant_time.dia */,
+				29E88FAE2DE8C206002798BA /* constant_time.o */,
+				29E88FAF2DE8C206002798BA /* ctr_drbg.d */,
+				29E88FB02DE8C206002798BA /* ctr_drbg.dia */,
+				29E88FB12DE8C206002798BA /* ctr_drbg.o */,
+				29E88FB22DE8C206002798BA /* des.d */,
+				29E88FB32DE8C206002798BA /* des.dia */,
+				29E88FB42DE8C206002798BA /* des.o */,
+				29E88FB52DE8C206002798BA /* dhm.d */,
+				29E88FB62DE8C206002798BA /* dhm.dia */,
+				29E88FB72DE8C206002798BA /* dhm.o */,
+				29E88FB82DE8C206002798BA /* ecdh.d */,
+				29E88FB92DE8C206002798BA /* ecdh.dia */,
+				29E88FBA2DE8C206002798BA /* ecdh.o */,
+				29E88FBB2DE8C206002798BA /* ecdsa.d */,
+				29E88FBC2DE8C206002798BA /* ecdsa.dia */,
+				29E88FBD2DE8C206002798BA /* ecdsa.o */,
+				29E88FBE2DE8C206002798BA /* ecjpake.d */,
+				29E88FBF2DE8C206002798BA /* ecjpake.dia */,
+				29E88FC02DE8C206002798BA /* ecjpake.o */,
+				29E88FC12DE8C206002798BA /* ecp.d */,
+				29E88FC22DE8C206002798BA /* ecp.dia */,
+				29E88FC32DE8C206002798BA /* ecp.o */,
+				29E88FC42DE8C206002798BA /* ecp_curves.d */,
+				29E88FC52DE8C206002798BA /* ecp_curves.dia */,
+				29E88FC62DE8C206002798BA /* ecp_curves.o */,
+				29E88FC72DE8C206002798BA /* ecp_curves_new.d */,
+				29E88FC82DE8C206002798BA /* ecp_curves_new.dia */,
+				29E88FC92DE8C206002798BA /* ecp_curves_new.o */,
+				29E88FCA2DE8C206002798BA /* entropy.d */,
+				29E88FCB2DE8C206002798BA /* entropy.dia */,
+				29E88FCC2DE8C206002798BA /* entropy.o */,
+				29E88FCD2DE8C206002798BA /* entropy_poll.d */,
+				29E88FCE2DE8C206002798BA /* entropy_poll.dia */,
+				29E88FCF2DE8C206002798BA /* entropy_poll.o */,
+				29E88FD02DE8C206002798BA /* error.d */,
+				29E88FD12DE8C206002798BA /* error.dia */,
+				29E88FD22DE8C206002798BA /* error.o */,
+				29E88FD32DE8C206002798BA /* gcm.d */,
+				29E88FD42DE8C206002798BA /* gcm.dia */,
+				29E88FD52DE8C206002798BA /* gcm.o */,
+				29E88FD62DE8C206002798BA /* hkdf.d */,
+				29E88FD72DE8C206002798BA /* hkdf.dia */,
+				29E88FD82DE8C206002798BA /* hkdf.o */,
+				29E88FD92DE8C206002798BA /* hmac_drbg.d */,
+				29E88FDA2DE8C206002798BA /* hmac_drbg.dia */,
+				29E88FDB2DE8C206002798BA /* hmac_drbg.o */,
+				29E88FDC2DE8C206002798BA /* lmots.d */,
+				29E88FDD2DE8C206002798BA /* lmots.dia */,
+				29E88FDE2DE8C206002798BA /* lmots.o */,
+				29E88FDF2DE8C206002798BA /* lms.d */,
+				29E88FE02DE8C206002798BA /* lms.dia */,
+				29E88FE12DE8C206002798BA /* lms.o */,
+				29E88FE22DE8C206002798BA /* mbedcrypto.LinkFileList */,
+				29E88FE32DE8C206002798BA /* mbedcrypto_libtool_dependency_info.dat */,
+				29E88FE42DE8C206002798BA /* md.d */,
+				29E88FE52DE8C206002798BA /* md.dia */,
+				29E88FE62DE8C206002798BA /* md.o */,
+				29E88FE72DE8C206002798BA /* md5.d */,
+				29E88FE82DE8C206002798BA /* md5.dia */,
+				29E88FE92DE8C206002798BA /* md5.o */,
+				29E88FEA2DE8C206002798BA /* memory_buffer_alloc.d */,
+				29E88FEB2DE8C206002798BA /* memory_buffer_alloc.dia */,
+				29E88FEC2DE8C206002798BA /* memory_buffer_alloc.o */,
+				29E88FED2DE8C206002798BA /* nist_kw.d */,
+				29E88FEE2DE8C206002798BA /* nist_kw.dia */,
+				29E88FEF2DE8C206002798BA /* nist_kw.o */,
+				29E88FF02DE8C206002798BA /* oid.d */,
+				29E88FF12DE8C206002798BA /* oid.dia */,
+				29E88FF22DE8C206002798BA /* oid.o */,
+				29E88FF32DE8C206002798BA /* padlock.d */,
+				29E88FF42DE8C206002798BA /* padlock.dia */,
+				29E88FF52DE8C206002798BA /* padlock.o */,
+				29E88FF62DE8C206002798BA /* pem.d */,
+				29E88FF72DE8C206002798BA /* pem.dia */,
+				29E88FF82DE8C206002798BA /* pem.o */,
+				29E88FF92DE8C206002798BA /* pk.d */,
+				29E88FFA2DE8C206002798BA /* pk.dia */,
+				29E88FFB2DE8C206002798BA /* pk.o */,
+				29E88FFC2DE8C206002798BA /* pk_wrap.d */,
+				29E88FFD2DE8C206002798BA /* pk_wrap.dia */,
+				29E88FFE2DE8C206002798BA /* pk_wrap.o */,
+				29E88FFF2DE8C206002798BA /* pkcs5.d */,
+				29E890002DE8C206002798BA /* pkcs5.dia */,
+				29E890012DE8C206002798BA /* pkcs5.o */,
+				29E890022DE8C206002798BA /* pkcs12.d */,
+				29E890032DE8C206002798BA /* pkcs12.dia */,
+				29E890042DE8C206002798BA /* pkcs12.o */,
+				29E890052DE8C206002798BA /* pkparse.d */,
+				29E890062DE8C206002798BA /* pkparse.dia */,
+				29E890072DE8C206002798BA /* pkparse.o */,
+				29E890082DE8C206002798BA /* pkwrite.d */,
+				29E890092DE8C206002798BA /* pkwrite.dia */,
+				29E8900A2DE8C206002798BA /* pkwrite.o */,
+				29E8900B2DE8C206002798BA /* platform.d */,
+				29E8900C2DE8C206002798BA /* platform.dia */,
+				29E8900D2DE8C206002798BA /* platform.o */,
+				29E8900E2DE8C206002798BA /* platform_util.d */,
+				29E8900F2DE8C206002798BA /* platform_util.dia */,
+				29E890102DE8C206002798BA /* platform_util.o */,
+				29E890112DE8C206002798BA /* poly1305.d */,
+				29E890122DE8C206002798BA /* poly1305.dia */,
+				29E890132DE8C206002798BA /* poly1305.o */,
+				29E890142DE8C206002798BA /* psa_crypto.d */,
+				29E890152DE8C206002798BA /* psa_crypto.dia */,
+				29E890162DE8C206002798BA /* psa_crypto.o */,
+				29E890172DE8C206002798BA /* psa_crypto_aead.d */,
+				29E890182DE8C206002798BA /* psa_crypto_aead.dia */,
+				29E890192DE8C206002798BA /* psa_crypto_aead.o */,
+				29E8901A2DE8C206002798BA /* psa_crypto_cipher.d */,
+				29E8901B2DE8C206002798BA /* psa_crypto_cipher.dia */,
+				29E8901C2DE8C206002798BA /* psa_crypto_cipher.o */,
+				29E8901D2DE8C206002798BA /* psa_crypto_client.d */,
+				29E8901E2DE8C206002798BA /* psa_crypto_client.dia */,
+				29E8901F2DE8C206002798BA /* psa_crypto_client.o */,
+				29E890202DE8C206002798BA /* psa_crypto_driver_wrappers_no_static.d */,
+				29E890212DE8C206002798BA /* psa_crypto_driver_wrappers_no_static.dia */,
+				29E890222DE8C206002798BA /* psa_crypto_driver_wrappers_no_static.o */,
+				29E890232DE8C206002798BA /* psa_crypto_ecp.d */,
+				29E890242DE8C206002798BA /* psa_crypto_ecp.dia */,
+				29E890252DE8C206002798BA /* psa_crypto_ecp.o */,
+				29E890262DE8C206002798BA /* psa_crypto_ffdh.d */,
+				29E890272DE8C206002798BA /* psa_crypto_ffdh.dia */,
+				29E890282DE8C206002798BA /* psa_crypto_ffdh.o */,
+				29E890292DE8C206002798BA /* psa_crypto_hash.d */,
+				29E8902A2DE8C206002798BA /* psa_crypto_hash.dia */,
+				29E8902B2DE8C206002798BA /* psa_crypto_hash.o */,
+				29E8902C2DE8C206002798BA /* psa_crypto_mac.d */,
+				29E8902D2DE8C206002798BA /* psa_crypto_mac.dia */,
+				29E8902E2DE8C206002798BA /* psa_crypto_mac.o */,
+				29E8902F2DE8C206002798BA /* psa_crypto_pake.d */,
+				29E890302DE8C206002798BA /* psa_crypto_pake.dia */,
+				29E890312DE8C206002798BA /* psa_crypto_pake.o */,
+				29E890322DE8C206002798BA /* psa_crypto_rsa.d */,
+				29E890332DE8C206002798BA /* psa_crypto_rsa.dia */,
+				29E890342DE8C206002798BA /* psa_crypto_rsa.o */,
+				29E890352DE8C206002798BA /* psa_crypto_se.d */,
+				29E890362DE8C206002798BA /* psa_crypto_se.dia */,
+				29E890372DE8C206002798BA /* psa_crypto_se.o */,
+				29E890382DE8C206002798BA /* psa_crypto_slot_management.d */,
+				29E890392DE8C206002798BA /* psa_crypto_slot_management.dia */,
+				29E8903A2DE8C206002798BA /* psa_crypto_slot_management.o */,
+				29E8903B2DE8C206002798BA /* psa_crypto_storage.d */,
+				29E8903C2DE8C206002798BA /* psa_crypto_storage.dia */,
+				29E8903D2DE8C206002798BA /* psa_crypto_storage.o */,
+				29E8903E2DE8C206002798BA /* psa_its_file.d */,
+				29E8903F2DE8C206002798BA /* psa_its_file.dia */,
+				29E890402DE8C206002798BA /* psa_its_file.o */,
+				29E890412DE8C206002798BA /* psa_util.d */,
+				29E890422DE8C206002798BA /* psa_util.dia */,
+				29E890432DE8C206002798BA /* psa_util.o */,
+				29E890442DE8C206002798BA /* ripemd160.d */,
+				29E890452DE8C206002798BA /* ripemd160.dia */,
+				29E890462DE8C206002798BA /* ripemd160.o */,
+				29E890472DE8C206002798BA /* rsa.d */,
+				29E890482DE8C206002798BA /* rsa.dia */,
+				29E890492DE8C206002798BA /* rsa.o */,
+				29E8904A2DE8C206002798BA /* rsa_alt_helpers.d */,
+				29E8904B2DE8C206002798BA /* rsa_alt_helpers.dia */,
+				29E8904C2DE8C206002798BA /* rsa_alt_helpers.o */,
+				29E8904D2DE8C206002798BA /* sha1.d */,
+				29E8904E2DE8C206002798BA /* sha1.dia */,
+				29E8904F2DE8C206002798BA /* sha1.o */,
+				29E890502DE8C206002798BA /* sha3.d */,
+				29E890512DE8C206002798BA /* sha3.dia */,
+				29E890522DE8C206002798BA /* sha3.o */,
+				29E890532DE8C206002798BA /* sha256.d */,
+				29E890542DE8C206002798BA /* sha256.dia */,
+				29E890552DE8C206002798BA /* sha256.o */,
+				29E890562DE8C206002798BA /* sha512.d */,
+				29E890572DE8C206002798BA /* sha512.dia */,
+				29E890582DE8C206002798BA /* sha512.o */,
+				29E890592DE8C206002798BA /* threading.d */,
+				29E8905A2DE8C206002798BA /* threading.dia */,
+				29E8905B2DE8C206002798BA /* threading.o */,
+				29E8905C2DE8C206002798BA /* timing.d */,
+				29E8905D2DE8C206002798BA /* timing.dia */,
+				29E8905E2DE8C206002798BA /* timing.o */,
+				29E8905F2DE8C206002798BA /* version.d */,
+				29E890602DE8C206002798BA /* version.dia */,
+				29E890612DE8C206002798BA /* version.o */,
+				29E890622DE8C206002798BA /* version_features.d */,
+				29E890632DE8C206002798BA /* version_features.dia */,
+				29E890642DE8C206002798BA /* version_features.o */,
+			);
+			path = arm64;
+			sourceTree = "<group>";
+		};
+		29E890662DE8C206002798BA /* Objects-normal */ = {
+			isa = PBXGroup;
+			children = (
+				29E890652DE8C206002798BA /* arm64 */,
+			);
+			path = "Objects-normal";
+			sourceTree = "<group>";
+		};
+		29E890692DE8C206002798BA /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				29E890662DE8C206002798BA /* Objects-normal */,
+				29E890672DE8C206002798BA /* mbedcrypto.DependencyMetadataFileList */,
+				29E890682DE8C206002798BA /* mbedcrypto.DependencyStaticMetadataFileList */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
+		29E8906A2DE8C206002798BA /* mbedcrypto.build */ = {
+			isa = PBXGroup;
+			children = (
+				29E890692DE8C206002798BA /* Debug */,
+			);
+			name = mbedcrypto.build;
+			path = ../../../../Documents/CryptoDriver/mbedtls/build/build/mbedcrypto.build;
+			sourceTree = "<group>";
+		};
+		29E890892DE8C206002798BA /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+				29E8906B2DE8C206002798BA /* 7187679823f38a2a940e0043cdf9d637-common-args.resp */,
+				29E8906C2DE8C206002798BA /* mbedx509.LinkFileList */,
+				29E8906D2DE8C206002798BA /* mbedx509_libtool_dependency_info.dat */,
+				29E8906E2DE8C206002798BA /* pkcs7.d */,
+				29E8906F2DE8C206002798BA /* pkcs7.dia */,
+				29E890702DE8C206002798BA /* pkcs7.o */,
+				29E890712DE8C206002798BA /* x509.d */,
+				29E890722DE8C206002798BA /* x509.dia */,
+				29E890732DE8C206002798BA /* x509.o */,
+				29E890742DE8C206002798BA /* x509_create.d */,
+				29E890752DE8C206002798BA /* x509_create.dia */,
+				29E890762DE8C206002798BA /* x509_create.o */,
+				29E890772DE8C206002798BA /* x509_crl.d */,
+				29E890782DE8C206002798BA /* x509_crl.dia */,
+				29E890792DE8C206002798BA /* x509_crl.o */,
+				29E8907A2DE8C206002798BA /* x509_crt.d */,
+				29E8907B2DE8C206002798BA /* x509_crt.dia */,
+				29E8907C2DE8C206002798BA /* x509_crt.o */,
+				29E8907D2DE8C206002798BA /* x509_csr.d */,
+				29E8907E2DE8C206002798BA /* x509_csr.dia */,
+				29E8907F2DE8C206002798BA /* x509_csr.o */,
+				29E890802DE8C206002798BA /* x509write.d */,
+				29E890812DE8C206002798BA /* x509write.dia */,
+				29E890822DE8C206002798BA /* x509write.o */,
+				29E890832DE8C206002798BA /* x509write_crt.d */,
+				29E890842DE8C206002798BA /* x509write_crt.dia */,
+				29E890852DE8C206002798BA /* x509write_crt.o */,
+				29E890862DE8C206002798BA /* x509write_csr.d */,
+				29E890872DE8C206002798BA /* x509write_csr.dia */,
+				29E890882DE8C206002798BA /* x509write_csr.o */,
+			);
+			path = arm64;
+			sourceTree = "<group>";
+		};
+		29E8908A2DE8C206002798BA /* Objects-normal */ = {
+			isa = PBXGroup;
+			children = (
+				29E890892DE8C206002798BA /* arm64 */,
+			);
+			path = "Objects-normal";
+			sourceTree = "<group>";
+		};
+		29E8908D2DE8C206002798BA /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				29E8908A2DE8C206002798BA /* Objects-normal */,
+				29E8908B2DE8C206002798BA /* mbedx509.DependencyMetadataFileList */,
+				29E8908C2DE8C206002798BA /* mbedx509.DependencyStaticMetadataFileList */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
+		29E8908E2DE8C206002798BA /* mbedx509.build */ = {
+			isa = PBXGroup;
+			children = (
+				29E8908D2DE8C206002798BA /* Debug */,
+			);
+			name = mbedx509.build;
+			path = ../../../../Documents/CryptoDriver/mbedtls/build/build/mbedx509.build;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		29BDB8E62DE0D1DE00CD4E94 /* mbedtest */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 29BDB8EE2DE0D1DE00CD4E94 /* Build configuration list for PBXNativeTarget "mbedtest" */;
+			buildPhases = (
+				29BDB8E32DE0D1DE00CD4E94 /* Sources */,
+				29BDB8E42DE0D1DE00CD4E94 /* Frameworks */,
+				29BDB8E52DE0D1DE00CD4E94 /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				29BDB8E92DE0D1DE00CD4E94 /* mbedtest */,
+			);
+			name = mbedtest;
+			packageProductDependencies = (
+			);
+			productName = mbedtest;
+			productReference = 29BDB8E72DE0D1DE00CD4E94 /* mbedtest */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		29BDB8DF2DE0D1DE00CD4E94 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1630;
+				TargetAttributes = {
+					29BDB8E62DE0D1DE00CD4E94 = {
+						CreatedOnToolsVersion = 16.3;
+					};
+				};
+			};
+			buildConfigurationList = 29BDB8E22DE0D1DE00CD4E94 /* Build configuration list for PBXProject "mbedtest" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 29BDB8DE2DE0D1DE00CD4E94;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 29BDB8E82DE0D1DE00CD4E94 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				29BDB8E62DE0D1DE00CD4E94 /* mbedtest */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		29BDB8E32DE0D1DE00CD4E94 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		29BDB8EC2DE0D1DE00CD4E94 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.4;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		29BDB8ED2DE0D1DE00CD4E94 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.4;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		29BDB8EF2DE0D1DE00CD4E94 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/lib/include/**";
+				LIBRARY_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/lib/**",
+					"$(PROJECT_DIR)/lib/Debug",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		29BDB8F02DE0D1DE00CD4E94 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/lib/include/**";
+				LIBRARY_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/lib/**",
+					"$(PROJECT_DIR)/lib/Debug",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		29BDB8E22DE0D1DE00CD4E94 /* Build configuration list for PBXProject "mbedtest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				29BDB8EC2DE0D1DE00CD4E94 /* Debug */,
+				29BDB8ED2DE0D1DE00CD4E94 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		29BDB8EE2DE0D1DE00CD4E94 /* Build configuration list for PBXNativeTarget "mbedtest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				29BDB8EF2DE0D1DE00CD4E94 /* Debug */,
+				29BDB8F02DE0D1DE00CD4E94 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 29BDB8DF2DE0D1DE00CD4E94 /* Project object */;
+}
