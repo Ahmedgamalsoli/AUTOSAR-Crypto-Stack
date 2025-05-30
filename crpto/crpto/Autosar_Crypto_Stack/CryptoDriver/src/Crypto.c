@@ -14,6 +14,9 @@
 #include "mbedtls/ctr_drbg.h"
 #include "mbedtls/gcm.h"
 
+#define CryptoKeyElementDataIndex   0
+#define CryptoKeyElementIVIndex     1
+
 
 
 static mbedtls_entropy_context entropy;
@@ -166,6 +169,21 @@ Std_ReturnType Crypto_RandomSeed(
     const uint8* seedPtr,
     uint32 seedLength
 ) {
+    if(cryptoKeyId >= CRYPTO_MAX_KEYS){
+        return E_NOT_OK;
+    }
+
+    CryptoRamKeyType * ramkey = &Crypto_RamKeyBlocks[cryptoKeyId];
+
+    if(ramkey->keyElementSize[CryptoKeyElementDataIndex] == 0){
+        return CRYPTO_E_KEY_EMPTY;
+    }
+
+    if(ramkey->keyValid == false){
+        return CRYPTO_E_KEY_NOT_VALID;
+    }
+
+
     if (seedPtr == NULL || seedLength == 0) {
         return E_NOT_OK;
     }
@@ -192,6 +210,10 @@ Std_ReturnType Crypto_RandomSeed(
     rngSeeded = TRUE;
     return E_OK;
 }
+
+
+
+
 
 static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
     size_t tag_len=16;
@@ -434,11 +456,11 @@ int main()
         if (ret != 0) {
             // handle error
         }
-            memcpy(&saved_state, &ctr_drbg, sizeof(mbedtls_ctr_drbg_context));
+        memcpy(&saved_state, &ctr_drbg, sizeof(mbedtls_ctr_drbg_context));
 
         // Generate first key
 
-        
+
         ret = mbedtls_ctr_drbg_random(&ctr_drbg, key1, sizeof(key1));
         print_hex("Key1", key1, sizeof(key1));
 
