@@ -247,6 +247,54 @@ Std_ReturnType Crypto_KeyGenerate(uint32 cryptoKeyId)
     // Key generation successful 
     return E_OK;
 }
+;
+
+Std_ReturnType Crypto_KeyElementCopyPartial(
+    uint32 cryptoKeyId,
+    uint32 keyElementId,
+    uint32 keyElementSourceOffset,
+    uint32 keyElementTargetOffset,
+    uint32 keyElementCopyLength,
+    uint32 targetCryptoKeyId,
+    uint32 targetKeyElementId
+) {
+    // Validity Checks
+    if (cryptoKeyId >= CRYPTO_MAX_KEYS || targetCryptoKeyId >= CRYPTO_MAX_KEYS ||
+        keyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE || targetKeyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE) {
+        return E_NOT_OK;
+    }
+
+    if (keyElementCopyLength == 0) {
+    return E_OK; // Nothing to copy, but not an error
+}
+
+
+    CryptoRamKeyType* sourcekey = &Crypto_RamKeyBlocks[cryptoKeyId];
+    CryptoRamKeyType* targetkey = &Crypto_RamKeyBlocks[targetCryptoKeyId];
+
+
+
+    // === Check for uninitialized (empty) keys ===
+    if (sourcekey->keyElementSize[keyElementId] == 0 || targetkey->keyElementSize[keyElementId] ==0) {
+        return CRYPTO_E_KEY_EMPTY;
+    }
+
+    // Bounds checks
+    if (keyElementSourceOffset + keyElementCopyLength > sourcekey->keyElementSize[keyElementId] ||
+        keyElementTargetOffset + keyElementCopyLength > targetkey->keyElementSize[targetKeyElementId]) {
+        return CRYPTO_E_KEY_SIZE_MISMATCH;  // Prevent overflow
+    }
+
+    // Do the actual copy
+    memcpy(
+        &(targetkey->keyElementData[targetKeyElementId][keyElementTargetOffset]) ,
+        &(sourcekey->keyElementData[keyElementId][keyElementSourceOffset]),
+        keyElementCopyLength
+    );
+
+    return E_OK;
+}
+
 
 
 
