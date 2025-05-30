@@ -212,6 +212,41 @@ Std_ReturnType Crypto_RandomSeed(
 }
 
 
+Std_ReturnType Crypto_KeyGenerate(uint32 cryptoKeyId)
+{
+    if (cryptoKeyId > CRYPTO_MAX_KEYS) {
+        return E_NOT_OK;
+    }
+
+    if (!rngSeeded) {
+        // RNG is not initialized (call Crypto_RandomSeed() first)
+        return E_NOT_OK;
+    }
+
+
+    CryptoRamKeyType* ramkey = &Crypto_RamKeyBlocks[cryptoKeyId];
+
+
+    if(ramkey->keyElementSize[CryptoKeyElementDataIndex] == 0){
+        return CRYPTO_E_KEY_EMPTY;
+    }
+
+    if(ramkey->keyValid == false){
+        return CRYPTO_E_KEY_NOT_VALID;
+    }
+
+    uint8* keyDataBuffer = ramkey->keyElementData[CryptoKeyElementDataIndex];
+    uint32 keyDataSize = ramkey->keyElementSize[CryptoKeyElementDataIndex];
+    
+
+    int ret = mbedtls_ctr_drbg_random(&ctr_drbg, keyDataBuffer, keyDataSize);
+    if (ret != 0) {
+        return E_NOT_OK;
+    }
+    
+    // Key generation successful 
+    return E_OK;
+}
 
 
 
