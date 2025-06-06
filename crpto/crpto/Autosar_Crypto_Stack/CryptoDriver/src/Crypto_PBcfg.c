@@ -12,29 +12,31 @@
 #include <stdbool.h>
 
 
-
-// CryptoObject Instantation
+/*==============================================================================
+ *                           Primitives Definitions
+ *============================================================================*/
 CryptoPrimitive MacVerify_Primitive = {
-  .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},    
-  .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},   
-  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
-  .CryptoPrimitiveService = CRYPTO_MACVERIFY,
-  .CryptoPrimitiveSupportContext = false,
-  .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
-  .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},                
-  .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}      
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_PRIMITIVE_MAC_VERIFY_ALGOFAM},
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_PRIMITIVE_MAC_VERIFY_ALGOMODE},
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_PRIMITIVE_MAC_VERIFY_SECFAM},
+    .CryptoPrimitiveService = CRYPTO_PRIMITIVE_MAC_VERIFY_SERVICE,
+    .CryptoPrimitiveSupportContext = CRYPTO_PRIMITIVE_MAC_VERIFY_SUPPORT_CONTEXT,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef = {NULL_PTR},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
 };
 
 CryptoPrimitive MacGenerate_Primitive = {
-  .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
-  .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},    
-  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
-  .CryptoPrimitiveService = CRYPTO_MACGENERATE,
-  .CryptoPrimitiveSupportContext = false,
-  .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
-  .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},               
-  .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
+    .CryptoPrimitiveAlgorithmFamily = {CRYPTO_PRIMITIVE_MAC_GENERATE_ALGOFAM},
+    .CryptoPrimitiveAlgorithmMode = {CRYPTO_PRIMITIVE_MAC_GENERATE_ALGOMODE},
+    .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_PRIMITIVE_MAC_GENERATE_SECFAM},
+    .CryptoPrimitiveService = CRYPTO_PRIMITIVE_MAC_GENERATE_SERVICE,
+    .CryptoPrimitiveSupportContext = CRYPTO_PRIMITIVE_MAC_GENERATE_SUPPORT_CONTEXT,
+    .CryptoPrimitiveAlgorithmFamilyCustomRef = {NULL_PTR},
+    .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
+    .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
 };
+
 
 CryptoPrimitive Encrypt_Primitive = {
   .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},  
@@ -58,21 +60,252 @@ CryptoPrimitive Decrypt_Primitive = {
   .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},               
   .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
 };
+//CryptoDriverObject CryptoObject_MAC = {
+//  .CryptoDriverObjectId = 0,
+//  .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
+//  .CryptoDefaultRandomKeyRef = NULL_PTR,  // not needed for MAC operations
+//  .CryptoDefaultRandomPrimitiveRef = NULL_PTR,  // also not needed for MAC
+//  .CryptoPrimitiveRef = {
+//      &MacGenerate_Primitive,
+//      &MacVerify_Primitive,
+//      &Encrypt_Primitive,
+//      &Decrypt_Primitive
+//  }
+//};
+
+
+
+/*==============================================================================
+ *                           Driver Objects' Definitions
+ *============================================================================*/
 CryptoDriverObject CryptoObject_MAC = {
-  .CryptoDriverObjectId = 0,
-  .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
-  .CryptoDefaultRandomKeyRef = NULL_PTR,  // not needed for MAC operations
-  .CryptoDefaultRandomPrimitiveRef = NULL_PTR,  // also not needed for MAC
-  .CryptoPrimitiveRef = {
-      &MacGenerate_Primitive,
-      &MacVerify_Primitive,
-      &Encrypt_Primitive,
-      &Decrypt_Primitive
-  }
+    .CryptoDriverObjectId = CRYPTO_DRIVER_OBJECT_ID_MAC,
+    .CryptoQueueSize = CRYPTO_DRIVER_QUEUE_SIZE,
+    .CryptoDefaultRandomKeyRef = CRYPTO_DRIVER_RANDOM_KEY_REF,
+    .CryptoDefaultRandomPrimitiveRef = CRYPTO_DRIVER_RANDOM_PRIMITIVE_REF,
+    .CryptoPrimitiveRef = {
+        &MacGenerate_Primitive,
+        &MacVerify_Primitive
+    }
 };
 
 
+/*==============================================================================
+ *                           Key Data Definitions
+ *============================================================================*/
+const uint8 CAK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_CAK_SIZE] = {
+    0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x11, 0x22,
+    0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0x00
+};
 
+const uint8 ICK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_ICK_SIZE] = {0};
+const uint8 KEK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_KEK_SIZE] = {0};
+const uint8 SAK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_SAK_SIZE] = {0};
+const uint8 SECURITY_AccessSeed_DATA[CRYPTO_KEY_ELEMENT_SEC_SEED_SIZE] = {0};
+
+const uint8 AES_KEY_DATA1[CRYPTO_KEY_ELEMENT_GCM1_SIZE] = {
+      0x00, 0x11, 0x22, 0x33,
+      0x44, 0x55, 0x66, 0x77,
+      0x88, 0x99, 0xaa, 0xbb,
+      0xcc, 0xdd, 0xee, 0xff
+};
+
+const uint8 AES_KEY_DATA2[CRYPTO_KEY_ELEMENT_GCM2_SIZE] = {
+    0xFF, 0xFF, 0xFF, 0xFF, 0x44, 0x55, 0x66, 0x77,
+    0x88, 0x99, 0xAA, 0xBB, 0xFF, 0xFF, 0xFF, 0xFF
+};
+
+/*==============================================================================
+ *                         CryptoKeyElement Definitions
+ *============================================================================*/
+/* CAK Key Element */
+CryptoKeyElement CryptoKeyElement_CAK = {
+    .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_CAK_ID,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_CAK_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_CAK_FORMAT,
+    .CryptoKeyElementInitValue = CAK_AES_KEY_DATA,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_CAK_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_CAK_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_CAK_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_CAK_WRITE
+};
+
+/* ICK Key Element */
+CryptoKeyElement CryptoKeyElement_ICK = {
+    .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_ICK_ID,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_ICK_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_ICK_FORMAT,
+    .CryptoKeyElementInitValue = ICK_AES_KEY_DATA,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_ICK_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_ICK_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_ICK_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_ICK_WRITE
+};
+
+/* KEK Key Element */
+CryptoKeyElement CryptoKeyElement_KEK = {
+    .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_KEK_ID,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_KEK_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_KEK_FORMAT,
+    .CryptoKeyElementInitValue = KEK_AES_KEY_DATA,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_KEK_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_KEK_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_KEK_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_KEK_WRITE
+};
+
+/* SAK Key Element */
+CryptoKeyElement CryptoKeyElement_SAK = {
+    .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_SAK_ID,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_SAK_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_SAK_FORMAT,
+    .CryptoKeyElementInitValue = SAK_AES_KEY_DATA,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_SAK_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_SAK_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_SAK_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_SAK_WRITE
+};
+
+/* Security Seed Element */
+CryptoKeyElement CryptoKeyElement_SEC_SEED = {
+    .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_SEC_SEED_ID,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_SEC_SEED_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_SEC_SEED_FORMAT,
+    .CryptoKeyElementInitValue = SECURITY_AccessSeed_DATA,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_SEC_SEED_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_SEC_SEED_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_SEC_SEED_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_SEC_SEED_WRITE
+};
+
+/* GCM Key Element 1 */
+CryptoKeyElement CryptoKeyElement_GCM1 = {
+    .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_GCM1_ID,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_GCM1_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_GCM1_FORMAT,
+    .CryptoKeyElementInitValue = AES_KEY_DATA1,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_GCM1_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_GCM1_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_GCM1_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_GCM1_WRITE
+};
+
+/* GCM Key Element 2 */
+CryptoKeyElement CryptoKeyElement_GCM2 = {
+    .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_GCM2_ID,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_GCM2_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_GCM2_FORMAT,
+    .CryptoKeyElementInitValue = AES_KEY_DATA2,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_GCM2_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_GCM2_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_GCM2_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_GCM2_WRITE
+};
+
+/*==============================================================================
+ *                          CryptoKeyType Definitions
+ *============================================================================*/
+CryptoKeyType CryptoKeyType_CAK = {
+    .CryptoKeyElementArray = CRYPTO_KEY_CAK_ELEMENTS
+};
+
+CryptoKeyType CryptoKeyType_ICK = {
+    .CryptoKeyElementArray = CRYPTO_KEY_ICK_ELEMENTS
+};
+
+CryptoKeyType CryptoKeyType_KEK = {
+    .CryptoKeyElementArray = CRYPTO_KEY_KEK_ELEMENTS
+};
+
+CryptoKeyType CryptoKeyType_SAK = {
+    .CryptoKeyElementArray = CRYPTO_KEY_SAK_ELEMENTS
+};
+
+CryptoKeyType CryptoKeyType_SEC_SEED = {
+    .CryptoKeyElementArray = CRYPTO_KEY_SEC_SEED_ELEMENTS
+};
+
+CryptoKeyType CryptoKeyType_GCM = {
+    .CryptoKeyElementArray = CRYPTO_KEY_GCM_ELEMENTS
+};
+
+
+/*==============================================================================
+ *                         NV Block Descriptors & Storage
+ *============================================================================*/
+CryptoNvBlockDescriptorRefType NvBlockCallbacks_KEY1 = {
+    .Crypto_MyComponent_NvBlock_Init = Crypto_MyComponent_NvBlock_Init_KEY1,
+    .Crypto_MyComponent_NvBlock_ReadFrom = Crypto_MyComponent_NvBlock_ReadFrom_KEY1,
+    .Crypto_MyComponent_NvBlock_WriteTo = Crypto_MyComponent_NvBlock_WriteTo_KEY1,
+    .Crypto_MyComponent_NvBlock_Callback = Crypto_MyComponent_NvBlock_Callback_KEY1
+};
+
+CryptoNvBlockDescriptorRefType NvBlockCallbacks_CAK = {
+    .Crypto_MyComponent_NvBlock_Init = Crypto_MyComponent_NvBlock_Init_CAK,
+    .Crypto_MyComponent_NvBlock_ReadFrom = Crypto_MyComponent_NvBlock_ReadFrom_CAK,
+    .Crypto_MyComponent_NvBlock_WriteTo = Crypto_MyComponent_NvBlock_WriteTo_CAK,
+    .Crypto_MyComponent_NvBlock_Callback = Crypto_MyComponent_NvBlock_Callback_CAK
+};
+
+CryptoNvBlock block1 = {
+    .CryptoNvBlockFailedRetries = CRYPTO_NV_BLOCK_FAILED_RETRIES,
+    .CryptoNvBlockProcessing = CRYPTO_NV_BLOCK_PROCESSING,
+    .CryptoNvBlockDescriptorRef = &NvBlockCallbacks_KEY1
+};
+
+CryptoNvBlock CryptoNvBlock_CAK = {
+    .CryptoNvBlockFailedRetries = CRYPTO_NV_BLOCK_FAILED_RETRIES,
+    .CryptoNvBlockProcessing = CRYPTO_NV_BLOCK_PROCESSING,
+    .CryptoNvBlockDescriptorRef = &NvBlockCallbacks_CAK
+};
+
+CryptoNvStorage cryptoNvStorage = {
+    .CryptoNvBlockArray = { &block1, &CryptoNvBlock_CAK }
+};
+
+/*==============================================================================
+ *                             CryptoKey Definitions
+ *============================================================================*/
+CryptoKey CryptoKey_GCM = {
+    .CryptoKeyId = CRYPTO_KEY_GCM_ID,
+    .CryptoKeyNvBlockRef = &block1,
+    .CryptoKeyTypeRef = &CryptoKeyType_GCM
+};
+
+CryptoKey CryptoKey_CAK = {
+    .CryptoKeyId = CRYPTO_KEY_CAK_ID,
+    .CryptoKeyNvBlockRef = &CryptoNvBlock_CAK,
+    .CryptoKeyTypeRef = &CryptoKeyType_CAK
+};
+
+CryptoKey CryptoKey_ICK = {
+    .CryptoKeyId = CRYPTO_KEY_ICK_ID,
+    .CryptoKeyNvBlockRef = NULL,
+    .CryptoKeyTypeRef = &CryptoKeyType_ICK
+};
+
+CryptoKey CryptoKey_KEK = {
+    .CryptoKeyId = CRYPTO_KEY_KEK_ID,
+    .CryptoKeyNvBlockRef = NULL,
+    .CryptoKeyTypeRef = &CryptoKeyType_KEK
+};
+
+CryptoKey CryptoKey_SAK = {
+    .CryptoKeyId = CRYPTO_KEY_SAK_ID,
+    .CryptoKeyNvBlockRef = NULL,
+    .CryptoKeyTypeRef = &CryptoKeyType_SAK
+};
+
+CryptoKey CryptoKey_SEC_SEED = {
+    .CryptoKeyId = CRYPTO_KEY_SEC_SEED_ID,
+    .CryptoKeyNvBlockRef = NULL,
+    .CryptoKeyTypeRef = &CryptoKeyType_SEC_SEED
+};
+
+
+/*==============================================================================
+ *                          JOB PRIMITIVES INFO Definitions                        /////will be used in csm
+ *============================================================================*/
 //Crpto_job
 const Crypto_AlgorithmInfoType aesGCM = {
   .family = CRYPTO_ALGOFAM_AES,
@@ -154,47 +387,56 @@ const char AES_KEY_DATA[AES_KEY_SIZE] = {
   0xcc, 0xdd, 0xee, 0xff
 };
 
-CryptoKeyElement GCM_KeyElement = {
-  .CryptoKeyElementId=0,
-  .CryptoKeyElementAllowPartialAccess = false,
-  .CryptoKeyElementFormat = CRYPTO_KE_FORMAT_BIN_OCTET,
-  .CryptoKeyElementInitValue = AES_KEY_DATA,
-  .CryptoKeyElementPersist = false,
-  .CryptoKeyElementReadAccess = CRYPTO_RA_DENIED,
-  .CryptoKeyElementSize = 16,
-  .CryptoKeyElementWriteAccess =  CRYPTO_WA_DENIED  
-};
+//CryptoKeyElement GCM_KeyElement = {
+//  .CryptoKeyElementId=0,
+//  .CryptoKeyElementAllowPartialAccess = false,
+//  .CryptoKeyElementFormat = CRYPTO_KE_FORMAT_BIN_OCTET,
+//  .CryptoKeyElementInitValue = AES_KEY_DATA,
+//  .CryptoKeyElementPersist = false,
+//  .CryptoKeyElementReadAccess = CRYPTO_RA_DENIED,
+//  .CryptoKeyElementSize = 16,
+//  .CryptoKeyElementWriteAccess =  CRYPTO_WA_DENIED  
+//};
+//
+//CryptoKeyType GCM_KeyType = {
+//  .CryptoKeyElementRef = { &GCM_KeyElement }
+//};
+//
+//CryptoKey CryptoKey1 = {
+//  .CryptoKeyId = 0,
+//  .CryptoKeyNvBlockRef=NULL_PTR,
+//  .CryptoKeyTypeRef = &GCM_KeyType
+//};
 
-CryptoKeyType GCM_KeyType = {
-  .CryptoKeyElementRef = { &GCM_KeyElement }
-};
 
-CryptoKey CryptoKey1 = {
-  .CryptoKeyId = 0,
-  .CryptoKeyNvBlockRef=NULL_PTR,
-  .CryptoKeyTypeRef = &GCM_KeyType
-};
-
-
-/* PB structure used with Crypto_Init API */
+/*==============================================================================
+ *                       Primary Configuration Structure
+ *============================================================================*/
 const Crypto_ConfigType Crypto_PBConfig = {
-.NumPrimitives     = CRYPTO_MAX_PRIMITIVES,
-.PrimitiveRefs     = {
-  &MacGenerate_Primitive,
-  &MacVerify_Primitive,
-  &Encrypt_Primitive,
-  &Decrypt_Primitive
-},
+    .NumPrimitives = CRYPTO_MAX_PRIMITIVES,
+    .PrimitiveRefs = {
+        &MacGenerate_Primitive,
+        &MacVerify_Primitive
+    },
 
-.NumDriverObjects  = CRYPTO_MAX_DRIVER_OBJECTS,
-.DriverObjectRefs  = {
-  &CryptoObject_MAC
-},
+    .NumDriverObjects = CRYPTO_MAX_DRIVER_OBJECTS,
+    .DriverObjectRefs = {
+        &CryptoObject_MAC
+    },
 
-.NumKeys           = CRYPTO_MAX_KEYS,
+    .NumKeys = CRYPTO_MAX_KEYS,
+    .KeyRefs = {
+        &CryptoKey_GCM,
+        &CryptoKey_CAK,
+        &CryptoKey_ICK,
+        &CryptoKey_KEK,
+        &CryptoKey_SAK,
+        &CryptoKey_SEC_SEED
+    },
 
-.KeyRefs           = {
-  &CryptoKey1
-}
-
+    .NumNvBlocks = CRYPTO_NV_BLOCK_ARRAY_SIZE,
+    .NvBlocks = {
+        &block1,
+        &CryptoNvBlock_CAK
+    }
 };

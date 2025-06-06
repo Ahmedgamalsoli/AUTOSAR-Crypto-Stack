@@ -1,45 +1,100 @@
-/*
- * Crypto.c
+/******************************************************************************
  *
- */
+ * File: Crypto.c
+ *
+ * Description: Implementation of the Crypto driver module.
+ *
+ ******************************************************************************/
+
+/*******************************************************************************
+ *                                  INCLUDES
+ ******************************************************************************/
 
 #include "Crypto.h"
 #include "Crypto_Cfg.h"
 #include "Crypto_GeneralTypes.h"
 #include "Std_Types.h"
-#include "stdbool.h"
-#include "stdio.h"
+
 #include <string.h>
+#include <stdio.h>
+#include <stdbool.h>
+
 #include "mbedtls/entropy.h"
 #include "mbedtls/ctr_drbg.h"
 #include "mbedtls/gcm.h"
-
-#define CryptoKeyElementDataIndex   0
-#define CryptoKeyElementIVIndex     1
-
-
+/*******************************************************************************
+ *                              GLOBAL VARIABLES
+ ******************************************************************************/
 
 static mbedtls_entropy_context entropy;
 static mbedtls_ctr_drbg_context ctr_drbg;
 static boolean rngSeeded = FALSE;
 
+/* Active driver configuration pointer */
+static const Crypto_ConfigType* Crypto_GlobalConfigPtr = NULL_PTR;
 
+/* Crypto driver initialization flag */
+boolean Crypto_Initialized = false;
 
+/* Array of runtime driver objects */
+driveobject_type Driverobjects[CRYPTO_MAX_DRIVER_OBJECTS];
+
+/* Simulated RAM representation of keys */
+CryptoRamKeyType Crypto_RamKeyBlocks[CRYPTO_MAX_KEYS];
+
+/* Global AES-GCM context (used by all operations) */
+mbedtls_gcm_context gcm;
+
+/*******************************************************************************
+ *                           UTILITY / ERROR HANDLING
+ ******************************************************************************/
+
+/**
+ * @brief Reports a DET-style error to the console
+ * @param ApiId    ID of the API that encountered the error
+ * @param ErrorId  ID of the specific error that occurred
+ */
 void Crypto_ReportError(uint8 ApiId, uint8 ErrorId)
 {
     printf("Crypto Error - API ID: 0x%02X, Error ID: 0x%02X\n",
            (unsigned)ApiId,
            (unsigned)ErrorId);
 }
-mbedtls_gcm_context gcm;
 
-/* Global pointer to the active configuration */
-static const Crypto_ConfigType* Crypto_GlobalConfigPtr = NULL_PTR;
+/*******************************************************************************
+ *                         INTERNAL HELPER FUNCTIONS
+ ******************************************************************************/
 
-/* Tracks each key’s validity (0 = valid, 1 = invalid) */
-static uint8 Crypto_KeyState[CRYPTO_MAX_KEYS];
+/**
+ * @brief Loads key initialization values into RAM key buffer.
+ * @param keyCfg        Pointer to the key configuration
+ * @param ramKey        Pointer to the RAM key block to be populated
+ * @param persistentOnly If TRUE, only persistent elements are copied
+ */
+static void LoadInitValuesForKey(const CryptoKey* keyCfg, CryptoRamKeyType* ramKey, boolean persistentOnly)
+{
+    const CryptoKeyType* keyType = keyCfg->CryptoKeyTypeRef;
+    if (keyType == NULL_PTR) return;
 
-driveobject_type Driverobjects[CRYPTO_MAX_DRIVER_OBJECTS] ;
+    for (uint32 idx = 0; idx < CRYPTO_KEY_ELEMENT_ARRAY_SIZE; ++idx)
+    {
+        const CryptoKeyElement* elem = keyType->CryptoKeyElementArray[idx];
+        if (elem == NULL_PTR) continue;
+
+        if (!persistentOnly || elem->CryptoKeyElementPersist == TRUE)
+        {
+            if (elem->CryptoKeyElementInitValue != NULL_PTR && elem->CryptoKeyElementSize > 0U)
+            {
+                memcpy(ramKey->keyElementData[idx], elem->CryptoKeyElementInitValue, elem->CryptoKeyElementSize);
+                ramKey->keyElementSize[idx] = elem->CryptoKeyElementSize;
+            }
+            else
+            {
+                ramKey->keyElementSize[idx] = 0;
+            }
+        }
+    }
+}
 
 /**
  * @brief   Initialize the Crypto driver.
@@ -48,9 +103,9 @@ driveobject_type Driverobjects[CRYPTO_MAX_DRIVER_OBJECTS] ;
  * @sws     SWS_Crypto_00045  Report CRYPTO_E_INIT_FAILED on any init failure
  * @sws     SWS_Crypto_00198  Mark any key missing in config as invalid
  */
-
 void Crypto_Init(const Crypto_ConfigType* configPtr)
 {
+    //Crypto_PBConfig.KeyRefs[0]->CryptoKeyNvBlockRef->CryptoNvBlockDescriptorRef->Crypto_MyComponent_NvBlock_Init(NVM_REQ_INITIALIZE);
     printf("11111Hello, World!\n");
 
     boolean initFailed = FALSE;
@@ -58,63 +113,144 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
     /* 1) Validate the passed-in configPtr */
     if (configPtr == NULL_PTR) {
         initFailed = TRUE;
+        printf("1\n");
+
     } else {
         Crypto_GlobalConfigPtr = configPtr;
+
     }
-   
+
     /* 2) Initialize Driver Objects */
     if (Crypto_GlobalConfigPtr != NULL_PTR) {
-        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumDriverObjects; ++i) {//2
+        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumDriverObjects; ++i) {
             if (Crypto_GlobalConfigPtr->DriverObjectRefs[i] == NULL_PTR) {
                 initFailed = TRUE;
+                printf("2\n");
+
             }
             Driverobjects[i].DriverObjectId = Crypto_GlobalConfigPtr->DriverObjectRefs[i]->CryptoDriverObjectId;
-            
             Driverobjects[i].status=CRYPTO_JOBSTATE_IDLE;
-            
+
         }
+
     }
-    // printf("15\n");
-    /* 3) Initialize Keys (no NVM: just check presence) */
+
+    /* 3) Validate NvBlocks */
     if (Crypto_GlobalConfigPtr != NULL_PTR) {
-        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumKeys; ++i) {
-            if (Crypto_GlobalConfigPtr->KeyRefs[i] == NULL_PTR) {
-                Crypto_KeyState[i] = KEY_STATE_INVALID;
+        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumNvBlocks; ++i) {
+            if (Crypto_GlobalConfigPtr->NvBlocks[i] == NULL_PTR) {
                 initFailed = TRUE;
+                printf("4\n");
             } else {
-                Crypto_KeyState[i] = KEY_STATE_VALID;
+                    // Optionally validate internal fields of the NvBlock, if needed
+                    // Example:
+                    // if (Crypto_GlobalConfigPtr->NvBlocks[i]->blockId == INVALID_ID) {
+                    //     initFailed = TRUE;
+                    // }
+
             }
         }
-    }
 
-    {
-        /* code */
     }
     
-    if (initFailed) {
-        Crypto_ReportError(CRYPTO_INIT_API_ID, CRYPTO_E_INIT_FAILED);
+    /* 4) Initialize Keys (no NVM: just check presence) */
+    if (Crypto_GlobalConfigPtr != NULL_PTR) {
+//        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumKeys; ++i) {
+//            if (Crypto_GlobalConfigPtr->KeyRefs[i] == NULL_PTR) {
+//                initFailed = TRUE;
+//                printf("3\n");
+//            } else {
+//
+//            }
+//        }
+        
+        for (uint32 keyIdx = 0; keyIdx < Crypto_GlobalConfigPtr->NumKeys; ++keyIdx)
+            {
+                const CryptoKey* keyCfg = Crypto_GlobalConfigPtr->KeyRefs[keyIdx];
+                CryptoRamKeyType* ramKey = &Crypto_RamKeyBlocks[keyIdx];
+
+                /* 1. Clear RAM & copy all InitValues (persistent + non-persistent) */
+                memset(ramKey, 0, sizeof(CryptoRamKeyType));
+                LoadInitValuesForKey(keyCfg, ramKey, FALSE);
+
+                if (keyCfg == NULL_PTR) {
+                    initFailed = TRUE;
+                    printf("3\n");
+                }
+                    
+                /* 2. Try to overwrite persistent elements from NvM if configured */
+                if (keyCfg->CryptoKeyNvBlockRef != NULL_PTR)
+                {
+                    const CryptoNvBlock* nvBlock = keyCfg->CryptoKeyNvBlockRef;
+                    CryptoNvBlockDescriptorRefType* desc = nvBlock->CryptoNvBlockDescriptorRef;
+
+                    Std_ReturnType readStatus = E_NOT_OK;
+
+                    if (desc != NULL_PTR && desc->Crypto_MyComponent_NvBlock_ReadFrom != NULL_PTR)
+                    {
+                        readStatus = desc->Crypto_MyComponent_NvBlock_ReadFrom((void*)ramKey);
+                    }
+
+                    if (readStatus != E_OK)
+                    {
+                        /* NvM block missing or corrupt: write persistent InitValues */
+                        CryptoRamKeyType tmpRam;
+                        memset(&tmpRam, 0, sizeof(CryptoRamKeyType));
+                        LoadInitValuesForKey(keyCfg, &tmpRam, TRUE);  /* persistent only */
+
+                        if (desc != NULL_PTR && desc->Crypto_MyComponent_NvBlock_WriteTo != NULL_PTR)
+                        {
+                            uint16 retries = 0;
+                            Std_ReturnType wrRet;
+                            do {
+                                wrRet = desc->Crypto_MyComponent_NvBlock_WriteTo((void*)&tmpRam);
+                                retries++;
+                            } while (wrRet != E_OK && retries < nvBlock->CryptoNvBlockFailedRetries);
+                        }
+                    }
+                }
+                else{
+//                    initFailed = TRUE;
+                }
+                /* 3. Leave ramKey->keyValid = FALSE; application must call Crypto_KeySetValid later */
+                ramKey->keyValid = FALSE;
+            }
 
     }
+    
+    
+
+    
+
+    /* 5) Report overall init failure if any sub-step failed */
+    if (initFailed) {
+        Crypto_ReportError(CRYPTO_INIT_API_ID, CRYPTO_E_INIT_FAILED);
+    }
+    else{
+        Crypto_Initialized=true;
+    }
+    
 }
 
 
-
-
+/*******************************************************************************
+ *                           AES-GCM Engine Functions
+ ******************************************************************************/
 static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job) {
     mbedtls_gcm_init(&gcm);
     printf("Start\n");
     printf("55\n");
     // [!] Get key from driveobject_type's CryptoKey
-    const CryptoKey* key = &drv->Key;
+    const CryptoKey* key = drv->Key;
     if (key->CryptoKeyTypeRef == NULL ||
-        key->CryptoKeyTypeRef->CryptoKeyElementRef == NULL) {
+        key->CryptoKeyTypeRef->CryptoKeyElementArray[0] == NULL) {
         return E_NOT_OK; // Key not configured
     }
     printf("5\n");
     // [!] Access the first CryptoKeyElement
-    const CryptoKeyElement* keyElement = key->CryptoKeyTypeRef->CryptoKeyElementRef;
+    const CryptoKeyElement* keyElement = key->CryptoKeyTypeRef->CryptoKeyElementArray[0];
     const uint8* keyData = keyElement->CryptoKeyElementInitValue;
-    size_t keyLength = keyElement->CryptoKeyElementSize;
+    uint32 keyLength = keyElement->CryptoKeyElementSize;
 
     // [!] Validate key length (e.g., 16, 24, 32 bytes for AES)
     if (keyLength != 16 && keyLength != 24 && keyLength != 32) {
@@ -151,7 +287,7 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
 
 static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
-    size_t input_len = job->jobPrimitiveInputOutput.inputLength;
+    uint32 input_len = job->jobPrimitiveInputOutput.inputLength;
     printf("%d\n",input_len);
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     printf("Update");
@@ -164,137 +300,6 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
 
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
-Std_ReturnType Crypto_RandomSeed(
-    uint32 cryptoKeyId,
-    const uint8* seedPtr,
-    uint32 seedLength
-) {
-    if(cryptoKeyId >= CRYPTO_MAX_KEYS){
-        return E_NOT_OK;
-    }
-
-    CryptoRamKeyType * ramkey = &Crypto_RamKeyBlocks[cryptoKeyId];
-
-    if(ramkey->keyElementSize[CryptoKeyElementDataIndex] == 0){
-        return CRYPTO_E_KEY_EMPTY;
-    }
-
-    if(ramkey->keyValid == false){
-        return CRYPTO_E_KEY_NOT_VALID;
-    }
-
-
-    if (seedPtr == NULL || seedLength == 0) {
-        return E_NOT_OK;
-    }
-
-    if (rngSeeded) {
-        return E_OK;  // Already seeded
-    }
-
-    mbedtls_entropy_init(&entropy);
-    mbedtls_ctr_drbg_init(&ctr_drbg);
-
-    int ret = mbedtls_ctr_drbg_seed(
-        &ctr_drbg,
-        mbedtls_entropy_func,
-        &entropy,
-        seedPtr,
-        seedLength
-    );
-
-    if (ret != 0) {
-        return E_NOT_OK;
-    }
-
-    rngSeeded = TRUE;
-    return E_OK;
-}
-
-
-Std_ReturnType Crypto_KeyGenerate(uint32 cryptoKeyId)
-{
-    if (cryptoKeyId > CRYPTO_MAX_KEYS) {
-        return E_NOT_OK;
-    }
-
-    if (!rngSeeded) {
-        // RNG is not initialized (call Crypto_RandomSeed() first)
-        return E_NOT_OK;
-    }
-
-
-    CryptoRamKeyType* ramkey = &Crypto_RamKeyBlocks[cryptoKeyId];
-
-
-    if(ramkey->keyElementSize[CryptoKeyElementDataIndex] == 0){
-        return CRYPTO_E_KEY_EMPTY;
-    }
-
-    if(ramkey->keyValid == false){
-        return CRYPTO_E_KEY_NOT_VALID;
-    }
-
-    uint8* keyDataBuffer = ramkey->keyElementData[CryptoKeyElementDataIndex];
-    uint32 keyDataSize = ramkey->keyElementSize[CryptoKeyElementDataIndex];
-    
-
-    int ret = mbedtls_ctr_drbg_random(&ctr_drbg, keyDataBuffer, keyDataSize);
-    if (ret != 0) {
-        return E_NOT_OK;
-    }
-    
-    // Key generation successful 
-    return E_OK;
-}
-;
-
-Std_ReturnType Crypto_KeyElementCopyPartial(
-    uint32 cryptoKeyId,
-    uint32 keyElementId,
-    uint32 keyElementSourceOffset,
-    uint32 keyElementTargetOffset,
-    uint32 keyElementCopyLength,
-    uint32 targetCryptoKeyId,
-    uint32 targetKeyElementId
-) {
-    // Validity Checks
-    if (cryptoKeyId >= CRYPTO_MAX_KEYS || targetCryptoKeyId >= CRYPTO_MAX_KEYS ||
-        keyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE || targetKeyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE) {
-        return E_NOT_OK;
-    }
-
-    if (keyElementCopyLength == 0) {
-    return E_OK; // Nothing to copy, but not an error
-}
-
-
-    CryptoRamKeyType* sourcekey = &Crypto_RamKeyBlocks[cryptoKeyId];
-    CryptoRamKeyType* targetkey = &Crypto_RamKeyBlocks[targetCryptoKeyId];
-
-
-
-    // === Check for uninitialized (empty) keys ===
-    if (sourcekey->keyElementSize[keyElementId] == 0 || targetkey->keyElementSize[keyElementId] ==0) {
-        return CRYPTO_E_KEY_EMPTY;
-    }
-
-    // Bounds checks
-    if (keyElementSourceOffset + keyElementCopyLength > sourcekey->keyElementSize[keyElementId] ||
-        keyElementTargetOffset + keyElementCopyLength > targetkey->keyElementSize[targetKeyElementId]) {
-        return CRYPTO_E_KEY_SIZE_MISMATCH;  // Prevent overflow
-    }
-
-    // Do the actual copy
-    memcpy(
-        &(targetkey->keyElementData[targetKeyElementId][keyElementTargetOffset]) ,
-        &(sourcekey->keyElementData[keyElementId][keyElementSourceOffset]),
-        keyElementCopyLength
-    );
-
-    return E_OK;
-}
-
 
 
 
@@ -304,7 +309,7 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
     
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     size_t output_length = *(job->jobPrimitiveInputOutput.outputLengthPtr);
-    int ret; 
+    int ret = 0; 
     // [!] Finalize and handle Generate/Verify logic
     if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len); 
@@ -396,254 +401,691 @@ static void AesGcm_Reset(driveobject_type* drv) {
     mbedtls_gcm_free(&gcm);
 }
 
-Std_ReturnType Crypto_CancelJob( uint32 objectId, Crypto_JobType* job)
+/*******************************************************************************
+ *                          Job Management Functions
+ ******************************************************************************/
+
+/**
+ * @brief Cancels an active Crypto job if it matches the current job ID.
+ * @param objectId   Index of the driver object handling the job
+ * @param job        Pointer to the job to cancel
+ * @return E_OK if cancelled successfully, E_NOT_OK otherwise
+ */
+Std_ReturnType Crypto_CancelJob(uint32 objectId, Crypto_JobType* job)
 {
-    if(job == NULL_PTR || objectId >= CRYPTO_MAX_DRIVER_OBJECTS) {
+    if (job == NULL_PTR || objectId >= CRYPTO_MAX_DRIVER_OBJECTS) {
         return E_NOT_OK;
     }
-    driveobject_type*  obj   =  &Driverobjects[objectId];   //Fetch the actual runtime object (driveobject_type) corresponding to the objectId.
+
+    driveobject_type* obj = &Driverobjects[objectId];
+
     if (obj->status == CRYPTO_JOBSTATE_ACTIVE && obj->jobId == job->jobId) {
         obj->jobId = 0;
-        obj->status = CRYPTO_JOBSTATE_IDLE; //Resets the driver state to IDLE.
-        job->jobState = CRYPTO_JOBSTATE_IDLE; //Resets the object state to IDLE.
+        obj->status = CRYPTO_JOBSTATE_IDLE;
+        job->jobState = CRYPTO_JOBSTATE_IDLE;
         AesGcm_Reset(obj);
         return E_OK;
     }
 
     return E_NOT_OK;
-
 }
 
-
-
-/* Main processing per AUTOSAR SWS requirements */
+/**
+ * @brief Processes a Crypto job based on the configured operation mode.
+ *        Handles START, UPDATE, FINISH, and SINGLECALL modes.
+ * @param objectId   Index of the driver object
+ * @param job        Pointer to the Crypto job to process
+ * @return E_OK on success, E_NOT_OK or CRYPTO_E_BUSY on failure
+ */
 Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 {
-    /* Parameter validation and [SWS_Crypto_00118] */
-    if (job == NULL || objectId >= CRYPTO_MAX_DRIVER_OBJECTS) {
+    // Parameter validation [SWS_Crypto_00118]
+    if (job == NULL_PTR || objectId >= CRYPTO_MAX_DRIVER_OBJECTS) {
         return E_NOT_OK;
     }
-    const CryptoDriverObject* const* drv = &Crypto_GlobalConfigPtr->DriverObjectRefs[objectId];
-    driveobject_type*            obj   =  &Driverobjects[objectId];                            // our driver object that holds the status
 
-    uint8  mode  = job->jobPrimitiveInputOutput.mode;
+    const CryptoDriverObject* const* drv = &Crypto_GlobalConfigPtr->DriverObjectRefs[objectId];
+    driveobject_type* obj = &Driverobjects[objectId];
+    obj->Key = Crypto_GlobalConfigPtr->KeyRefs[job->cryptoKeyId];
+
+    // Decode operation mode
+    uint8 mode = job->jobPrimitiveInputOutput.mode;
     bool start  = (mode & CRYPTO_OPERATIONMODE_START)  != 0;
     bool update = (mode & CRYPTO_OPERATIONMODE_UPDATE) != 0;
     bool finish = (mode & CRYPTO_OPERATIONMODE_FINISH) != 0;
     bool single = (mode & CRYPTO_OPERATIONMODE_SINGLECALL) == CRYPTO_OPERATIONMODE_SINGLECALL;
-    printf("%d\n",single);
+
     Std_ReturnType retVal = E_NOT_OK;
-    printf("2\n");
-    obj->Key=CryptoKey1;
+
+    // Dispatch to appropriate handler (e.g., MAC or encryption/decryption)
     if (*drv == &CryptoObject_MAC) {
-        printf("3\n");
-        /* START handling per [SWS_Crypto_00020] and note */
+        /* Handle START state */
         if (obj->status == CRYPTO_JOBSTATE_IDLE) {
-            if (!start) { //The only legal operation when you’re in Idle is to start a new job.
-                
+            if (!start && !single) {
+                // Cannot perform UPDATE or FINISH without a START
                 return E_NOT_OK;
             }
-            /* Initialize new job */
-            obj->jobId   = job->jobId;
+
+            // Start new job
+            obj->jobId = job->jobId;
             obj->status = CRYPTO_JOBSTATE_ACTIVE;
-            job->jobState           = CRYPTO_JOBSTATE_ACTIVE;
+            job->jobState = CRYPTO_JOBSTATE_ACTIVE;
+
             AesGcm_Reset(obj);
             AesGcm_Start(obj, job);
         } else {
-            /* ACTIVE state */
+            // Job already active
             if (start) {
-                /* Cancel previous only if not actively being processed */
-                
-                /* Initialize new job */
-                obj->jobId   = job->jobId;
+                // Force re-initialization with new job
+                obj->jobId = job->jobId;
                 obj->status = CRYPTO_JOBSTATE_ACTIVE;
                 job->jobState = CRYPTO_JOBSTATE_ACTIVE;
+
                 AesGcm_Reset(obj);
                 AesGcm_Start(obj, job);
-
-            } else if (obj->jobId   != job->jobId) { //lw galy update aw finish mn job tanya fa da error
-                /* UPDATE/FINISH on wrong job */
+            } else if (obj->jobId != job->jobId) {
+                // Trying to update or finish a different job → error
                 return CRYPTO_E_BUSY;
             }
         }
 
-        /* Single-call must perform START, UPDATE, FINISH in order [SWS_Crypto_00017] */
+        // In SINGLECALL mode, perform update and finish in one go
         if (single) {
             update = true;
             finish = true;
         }
 
-        /* UPDATE: feed streaming chunks [SWS_Crypto_00118 note] */
+        // Handle UPDATE phase
         if (update) {
             retVal = AesGcm_Update(obj, job);
             if (retVal != E_OK) {
-                printf("E_NOT_OK");
-                /* Cleanup on streaming error [SWS_Crypto_00025] */
+                // Abort job on failure
                 obj->status = CRYPTO_JOBSTATE_IDLE;
                 job->jobState = CRYPTO_JOBSTATE_IDLE;
                 return retVal;
-
-                }
             }
         }
 
-        
+        // Handle FINISH phase
         if (finish) {
-            
-            retVal =  AesGcm_Finish(obj, job);
-            if (retVal == E_OK) 
-            {    
-                obj->status = CRYPTO_JOBSTATE_IDLE;
-                job->jobState = CRYPTO_JOBSTATE_IDLE;
-                
-                AesGcm_Reset(obj);
-            } 
-            else 
-            {
-                obj->status = CRYPTO_JOBSTATE_IDLE;
-                job->jobState           = CRYPTO_JOBSTATE_IDLE;
-                AesGcm_Reset(obj);
-                
-            }
-            return retVal;
-        }    
-}   
+            retVal = AesGcm_Finish(obj, job);
 
-void print_hex(const char* label, const unsigned char* buf, size_t len){
-    printf("%s: ", label);
-    for (size_t i = 0; i < len; i++) {
-        printf("%02x", buf[i]);
+            // Cleanup after job completion
+            obj->status = CRYPTO_JOBSTATE_IDLE;
+            job->jobState = CRYPTO_JOBSTATE_IDLE;
+            AesGcm_Reset(obj);
+
+            return retVal;
+        }
     }
-    printf("\n");
+
+    return E_NOT_OK;
 }
 
 
-//main code
+/*******************************************************************************
+ *                        Key Management Utilities
+ ******************************************************************************/
+
+/**
+ * @brief Find a CryptoKey configuration by its ID.
+ * @param cryptoKeyId The ID of the key to find.
+ * @return Pointer to the CryptoKey if found, NULL_PTR otherwise.
+ */
+CryptoKey* FindKeyById(uint32 cryptoKeyId)
+{
+    for (uint32 i = 0; i < Crypto_PBConfig.NumKeys; i++) {
+        const CryptoKey* key = Crypto_PBConfig.KeyRefs[i];
+        if (key != NULL_PTR && key->CryptoKeyId == cryptoKeyId) {
+            return key;
+        }
+    }
+    return NULL_PTR;
+}
+
+/**
+ * @brief Find a specific key element by its ID within a CryptoKey.
+ * @param key            Pointer to the CryptoKey.
+ * @param keyElementId   ID of the key element to find.
+ * @return Pointer to the CryptoKeyElement if found, NULL_PTR otherwise.
+ */
+CryptoKeyElement* FindKeyElementById(CryptoKey* key, uint32 keyElementId)
+{
+    if (key == NULL_PTR || key->CryptoKeyTypeRef == NULL_PTR) {
+        return NULL_PTR;
+    }
+
+    const CryptoKeyType* keyType = key->CryptoKeyTypeRef;
+
+    for (uint32 i = 0; i < CRYPTO_KEY_ELEMENT_ARRAY_SIZE; i++) {
+        CryptoKeyElement* elem = keyType->CryptoKeyElementArray[i];
+        if (elem != NULL_PTR && elem->CryptoKeyElementId == keyElementId) {
+            return elem;
+        }
+    }
+
+    return NULL_PTR;
+}
+
+/*******************************************************************************
+ *                         Key Element Access APIs
+ ******************************************************************************/
+
+/**
+ * @brief Set a key element in the RAM key store.
+ * @param cryptoKeyId   ID of the key to modify.
+ * @param keyElementId  ID of the key element to set.
+ * @param keyPtr        Pointer to the key data.
+ * @param keyLength     Length of the key data.
+ * @return E_OK on success, or error code on failure.
+ */
+Std_ReturnType Crypto_KeyElementSet(
+    uint32 cryptoKeyId,
+    uint32 keyElementId,
+    const uint8* keyPtr,
+    uint32 keyLength
+)
+{
+    CryptoKey* key = FindKeyById(cryptoKeyId);
+    if (!key) return CRYPTO_E_KEY_EMPTY;
+
+    CryptoKeyElement* ke = FindKeyElementById(key, keyElementId);
+    if (!ke) return CRYPTO_E_KEY_NOT_AVAILABLE;
+
+    if (ke->CryptoKeyElementWriteAccess != CRYPTO_WA_ALLOWED)
+        return CRYPTO_E_KEY_WRITE_FAIL;
+
+    if (ke->CryptoKeyElementSize != keyLength)
+        return CRYPTO_E_KEY_SIZE_MISMATCH;
+
+    memcpy(Crypto_RamKeyBlocks[cryptoKeyId].keyElementData[keyElementId], keyPtr, keyLength);
+    Crypto_RamKeyBlocks[cryptoKeyId].keyElementSize[keyElementId] = keyLength;
+
+    return E_OK;
+}
+
+/**
+ * @brief Retrieve a key element from the RAM key store.
+ * @param cryptoKeyId     ID of the key to read from.
+ * @param keyElementId    ID of the key element to read.
+ * @param resultPtr       Buffer to receive the key element.
+ * @param resultLengthPtr Pointer to length of result buffer, updated with actual length.
+ * @return E_OK on success, or error code on failure.
+ */
+Std_ReturnType Crypto_KeyElementGet(
+    uint32 cryptoKeyId,
+    uint32 keyElementId,
+    uint8* resultPtr,
+    uint32* resultLengthPtr
+)
+{
+    CryptoKey* key = FindKeyById(cryptoKeyId);
+    if (!key) return CRYPTO_E_KEY_EMPTY;
+
+    CryptoKeyElement* ke = FindKeyElementById(key, keyElementId);
+    if (!ke) return CRYPTO_E_KEY_NOT_AVAILABLE;
+
+    if (ke->CryptoKeyElementReadAccess != CRYPTO_RA_ALLOWED)
+        return CRYPTO_E_KEY_READ_FAIL;
+
+    if (*resultLengthPtr < ke->CryptoKeyElementSize)
+        return CRYPTO_E_KEY_SIZE_MISMATCH;
+
+    uint32 storedLen = Crypto_RamKeyBlocks[cryptoKeyId].keyElementSize[keyElementId];
+
+    memcpy(resultPtr, Crypto_RamKeyBlocks[cryptoKeyId].keyElementData[keyElementId], storedLen);
+    *resultLengthPtr = storedLen;
+
+    return E_OK;
+}
+
+/*******************************************************************************
+ *                      Key Validity Control (Set Valid/Invalid)
+ ******************************************************************************/
+
+/**
+ * @brief Marks a CryptoKey as valid (usable).
+ * @param cryptoKeyId  The ID of the key to validate.
+ * @return E_OK on success, or error code if failed.
+ * @sws SWS_Crypto_91014
+ */
+Std_ReturnType Crypto_KeySetValid(uint32 cryptoKeyId)
+{
+    if (Crypto_Initialized == FALSE) {
+        Crypto_ReportError(CRYPTO_KEYSETVALID_API_ID, CRYPTO_E_UNINIT);
+        return E_NOT_OK;
+    }
+
+    if (cryptoKeyId >= Crypto_GlobalConfigPtr->NumKeys) {
+        Crypto_ReportError(CRYPTO_KEYSETVALID_API_ID, CRYPTO_E_PARAM_HANDLE);
+        return E_NOT_OK;
+    }
+
+    if (Driverobjects[0].status != CRYPTO_JOBSTATE_IDLE) {
+        Crypto_ReportError(CRYPTO_KEYSETVALID_API_ID, CRYPTO_E_BUSY);
+        return E_NOT_OK;
+    }
+
+    Crypto_RamKeyBlocks[cryptoKeyId].keyValid = TRUE;
+
+    // Persist to flash if applicable
+    uint32_t dummy = 0;
+    Crypto_PBConfig.KeyRefs[cryptoKeyId]->CryptoKeyNvBlockRef
+        ->CryptoNvBlockDescriptorRef
+        ->Crypto_MyComponent_NvBlock_WriteTo(&dummy);
+
+    return E_OK;
+}
+
+/**
+ * @brief Marks a CryptoKey as invalid (not usable).
+ * @param cryptoKeyId  The ID of the key to invalidate.
+ * @return E_OK on success, or error code if failed.
+ * @sws SWS_Crypto_91020
+ */
+Std_ReturnType Crypto_KeySetInvalid(uint32 cryptoKeyId)
+{
+    if (Crypto_Initialized == FALSE) {
+        Crypto_ReportError(CRYPTO_KEYSETINVALID_API_ID, CRYPTO_E_UNINIT);
+        return E_NOT_OK;
+    }
+
+    if (cryptoKeyId >= Crypto_GlobalConfigPtr->NumKeys) {
+        Crypto_ReportError(CRYPTO_KEYSETINVALID_API_ID, CRYPTO_E_PARAM_HANDLE);
+        return E_NOT_OK;
+    }
+
+    if (Driverobjects[0].status != CRYPTO_JOBSTATE_IDLE) {
+        Crypto_ReportError(CRYPTO_KEYSETINVALID_API_ID, CRYPTO_E_BUSY);
+        return E_NOT_OK;
+    }
+
+    Crypto_RamKeyBlocks[cryptoKeyId].keyValid = FALSE;
+
+    return E_OK;
+}
+
+/*********************************************************************
+ * SERIALIZATION & DESERIALIZATION OF CRYPTO KEYS
+ *
+ * These functions handle the persistent storage of key elements to and
+ * from a fixed-size flash buffer.
+ *
+ * Assumptions:
+ * - keyElementId corresponds directly to the array index.
+ * - All element IDs are used.
+ *********************************************************************/
+
+static void SerializeKey(uint8 *buffer, uint32 keyIdx)
+{
+    // Clear the buffer for deterministic output and fixed size
+    memset(buffer, 0, FLASH_KEY1_TOTAL_SIZE);
+
+    // Check if key index is valid
+    if (keyIdx >= Crypto_PBConfig.NumKeys) return;
+
+    CryptoKey *keyCfg = Crypto_PBConfig.KeyRefs[keyIdx];
+    if (keyCfg == NULL_PTR || keyCfg->CryptoKeyTypeRef == NULL_PTR) return;
+
+    const CryptoKeyType *keyType = keyCfg->CryptoKeyTypeRef;
+    CryptoRamKeyType *ramKey = &Crypto_RamKeyBlocks[keyIdx];
+
+    uint8 *p = buffer;
+
+    // Iterate over all possible key elements and serialize only persistent ones
+    for (uint32 elemId = 0; elemId < CRYPTO_KEY_ELEMENT_ARRAY_SIZE; ++elemId)
+    {
+        CryptoKeyElement *elemCfg = keyType->CryptoKeyElementArray[elemId];
+        if (!elemCfg || elemCfg->CryptoKeyElementPersist == FALSE)
+            continue;
+
+        uint32 elemLen = ramKey->keyElementSize[elemId];
+
+        // Store element ID
+        memcpy(p, &elemId, sizeof(uint32));
+        p += sizeof(uint32);
+
+        // Store element length
+        memcpy(p, &elemLen, sizeof(uint32));
+        p += sizeof(uint32);
+
+        // Store element data if length > 0
+        if (elemLen > 0)
+        {
+            memcpy(p, ramKey->keyElementData[elemId], elemLen);
+            p += elemLen;
+        }
+    }
+
+    // Write end marker to indicate end of key elements
+    uint32 endMarker = KEY_END_MARKER;
+    memcpy(p, &endMarker, sizeof(uint32));
+    p += sizeof(uint32);
+
+    // Write key valid flag
+    memcpy(p, &ramKey->keyValid, sizeof(boolean));
+    p += sizeof(boolean);
+
+    // Note: Buffer always holds fixed size; unused space may contain zeros or garbage
+}
+
+static Std_ReturnType DeserializeKey(const uint8 *buffer, uint32 keyIdx)
+{
+    if (keyIdx >= Crypto_PBConfig.NumKeys)
+        return E_NOT_OK;
+
+    CryptoKey *keyCfg = Crypto_PBConfig.KeyRefs[keyIdx];
+    if (keyCfg == NULL_PTR || keyCfg->CryptoKeyTypeRef == NULL_PTR)
+        return E_NOT_OK;
+
+    CryptoKeyType *keyType = keyCfg->CryptoKeyTypeRef;
+    CryptoRamKeyType *ramKey = &Crypto_RamKeyBlocks[keyIdx];
+
+    const uint8 *p = buffer;
+
+    while (1)
+    {
+        uint32 elemId;
+        memcpy(&elemId, p, sizeof(uint32));
+        p += sizeof(uint32);
+
+        // Check for end marker which indicates end of serialized data
+        if (elemId == KEY_END_MARKER)
+            break;
+
+        // Ensure there are enough bytes remaining for element length
+        if ((p + sizeof(uint32)) > buffer + FLASH_KEY1_TOTAL_SIZE)
+        {
+            // Buffer overrun or corrupted data detected
+            break;
+        }
+
+        uint32 elemLen;
+        memcpy(&elemLen, p, sizeof(uint32));
+        p += sizeof(uint32);
+
+        // Validate element ID and length before copying data
+        if (elemId < CRYPTO_KEY_ELEMENT_ARRAY_SIZE)
+        {
+            CryptoKeyElement *elemCfg = keyType->CryptoKeyElementArray[elemId];
+            if (elemCfg && elemCfg->CryptoKeyElementPersist == TRUE && elemLen <= MAX_KEY_ELEMENT_SIZE)
+            {
+                memcpy(ramKey->keyElementData[elemId], p, elemLen);
+                ramKey->keyElementSize[elemId] = elemLen;
+            }
+        }
+
+        p += elemLen;
+    }
+
+    // Read the key valid flag from buffer
+    memcpy(&ramKey->keyValid, p, sizeof(boolean));
+
+    return E_OK;
+}
+
+/*********************************************************************
+ * NVM CALLBACKS FOR KEY1
+ *
+ * These functions implement the non-volatile memory (NVM) interface
+ * for storing and retrieving the KEY1 crypto key from flash memory.
+ *********************************************************************/
+
+// Initialize flash hardware for KEY1 block
+Std_ReturnType Crypto_MyComponent_NvBlock_Init_KEY1(NVM_InitBlockRequestType InitBlockRequest)
+{
+    (void)InitBlockRequest;  // Unused parameter
+    if (!flash_init())
+    {
+        return E_NOT_OK;
+    }
+    return E_OK;
+}
+
+// Read KEY1 from flash to RAM
+Std_ReturnType Crypto_MyComponent_NvBlock_ReadFrom_KEY1(const void *NvmBuffer)
+{
+    (void)NvmBuffer; // NvmBuffer parameter unused here, flash_read used instead
+
+    uint8 buffer[FLASH_KEY1_TOTAL_SIZE];
+    if (!flash_read(FLASH_KEY1_OFFSET, buffer, sizeof(buffer)))
+        return E_NOT_OK;
+
+    // Check if buffer is initialized by checking end marker presence
+    if (*(const uint32 *)buffer == KEY_END_MARKER)
+        return E_NOT_OK; // Not initialized
+
+    return DeserializeKey(buffer, CRYPTO_KEY_GCM_ID);
+}
+
+// Write KEY1 from RAM to flash
+Std_ReturnType Crypto_MyComponent_NvBlock_WriteTo_KEY1(void *NvmBuffer)
+{
+    (void)NvmBuffer; // Unused parameter
+
+    uint8 buffer[FLASH_KEY1_TOTAL_SIZE];
+    SerializeKey(buffer, CRYPTO_KEY_GCM_ID);
+
+    if (!flash_erase(FLASH_KEY1_OFFSET, FLASH_KEY1_TOTAL_SIZE))
+        return E_NOT_OK;
+
+    if (!flash_write(FLASH_KEY1_OFFSET, buffer, FLASH_KEY1_TOTAL_SIZE))
+        return E_NOT_OK;
+
+    return E_OK;
+}
+
+// Optional callback after flash job completion for KEY1 (can be used for logging or further processing)
+Std_ReturnType Crypto_MyComponent_NvBlock_Callback_KEY1(NVM_BlockRequestType BlockRequest, NVM_RequestResultType JobResult)
+{
+    (void)BlockRequest;
+    (void)JobResult;
+    return E_OK;
+}
+
+/*********************************************************************
+ * NVM CALLBACKS FOR CAK
+ *
+ * Similar to KEY1 callbacks but for CAK key storage and retrieval.
+ *********************************************************************/
+
+// Initialize flash hardware for CAK block
+Std_ReturnType Crypto_MyComponent_NvBlock_Init_CAK(NVM_InitBlockRequestType InitBlockRequest)
+{
+    (void)InitBlockRequest;  // Unused parameter
+    if (!flash_init())
+    {
+        return E_NOT_OK;
+    }
+    return E_OK;
+}
+
+// Read CAK from flash to RAM
+Std_ReturnType Crypto_MyComponent_NvBlock_ReadFrom_CAK(const void *NvmBuffer)
+{
+    (void)NvmBuffer;
+
+    uint8 buffer[FLASH_CAK_TOTAL_SIZE];
+    if (!flash_read(FLASH_CAK_OFFSET, buffer, sizeof(buffer)))
+        return E_NOT_OK;
+
+    if (*(const uint32 *)buffer == KEY_END_MARKER)
+        return E_NOT_OK; // Not initialized
+
+    return DeserializeKey(buffer, CRYPTO_KEY_CAK_ID);
+}
+
+// Write CAK from RAM to flash
+Std_ReturnType Crypto_MyComponent_NvBlock_WriteTo_CAK(void *NvmBuffer)
+{
+    (void)NvmBuffer;
+
+    uint8 buffer[FLASH_CAK_TOTAL_SIZE];
+    SerializeKey(buffer, CRYPTO_KEY_CAK_ID);
+
+    if (!flash_erase(FLASH_CAK_OFFSET, FLASH_CAK_TOTAL_SIZE))
+        return E_NOT_OK;
+
+    if (!flash_write(FLASH_CAK_OFFSET, buffer, FLASH_CAK_TOTAL_SIZE))
+        return E_NOT_OK;
+
+    return E_OK;
+}
+
+// Optional callback after flash job completion for CAK (can be used for logging or further processing)
+Std_ReturnType Crypto_MyComponent_NvBlock_Callback_CAK(NVM_BlockRequestType BlockRequest, NVM_RequestResultType JobResult)
+{
+    (void)BlockRequest;
+    (void)JobResult;
+    return E_OK;
+}
+
+
+
+
+static void Crypto_PrintHex(const uint8_t* buf, uint32_t len) {
+    if (len == 0) {
+        printf("(empty)");
+    } else {
+        for (uint32_t i = 0; i < len; ++i) {
+            printf("%02X ", buf[i]);
+        }
+    }
+}
+
+void Crypto_DebugPrintRamBlocks(void)
+{
+    uint32_t numKeys = CRYPTO_MAX_KEYS;
+
+//    if (Crypto_GlobalConfigPtr != NULL) {
+//        numKeys = Crypto_GlobalConfigPtr->NumKeys;
+//        if (numKeys > CRYPTO_MAX_KEYS) {
+//            numKeys = CRYPTO_MAX_KEYS;
+//        }
+//    }
+
+    printf("\n\n\n=== Crypto RAM Blocks (NumKeys = %u) ===\n", numKeys);
+
+    for (uint32_t keyId = 0; keyId < numKeys; ++keyId) {
+        CryptoRamKeyType* ram = &Crypto_RamKeyBlocks[keyId];
+
+        printf("Key %u: keyValid = %s\n",
+               keyId,
+               ram->keyValid ? "TRUE" : "FALSE");
+
+        for (uint32_t elId = 0; elId < MAX_KEY_ELEMENTS; ++elId) {
+            uint32_t sz = ram->keyElementSize[elId];
+            printf("  Element %u: size = %2u; data = ",
+                   elId, sz);
+            Crypto_PrintHex(ram->keyElementData[elId], sz);
+            printf("\n");
+        }
+        printf("\n");
+    }
+}
+
+
+Std_ReturnType Crypto_RandomSeed(
+    uint32 cryptoKeyId,
+    const uint8* seedPtr,
+    uint32 seedLength
+) {
+    if (seedPtr == NULL || seedLength == 0) {
+        return E_NOT_OK;
+    }
+
+    if (rngSeeded) {
+        return E_OK;  // Already seeded
+    }
+
+    mbedtls_entropy_init(&entropy);
+    mbedtls_ctr_drbg_init(&ctr_drbg);
+
+    int ret = mbedtls_ctr_drbg_seed(
+        &ctr_drbg,
+        mbedtls_entropy_func,
+        &entropy,
+        seedPtr,
+        seedLength
+    );
+
+    if (ret != 0) {
+        return E_NOT_OK;
+    }
+
+    rngSeeded = TRUE;
+    return E_OK;
+}
 int main()
 {
-    static mbedtls_entropy_context entropy;
-    static mbedtls_ctr_drbg_context ctr_drbg;
-    static boolean rngSeeded = FALSE;
-    // static uint8 aesKeyBuffer[AES_KEY_SIZE_BYTES] = {0};
-    mbedtls_ctr_drbg_context saved_state;
-    unsigned char key1[32];
-    unsigned char key2[32];
-
-
-    // First initialization and key generation
-    {
-        mbedtls_entropy_init(&entropy);
-        mbedtls_ctr_drbg_init(&ctr_drbg);
-    
-        int ret = mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy, NULL, 0);
-        if (ret != 0) {
-            // handle error
-        }
-        memcpy(&saved_state, &ctr_drbg, sizeof(mbedtls_ctr_drbg_context));
-
-        // Generate first key
-
-
-        ret = mbedtls_ctr_drbg_random(&ctr_drbg, key1, sizeof(key1));
-        print_hex("Key1", key1, sizeof(key1));
-
-        // Save the state
-    }
-
-    // Later, to generate the same key again
-    {
-        // Restore the state
-        memcpy(&ctr_drbg, &saved_state, sizeof(mbedtls_ctr_drbg_context));
-
-        // Generate second key (should be identical to first)
-        int ret = mbedtls_ctr_drbg_random(&ctr_drbg, key2, sizeof(key2));
-        print_hex("Key2", key2, sizeof(key2));
-
-        // Verify keys are identical
-        if (memcmp(key1, key2, sizeof(key1)) == 0) {
-
-        }
-    }
-    // Crypto_JobType macVerifyJob;
-    // macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
-    // // uint8_t data[] = {
-    // //     0xbc, 0x4f, 0x08, // Original data
-    // //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
-    // // };
-    // // Initialize your data, MAC, and result variables (example values)
+    Crypto_JobType macVerifyJob;
+    macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
     // uint8_t data[] = {
-    //     0x37, 0x6f, 0x41, // Original data
-    //     0x82, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    //     0xbc, 0x4f, 0x08, // Original data
+    //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
     // };
+    // Initialize your data, MAC, and result variables (example values)
+    uint8_t data[] = {
+        0x01, 0x02, 0x03, // Original data
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
 
-    // // data[0]=(*uint8)(mpdu & 0x0000000000ff)
-    // // data[1]=(*uint8)(mpdu & 0x00000000ff00)
-    // // data[2]=(*uint8)(mpdu & 0x000000ff0000)
-    // // data[3]=(*uint8)(mpdu & 0x0000000000ff)
-    // // data[4]=(*uint8)(mpdu & 0x0000000000ff)
-    // // data[5]=(*uint8)(mpdu & 0x0000000000ff)
-    // // data[6]=(*uint8)(mpdu & 0x0000000000ff)
-    // // data[0]=(*uint8)(mpdu & 0x0000000000ff)
-
-
- 
-    // uint32 dataLength = sizeof(data);
-    // printf("%d",dataLength);
-    // // MAC array (16 bytes)
-    // uint8_t mac[] = {
-    //     0xf2, 0xf9 , 0x1f , 0xdb , 0x01 , 0x8a , 0x9a , 0x53 , 0x98 , 0x30 , 0x58 , 0xf0 , 0x00 , 0xa4 , 0xae , 0xb0
-    // }; 
-    // // f2f91fdb018a9a53983058f000a4aeb0
-    // // 8a224a6f583667f30e08c9a9e67f7c77
-    // // Your actual MAC value
-    // uint32 macLength = sizeof(mac);
-    // Crypto_VerifyResultType verifyResult;
+    uint32 dataLength = sizeof(data);
+    printf("%d",dataLength);
+    // MAC array (16 bytes)
+    uint8_t mac[] = {
+        0xb8, 0xfb , 0x4b , 0x0f , 0x2a , 0xd0 , 0x25 , 0xbc , 0xe4 , 0x6b , 0x67 , 0x62 , 0x9f , 0x1b , 0xed , 0x9f 
+    }; 
+    // Your actual MAC value
+    uint32 macLength = sizeof(mac);
+    Crypto_VerifyResultType verifyResult;
     
-    // // Assign pointers to your data and MAC
-    // const uint8* dataPtr = data;
-    // const uint8* macPtr = mac;
-    // uint32 outputLenght = 16;
-    // uint8 output[16] ;
+    // Assign pointers to your data and MAC
+    const uint8* dataPtr = data;
+    const uint8* macPtr = mac;
+    uint32 outputLenght = 16;
+    uint8 output[16] ;
     
-    // macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
-    // macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
+    macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+    macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
     
-    // macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
-    // macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
+    macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
+    macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
 
-    // macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
-    // macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+    macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
+    macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
 
-    // macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
+    macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
     
-    // macVerifyJob.jobPrimitiveInfo = &verifyJob;
+    
+    macVerifyJob.jobPrimitiveInfo = &verifyJob ;
    
-    // macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
-    // // Initialize Crypto module with configuration
-    // Crypto_Init(&Crypto_PBConfig);
-    // macVerifyJob.cryptoKeyId = 0; // Use your actual key ID
-    // macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+    macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
+    // Initialize Crypto module with configuration
+    Crypto_Init(&Crypto_PBConfig);
+    macVerifyJob.cryptoKeyId = 0; // Use your actual key ID
+    macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
 
-    // // Process the job
-    // Crypto_ProcessJob(0, &macVerifyJob);
-    // uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
-    // // Check verification result
+    // Process the job
+    Crypto_ProcessJob(0, &macVerifyJob);
+    uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
+    // Check verification result
     
-    // // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
-    // // {
-    // printf("\nOutput:");
-    // for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-    //     printf("%02x ", output1[i]);
-    // }
-
-    // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
+    // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
     // {
-    //     if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
-    //         printf("\nMAC verification succeeded - Message is authentic\n");
-    //     } else {
-    //         printf("\nMAC verification failed - Potential tampering detected!\n");
-    //     }
-    // }
+    printf("\nOutput:");
+    for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+        printf("%02x ", output1[i]);
+    }
+
+    if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
+    {
+        if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
+            printf("\nMAC verification succeeded - Message is authentic\n");
+        } else {
+            printf("\nMAC verification failed - Potential tampering detected!\n");
+        }
+    }
 
     while (1);
     return 0;

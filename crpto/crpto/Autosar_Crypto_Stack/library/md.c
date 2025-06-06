@@ -27,6 +27,9 @@
  *
  * For these reasons, we're keeping MD_LIGHT internal for now.
  */
+#define MBEDTLS_MD_LIGHT
+#define MBEDTLS_MD_CAN_SHA3_512
+
 #if defined(MBEDTLS_MD_LIGHT)
 
 #include "mbedtls/md.h"

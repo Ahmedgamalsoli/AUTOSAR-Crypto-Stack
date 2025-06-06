@@ -277,7 +277,7 @@ typedef struct {
 /* Structure containing job-specific primitive information. Available via Crypto_GeneralTypes.h */
 typedef struct {
     uint32 callbackId;        /* Internal callback function identifier (called when service completes) */
-    Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
+    const Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
     uint32 crylfKeyId;        /* Identifier of the Crylf key used for the operation */
     Crypto_ProcessingType processingType; /* Synchronous/Asynchronous behavior selector (CRYPTO_PROCESSING_SYNC/ASYNC) */
 } Crypto_JobPrimitiveInfoType;

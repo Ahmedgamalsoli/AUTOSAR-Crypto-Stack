@@ -2,6 +2,13 @@
     "files.associations": {
         "crypto_cfg.h": "c",
         "ctr_drbg.h": "c",
-        "common.h": "c"
+        "common.h": "c",
+        "platform_util.h": "c",
+        "windows.h": "c",
+        "intsafe.h": "c",
+        "bcrypt.h": "c",
+        "platform.h": "c",
+        "winapifamily.h": "c",
+        "winpackagefamily.h": "c"
     }
 }

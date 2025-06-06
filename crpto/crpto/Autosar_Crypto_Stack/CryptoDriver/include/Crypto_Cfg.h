@@ -15,6 +15,9 @@ extern "C" {
 /* ===================[INCLUDES]============================================= */
 #include "Std_Types.h"
 #include "Crypto_GeneralTypes.h"
+#include "stdbool.h"
+#include "NvM_Types.h"
+
 /* ===================[VERSION INFORMATION]================================== */
 #define CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION    (4U)
 #define CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION    (4U)
@@ -34,23 +37,16 @@ extern "C" {
 #define CRYPTO_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM_ARRAY_SIZE 1
 #define CRYPTO_PRIMITIVE_ALGORITHM_MODE_CUSTOM_ARRAY_SIZE 1
 #define CRYPTO_KEY_TYPE_ARRAY_SIZE 1
-#define CRYPTO_KEY_ELEMENT_ARRAY_SIZE 1
+#define CRYPTO_KEY_ELEMENT_ARRAY_SIZE 2
 #define CRYPTO_KEY_ARRAY_SIZE 1
 #define CRYPTO_DRIVER_OBJECTS_ARRAY_SIZE 1
 #define CRYPTO_NUM_PRIMITIVE_REFS 4
-#define CRYPTO_NV_BLOCK_ARRAY_SIZE 1
+#define CRYPTO_NV_BLOCK_ARRAY_SIZE 2
 #define CRYPTO_PRIMITIVE_ARRAY_SIZE 1
 #define CRYPTO_PRIMITIVE_ALGORITHM_FAMILY_CUSTOM_ARRAY_SIZE 1
 #define CRYPTO_PRIMITIVE_ALGORITHM_MODE_CUSTOM_ARRAY_SIZE 1
 #define AES_KEY_SIZE 16
-
-
-
-// /* ===================[CHECK VERSION COMPATIBILITY]========================= */
-// #if (   (CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION != STD_AR_RELEASE_MAJOR_VERSION) \
-//      || (CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION != STD_AR_RELEASE_MINOR_VERSION) )
-// #error "AutoSAR version mismatch between Crypto_GeneralTypes.h and Std_Types.h"
-// #endif
+#define SECURITY_AccessSeed_SIZE 4
 
 
 /*----------------------------------------------------------------------------*/
@@ -58,7 +54,151 @@ extern "C" {
 /*----------------------------------------------------------------------------*/
 #define CRYPTO_MAX_PRIMITIVES       (2u)
 #define CRYPTO_MAX_DRIVER_OBJECTS   (1u)
-#define CRYPTO_MAX_KEYS             (1u)
+#define CRYPTO_MAX_KEYS             (6u)
+
+/*------------------------------------------
+ * Primitive Configuration
+ *----------------------------------------*/
+/* MAC Verify Primitive */
+#define CRYPTO_PRIMITIVE_MAC_VERIFY_ID                0
+#define CRYPTO_PRIMITIVE_MAC_VERIFY_ALGOFAM           CRYPTO_ALGOFAM_AES
+#define CRYPTO_PRIMITIVE_MAC_VERIFY_ALGOMODE          CRYPTO_ALGOMODE_GCM
+#define CRYPTO_PRIMITIVE_MAC_VERIFY_SECFAM            CRYPTO_ALGOFAM_AES
+#define CRYPTO_PRIMITIVE_MAC_VERIFY_SERVICE           CRYPTO_MACVERIFY
+#define CRYPTO_PRIMITIVE_MAC_VERIFY_SUPPORT_CONTEXT   FALSE
+
+/* MAC Generate Primitive */
+#define CRYPTO_PRIMITIVE_MAC_GENERATE_ID              1
+#define CRYPTO_PRIMITIVE_MAC_GENERATE_ALGOFAM         CRYPTO_ALGOFAM_AES
+#define CRYPTO_PRIMITIVE_MAC_GENERATE_ALGOMODE        CRYPTO_ALGOMODE_GCM
+#define CRYPTO_PRIMITIVE_MAC_GENERATE_SECFAM          CRYPTO_ALGOFAM_AES
+#define CRYPTO_PRIMITIVE_MAC_GENERATE_SERVICE         CRYPTO_MACGENERATE
+#define CRYPTO_PRIMITIVE_MAC_GENERATE_SUPPORT_CONTEXT FALSE
+
+/* Primitive Limits */
+//#define CRYPTO_MAX_PRIMITIVES 2
+
+/*------------------------------------------
+ * Driver Object Configuration
+ *----------------------------------------*/
+#define CRYPTO_DRIVER_OBJECT_ID_MAC       0
+#define CRYPTO_DRIVER_QUEUE_SIZE          0
+#define CRYPTO_DRIVER_RANDOM_KEY_REF      NULL_PTR
+#define CRYPTO_DRIVER_RANDOM_PRIMITIVE_REF NULL_PTR
+//#define CRYPTO_MAX_DRIVER_OBJECTS         1
+
+/*------------------------------------------
+ * Key Configuration
+ *----------------------------------------*/
+/* GCM Key */
+#define CRYPTO_KEY_GCM_ID                 0
+#define CRYPTO_KEY_GCM_ELEMENTS           { &CryptoKeyElement_GCM1, &CryptoKeyElement_GCM2 }
+/* CAK Key */
+#define CRYPTO_KEY_CAK_ID                 1
+#define CRYPTO_KEY_CAK_ELEMENTS           { &CryptoKeyElement_CAK }
+
+/* ICK Key */
+#define CRYPTO_KEY_ICK_ID                 2
+#define CRYPTO_KEY_ICK_ELEMENTS           { &CryptoKeyElement_ICK }
+
+/* KEK Key */
+#define CRYPTO_KEY_KEK_ID                 3
+#define CRYPTO_KEY_KEK_ELEMENTS           { &CryptoKeyElement_KEK }
+
+/* SAK Key */
+#define CRYPTO_KEY_SAK_ID                 4
+#define CRYPTO_KEY_SAK_ELEMENTS           { &CryptoKeyElement_SAK }
+
+/* Security Access Seed Key */
+#define CRYPTO_KEY_SEC_SEED_ID            5
+#define CRYPTO_KEY_SEC_SEED_ELEMENTS      { &CryptoKeyElement_SEC_SEED }
+
+
+
+/* Key Limits */
+//#define CRYPTO_MAX_KEYS                   6
+
+/*------------------------------------------
+ * NV Block Configuration
+ *----------------------------------------*/
+#define CRYPTO_NV_BLOCK_ID_KEY1           0
+#define CRYPTO_NV_BLOCK_ID_CAK            1
+#define CRYPTO_NV_BLOCK_FAILED_RETRIES    3
+#define CRYPTO_NV_BLOCK_PROCESSING        CRYPTO_NB_BLOCK_IMMEDIATE
+//#define CRYPTO_NV_BLOCK_ARRAY_SIZE        2
+/*------------------------------------------
+ * Key Element Configuration
+ *----------------------------------------*/
+/* CAK Key Element */
+#define CRYPTO_KEY_ELEMENT_CAK_ID         0
+#define CRYPTO_KEY_ELEMENT_CAK_ALLOW_PARTIAL  FALSE
+#define CRYPTO_KEY_ELEMENT_CAK_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
+#define CRYPTO_KEY_ELEMENT_CAK_READ_ACCESS CRYPTO_RA_ALLOWED
+#define CRYPTO_KEY_ELEMENT_CAK_SIZE       16
+#define CRYPTO_KEY_ELEMENT_CAK_PERSIST    TRUE
+#define CRYPTO_KEY_ELEMENT_CAK_WRITE      CRYPTO_WA_DENIED
+
+/* ICK Key Element */
+#define CRYPTO_KEY_ELEMENT_ICK_ID         0
+#define CRYPTO_KEY_ELEMENT_ICK_ALLOW_PARTIAL  FALSE
+#define CRYPTO_KEY_ELEMENT_ICK_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
+#define CRYPTO_KEY_ELEMENT_ICK_READ_ACCESS CRYPTO_RA_ALLOWED
+#define CRYPTO_KEY_ELEMENT_ICK_SIZE       16
+#define CRYPTO_KEY_ELEMENT_ICK_PERSIST    FALSE
+#define CRYPTO_KEY_ELEMENT_ICK_WRITE      CRYPTO_WA_ALLOWED
+
+/* KEK Key Element */
+#define CRYPTO_KEY_ELEMENT_KEK_ID         0
+#define CRYPTO_KEY_ELEMENT_KEK_ALLOW_PARTIAL  FALSE
+#define CRYPTO_KEY_ELEMENT_KEK_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
+#define CRYPTO_KEY_ELEMENT_KEK_READ_ACCESS CRYPTO_RA_ALLOWED
+#define CRYPTO_KEY_ELEMENT_KEK_SIZE       16
+#define CRYPTO_KEY_ELEMENT_KEK_PERSIST    FALSE
+#define CRYPTO_KEY_ELEMENT_KEK_WRITE      CRYPTO_WA_ALLOWED
+
+/* SAK Key Element */
+#define CRYPTO_KEY_ELEMENT_SAK_ID         0
+#define CRYPTO_KEY_ELEMENT_SAK_ALLOW_PARTIAL  FALSE
+#define CRYPTO_KEY_ELEMENT_SAK_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
+#define CRYPTO_KEY_ELEMENT_SAK_READ_ACCESS CRYPTO_RA_ALLOWED
+#define CRYPTO_KEY_ELEMENT_SAK_SIZE       16
+#define CRYPTO_KEY_ELEMENT_SAK_PERSIST    FALSE
+#define CRYPTO_KEY_ELEMENT_SAK_WRITE      CRYPTO_WA_ALLOWED
+
+/* Security Access Seed Element */
+#define CRYPTO_KEY_ELEMENT_SEC_SEED_ID    0
+#define CRYPTO_KEY_ELEMENT_SEC_SEED_ALLOW_PARTIAL  FALSE
+#define CRYPTO_KEY_ELEMENT_SEC_SEED_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
+#define CRYPTO_KEY_ELEMENT_SEC_SEED_READ_ACCESS CRYPTO_RA_ALLOWED
+#define CRYPTO_KEY_ELEMENT_SEC_SEED_SIZE  4
+#define CRYPTO_KEY_ELEMENT_SEC_SEED_PERSIST FALSE
+#define CRYPTO_KEY_ELEMENT_SEC_SEED_WRITE CRYPTO_WA_ALLOWED
+
+/* GCM Key Element 1 */
+#define CRYPTO_KEY_ELEMENT_GCM1_ID        0
+#define CRYPTO_KEY_ELEMENT_GCM1_ALLOW_PARTIAL  FALSE
+#define CRYPTO_KEY_ELEMENT_GCM1_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
+#define CRYPTO_KEY_ELEMENT_GCM1_READ_ACCESS CRYPTO_RA_ALLOWED
+#define CRYPTO_KEY_ELEMENT_GCM1_SIZE      16
+#define CRYPTO_KEY_ELEMENT_GCM1_PERSIST   TRUE
+#define CRYPTO_KEY_ELEMENT_GCM1_WRITE     CRYPTO_WA_ALLOWED
+
+/* GCM Key Element 2 */
+#define CRYPTO_KEY_ELEMENT_GCM2_ID        1
+#define CRYPTO_KEY_ELEMENT_GCM2_ALLOW_PARTIAL  FALSE
+#define CRYPTO_KEY_ELEMENT_GCM2_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
+#define CRYPTO_KEY_ELEMENT_GCM2_READ_ACCESS CRYPTO_RA_ALLOWED
+#define CRYPTO_KEY_ELEMENT_GCM2_SIZE      16
+#define CRYPTO_KEY_ELEMENT_GCM2_PERSIST   TRUE
+#define CRYPTO_KEY_ELEMENT_GCM2_WRITE     CRYPTO_WA_ALLOWED
+// /* ===================[CHECK VERSION COMPATIBILITY]========================= */
+// #if (   (CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION != STD_AR_RELEASE_MAJOR_VERSION) \
+//      || (CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION != STD_AR_RELEASE_MINOR_VERSION) )
+// #error "AutoSAR version mismatch between Crypto_GeneralTypes.h and Std_Types.h"
+// #endif
+
+
+
 
 
 /* ===================[TYPE DEFINITIONS]==================================== */
@@ -221,7 +361,7 @@ typedef struct{
     boolean CryptoKeyElementAllowPartialAccess;  //Enable or disable writing and reading the key element with data smaller than the size of the element.
     CryptoKeyElementFormatType CryptoKeyElementFormat; // Enable or disable writing and reading the key element with data smaller than the size of the element.
     uint32 CryptoKeyElementId; // Defines the format for the key element. This is the format used to provide or extract the key data from the driver.
-    const char *CryptoKeyElementInitValue; // Value which will be used to fill the key element during startup
+    const uint8 *CryptoKeyElementInitValue; // Value which will be used to fill the key element during startup
     boolean CryptoKeyElementPersist; //
     CryptoKeyElementReadAccessType CryptoKeyElementReadAccess; //
     uint32 CryptoKeyElementSize; // Maximum Size size of a CRYPTO key element in bytes
@@ -229,15 +369,35 @@ typedef struct{
 }CryptoKeyElement;
 
 typedef struct{
-    CryptoKeyElement* CryptoKeyElementRef;
+    CryptoKeyElement* CryptoKeyElementArray[CRYPTO_KEY_ELEMENT_ARRAY_SIZE];
 }CryptoKeyType;
+
+
+
+
+typedef struct {
+    Std_ReturnType (*Crypto_MyComponent_NvBlock_Init)(NVM_InitBlockRequestType InitBlockRequest);
+    Std_ReturnType (*Crypto_MyComponent_NvBlock_ReadFrom)(const void* NvmBuffer);
+    Std_ReturnType (*Crypto_MyComponent_NvBlock_WriteTo)(void* NvmBuffer);
+    Std_ReturnType (*Crypto_MyComponent_NvBlock_Callback)(NVM_BlockRequestType BlockRequest, NVM_RequestResultType JobResult);
+} CryptoNvBlockDescriptorRefType;
 
 /*Container to configure key storage in NVM*/
 typedef struct{
     uint16 CryptoNvBlockFailedRetries; //Number of retries to request an NVM service operation.
     CryptoNvBlockMode CryptoNvBlockProcessing;
-    //NvMBlockDescriptor* CryptoNvBlockDescriptorRef; //Reference to an NvM block descriptor
+    CryptoNvBlockDescriptorRefType* CryptoNvBlockDescriptorRef; //Reference to an NvM block descriptor
 }CryptoNvBlock;
+
+typedef struct{
+    CryptoNvBlock* CryptoNvBlockArray[CRYPTO_NV_BLOCK_ARRAY_SIZE];
+}CryptoNvStorage;
+
+
+
+
+
+
 
 
 typedef struct{
@@ -245,6 +405,7 @@ typedef struct{
     const CryptoNvBlock* CryptoKeyNvBlockRef; // Reference to the NV block where the persistent key elements of this key shall be stored to.
     const CryptoKeyType* CryptoKeyTypeRef; // Refers to a pointer in the CRYPTO to a CryptoKeyType. The CryptoKeyType provides the information on which key elements are contained in a CryptoKey.
 }CryptoKey;
+
 
 
 typedef struct{
@@ -288,9 +449,7 @@ typedef struct{
     CryptoKey* CryptoKeyArray[CRYPTO_KEY_ARRAY_SIZE];
 }CryptoKeys;
 
-typedef struct{
-    CryptoNvBlock* CryptoNvBlockArray[CRYPTO_NV_BLOCK_ARRAY_SIZE];
-}CryptoNvStorage;
+
 
 
 
