@@ -1246,6 +1246,7 @@ int main()
             printf("Random number generator seeded successfully.\n");
             Crypto_KeySetValid(0);
             Crypto_KeyGenerate(0);
+            
         } else {
             printf("Failed to seed the random number generator.\n");
         }
