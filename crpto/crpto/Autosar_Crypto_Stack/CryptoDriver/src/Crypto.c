@@ -299,7 +299,7 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
     uint32 *output_len = (job->jobPrimitiveInputOutput.outputLengthPtr);
     printf("10\n");
     int ret = mbedtls_gcm_update(&gcm, input, input_len,
-                                 output, (size_t)*output_len, (size_t*)output_len);//data --> mac
+                                 output, *output_len, output_len);//data --> mac
     printf("11\n");
     printf("%d\n",ret);
 
