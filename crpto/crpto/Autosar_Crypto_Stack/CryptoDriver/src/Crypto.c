@@ -1055,9 +1055,10 @@ Std_ReturnType Crypto_RandomSeed(
 }
 
 
+
 Std_ReturnType Crypto_KeyGenerate(uint32 cryptoKeyId)
 {
-    if (cryptoKeyId > CRYPTO_MAX_KEYS) {
+    if (cryptoKeyId >= CRYPTO_MAX_KEYS) {
         return E_NOT_OK;
     }
 
@@ -1490,13 +1491,64 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
 }
 
 
+ Std_ReturnType Crypto_KeyElementIdsGet (
+ uint32 cryptoKeyId,
+ uint32* keyElementIdsPtr,
+ uint32* keyElementIdsLengthPtr
+ ){
+     // Validate key ID range
+    if (cryptoKeyId >= CRYPTO_MAX_KEYS) {
+        return E_NOT_OK;
+    }
+    
+    //Check for NULL Pointers
+    if(keyElementIdsPtr== NULL || keyElementIdsLengthPtr==NULL){
+        return E_NOT_OK;
+    }
+
+    CryptoRamKeyType* ramkey = &Crypto_RamKeyBlocks[cryptoKeyId];
+
+
+    uint32 bufferSize = *keyElementIdsLengthPtr;  // Total slots in user-provided buffer
+    uint32 validElementCount = 0;                // Number of valid key element IDs found
+
+    for(uint32 i=0 ; i< CRYPTO_KEY_ELEMENT_ARRAY_SIZE ; i++){
+        if(ramkey->keyElementSize[i] > 0){
+            if(validElementCount >= bufferSize){
+                //No enough space to store more IDs
+                return E_NOT_OK;
+            }
+            else{
+                keyElementIdsPtr[validElementCount]= i;
+                validElementCount++;
+            }
+        }
+    }
+    *keyElementIdsLengthPtr = validElementCount; // The actual number of valid elements found
+    return E_OK;
+
+ }
+
 
 //main code
 int main(void)
 {
     // Initialize Crypto module with configuration
     Crypto_Init(&Crypto_PBConfig);
+ uint32 ids[5];
+    uint32 len = 5;
 
+    printf("--------------Testing Crypto_KeyElementIdsGet--------------");
+
+    if (Crypto_KeyElementIdsGet(0, ids, &len) == E_OK) {
+    printf("Found %u key elements:\n", len);
+    for (uint32 i = 0; i < len; i++) {
+    printf(" - ID %u\n", ids[i]);
+    }
+    } else {
+    printf("Failed to get key element IDs.\n");
+    }
+    
     
     uint8 y[]="FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF";
 
