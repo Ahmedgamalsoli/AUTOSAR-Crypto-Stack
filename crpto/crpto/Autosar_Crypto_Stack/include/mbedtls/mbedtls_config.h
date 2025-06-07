@@ -70,7 +70,14 @@
 #undef MBEDTLS_X509_CREATE_C
 #undef MBEDTLS_X509_CRT_WRITE_C
 #undef MBEDTLS_X509_CSR_WRITE_C
-
+#define MBEDTLS_HMAC_DRBG_C
+#define MBEDTLS_ENTROPY_C
+#define MBEDTLS_CTR_DRBG_C
+#define MBEDTLS_MD_CAN_SHA512
+#define MBEDTLS_MD_C
+#define MBEDTLS_FS_IO
+#define MBEDTLS_SELF_TEST
+#define MBEDTLS_SHA512_C
 /* Optional optimizations */
 //#define MBEDTLS_BLOCK_CIPHER_NO_DECRYPT /* If only encryption is needed */
 //#define MBEDTLS_AES_ROM_TABLES          /* Store tables in ROM (not needed on Windows) */

@@ -9,6 +9,7 @@
         "bcrypt.h": "c",
         "platform.h": "c",
         "winapifamily.h": "c",
-        "winpackagefamily.h": "c"
+        "winpackagefamily.h": "c",
+        "mbedtls_config.h": "c"
     }
 }

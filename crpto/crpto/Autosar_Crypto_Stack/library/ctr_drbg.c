@@ -464,16 +464,19 @@ static int mbedtls_ctr_drbg_reseed_internal(mbedtls_ctr_drbg_context *ctx,
     }
 
     memset(seed, 0, MBEDTLS_CTR_DRBG_MAX_SEED_INPUT);
-
+    // printf("khalifa::::%d",ctx->f_entropy(ctx->p_entropy, seed, ctx->entropy_len));
     /* Gather entropy_len bytes of entropy to seed state. */
     if (0 != ctx->f_entropy(ctx->p_entropy, seed, ctx->entropy_len)) {
+        // printf("\nGather entropy_len bytes of entropy to seed state.\n");
         return MBEDTLS_ERR_CTR_DRBG_ENTROPY_SOURCE_FAILED;
     }
     seedlen += ctx->entropy_len;
 
     /* Gather entropy for a nonce if requested. */
     if (nonce_len != 0) {
+        // printf("\nGather entropy for a nonce if requested.\n");
         if (0 != ctx->f_entropy(ctx->p_entropy, seed + seedlen, nonce_len)) {
+            // printf("\nGather entropy for a nonce if requested.22\n");
             return MBEDTLS_ERR_CTR_DRBG_ENTROPY_SOURCE_FAILED;
         }
         seedlen += nonce_len;
@@ -582,6 +585,7 @@ int mbedtls_ctr_drbg_seed(mbedtls_ctr_drbg_context *ctx,
     /* Do the initial seeding. */
     if ((ret = mbedtls_ctr_drbg_reseed_internal(ctx, custom, len,
                                                 nonce_len)) != 0) {
+
         return ret;
     }
     return 0;

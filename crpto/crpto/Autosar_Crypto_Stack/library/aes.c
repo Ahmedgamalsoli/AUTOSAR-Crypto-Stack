@@ -572,6 +572,7 @@ MBEDTLS_MAYBE_UNUSED static unsigned mbedtls_aes_rk_offset(uint32_t *buf)
 /*
  * AES key schedule (encryption)
  */
+#undef MBEDTLS_AES_ONLY_128_BIT_KEY_LENGTH
 #if !defined(MBEDTLS_AES_SETKEY_ENC_ALT)
 int mbedtls_aes_setkey_enc(mbedtls_aes_context *ctx, const unsigned char *key,
                            unsigned int keybits)
@@ -586,7 +587,7 @@ int mbedtls_aes_setkey_enc(mbedtls_aes_context *ctx, const unsigned char *key,
 #endif /* !MBEDTLS_AES_ONLY_128_BIT_KEY_LENGTH */
         default: return MBEDTLS_ERR_AES_INVALID_KEY_LENGTH;
     }
-
+#define MBEDTLS_AES_ONLY_128_BIT_KEY_LENGTH
 #if !defined(MBEDTLS_AES_ROM_TABLES)
     if (aes_init_done == 0) {
         aes_gen_tables();

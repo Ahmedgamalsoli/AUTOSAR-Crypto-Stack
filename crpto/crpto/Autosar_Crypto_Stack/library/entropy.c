@@ -382,8 +382,9 @@ exit:
         return MBEDTLS_ERR_THREADING_MUTEX_ERROR;
     }
 #endif
-
+    // printf("Hamda:::%d",ret);
     return ret;
+
 }
 
 #if defined(MBEDTLS_ENTROPY_NV_SEED)
