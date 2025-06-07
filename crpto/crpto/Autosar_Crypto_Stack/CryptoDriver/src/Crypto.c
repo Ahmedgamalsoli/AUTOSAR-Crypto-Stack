@@ -291,10 +291,10 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
     printf("%d\n",input_len);
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
     printf("Update");
-    size_t output_len = *(job->jobPrimitiveInputOutput.outputLengthPtr);
+    uint32 *output_len = (job->jobPrimitiveInputOutput.outputLengthPtr);
     printf("10\n");
     int ret = mbedtls_gcm_update(&gcm, input, input_len,
-                                output, 16, &output_len);//data --> mac
+                                 output, (size_t)*output_len, (size_t*)output_len);//data --> mac
     printf("11\n");
     printf("%d\n",ret);
 
@@ -328,7 +328,11 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
             job->jobPrimitiveInputOutput.outputPtr[i] = tag[i];
         }
         *(job->jobPrimitiveInputOutput.outputLengthPtr) = (uint32)tag_len;
-    } 
+        for (uint32 i = 0; i < tag_len; ++i) {
+            printf("%02X", tag[i]);
+        }
+        printf("\n");
+    }
     else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
     {
         // Verify MAC tag
@@ -341,7 +345,9 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
         // for (size_t i = 0; i < tag_len; i++) {
         //     printf("%02x ", tag[i]);
         // }
-
+        for (uint32 i = 0; i < tag_len; ++i) {
+            printf("%02X", tag[i]);
+        }
         if (ret == 0 ) {
             *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_OK;
             for(int i = 0;i<tag_len;i++)
