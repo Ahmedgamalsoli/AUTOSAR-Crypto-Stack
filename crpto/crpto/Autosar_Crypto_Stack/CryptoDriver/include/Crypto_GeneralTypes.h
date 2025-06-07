@@ -163,11 +163,11 @@ typedef enum {
     CRYPTO_AEADDECRYPT              = 0x06,  /* AEADDecrypt Service */
     CRYPTO_SIGNATUREGENERATE        = 0x07,  /* SignatureGenerate Service */
     CRYPTO_SIGNATUREVERIFY          = 0x08,  /* SignatureVerify Service */
-    CRYPTO_RANDOMGENERATE           = 0x09,  /* RandomGenerate Service */
-    CRYPTO_RANDOMSEED               = 0x10,  /* RandomSeed Service */
-    CRYPTO_KEYGENERATE              = 0x10,  /* KeyGenerate Service */
-    CRYPTO_KEYDERIVE                = 0x10,  /* KeyDerive Service */
-    CRYPTO_KEYEXCHANGE_CALCPUBVAL   = 0x10,  /* KeyExchangeCalcPubVal Service */
+    CRYPTO_RANDOMGENERATE           = 0x0B,  /* RandomGenerate Service */
+    CRYPTO_RANDOMSEED               = 0x0C,  /* RandomSeed Service */
+    CRYPTO_KEYGENERATE              = 0x0D,  /* KeyGenerate Service */
+    CRYPTO_KEYDERIVE                = 0x0E,  /* KeyDerive Service */
+    CRYPTO_KEYEXCHANGE_CALCPUBVAL   = 0x0F,  /* KeyExchangeCalcPubVal Service */
     CRYPTO_KEYEXCHANGE_CALCSECRET   = 0x10,  /* KeyExchangeCalcSecret Service */
     CRYPTO_KEYSETVALID              = 0x13,  /* KeySetValid Service */
     CRYPTO_KEYSETINVALID            = 0x14,  /* KeySetInvalid Service */
