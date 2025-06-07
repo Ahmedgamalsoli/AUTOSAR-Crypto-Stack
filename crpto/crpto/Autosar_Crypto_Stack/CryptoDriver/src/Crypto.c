@@ -6,6 +6,11 @@
  *
  ******************************************************************************/
 
+#define CryptoKeyElementDataIndex   0
+#define CryptoKeyElementIVIndex     1
+
+
+
 /*******************************************************************************
  *                                  INCLUDES
  ******************************************************************************/
@@ -990,6 +995,21 @@ Std_ReturnType Crypto_RandomSeed(
     const uint8* seedPtr,
     uint32 seedLength
 ) {
+    if(cryptoKeyId >= CRYPTO_MAX_KEYS){
+        return E_NOT_OK;
+    }
+
+    CryptoRamKeyType * ramkey = &Crypto_RamKeyBlocks[cryptoKeyId];
+
+    if(ramkey->keyElementSize[CryptoKeyElementDataIndex] == 0){
+        return CRYPTO_E_KEY_EMPTY;
+    }
+
+    if(ramkey->keyValid == false){
+        return CRYPTO_E_KEY_NOT_VALID;
+    }
+
+
     if (seedPtr == NULL || seedLength == 0) {
         return E_NOT_OK;
     }
@@ -1016,77 +1036,195 @@ Std_ReturnType Crypto_RandomSeed(
     rngSeeded = TRUE;
     return E_OK;
 }
+
+
+Std_ReturnType Crypto_KeyGenerate(uint32 cryptoKeyId)
+{
+    if (cryptoKeyId > CRYPTO_MAX_KEYS) {
+        return E_NOT_OK;
+    }
+
+    if (!rngSeeded) {
+        // RNG is not initialized (call Crypto_RandomSeed() first)
+        return E_NOT_OK;
+    }
+
+
+    CryptoRamKeyType* ramkey = &Crypto_RamKeyBlocks[cryptoKeyId];
+
+
+    if(ramkey->keyElementSize[CryptoKeyElementDataIndex] == 0){
+        return CRYPTO_E_KEY_EMPTY;
+    }
+
+    if(ramkey->keyValid == false){
+        return CRYPTO_E_KEY_NOT_VALID;
+    }
+
+    uint8* keyDataBuffer = ramkey->keyElementData[CryptoKeyElementDataIndex];
+    uint32 keyDataSize = ramkey->keyElementSize[CryptoKeyElementDataIndex];
+    
+
+    int ret = mbedtls_ctr_drbg_random(&ctr_drbg, keyDataBuffer, keyDataSize);
+    if (ret != 0) {
+        return E_NOT_OK;
+    }
+    
+    // Key generation successful 
+    return E_OK;
+}
+
+
+Std_ReturnType Crypto_KeyElementCopyPartial(
+    uint32 cryptoKeyId,
+    uint32 keyElementId,
+    uint32 keyElementSourceOffset,
+    uint32 keyElementTargetOffset,
+    uint32 keyElementCopyLength,
+    uint32 targetCryptoKeyId,
+    uint32 targetKeyElementId
+) {
+    // Validity Checks
+    if (cryptoKeyId >= CRYPTO_MAX_KEYS || targetCryptoKeyId >= CRYPTO_MAX_KEYS ||
+        keyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE || targetKeyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE) {
+        return E_NOT_OK;
+    }
+
+    if (keyElementCopyLength == 0) {
+    return E_OK; // Nothing to copy, but not an error
+}
+
+
+    CryptoRamKeyType* sourcekey = &Crypto_RamKeyBlocks[cryptoKeyId];
+    CryptoRamKeyType* targetkey = &Crypto_RamKeyBlocks[targetCryptoKeyId];
+
+
+
+    // === Check for uninitialized (empty) keys ===
+    if (sourcekey->keyElementSize[keyElementId] == 0 || targetkey->keyElementSize[keyElementId] ==0) {
+        return CRYPTO_E_KEY_EMPTY;
+    }
+
+    // Bounds checks
+    if (keyElementSourceOffset + keyElementCopyLength > sourcekey->keyElementSize[keyElementId] ||
+        keyElementTargetOffset + keyElementCopyLength > targetkey->keyElementSize[targetKeyElementId]) {
+        return CRYPTO_E_KEY_SIZE_MISMATCH;  // Prevent overflow
+    }
+
+    // Do the actual copy
+    memcpy(
+        &(targetkey->keyElementData[targetKeyElementId][keyElementTargetOffset]) ,
+        &(sourcekey->keyElementData[keyElementId][keyElementSourceOffset]),
+        keyElementCopyLength
+    );
+
+    return E_OK;
+}
+
+
+
+
 int main()
 {
-    Crypto_JobType macVerifyJob;
-    macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
+    // Crypto_JobType macVerifyJob;
+    // macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
+    // // uint8_t data[] = {
+    // //     0xbc, 0x4f, 0x08, // Original data
+    // //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
+    // // };
+    // // Initialize your data, MAC, and result variables (example values)
     // uint8_t data[] = {
-    //     0xbc, 0x4f, 0x08, // Original data
-    //     0xed, 0x58, 0x36, 0x67, 0xf3, 0x0e, 0x08, 0xc9, 0xa9, 0xe6, 0x7f, 0x7c, 0x77
+    //     0x01, 0x02, 0x03, // Original data
+    //     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     // };
-    // Initialize your data, MAC, and result variables (example values)
-    uint8_t data[] = {
-        0x01, 0x02, 0x03, // Original data
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-    };
 
-    uint32 dataLength = sizeof(data);
-    printf("%d",dataLength);
-    // MAC array (16 bytes)
-    uint8_t mac[] = {
-        0xb8, 0xfb , 0x4b , 0x0f , 0x2a , 0xd0 , 0x25 , 0xbc , 0xe4 , 0x6b , 0x67 , 0x62 , 0x9f , 0x1b , 0xed , 0x9f 
-    }; 
-    // Your actual MAC value
-    uint32 macLength = sizeof(mac);
-    Crypto_VerifyResultType verifyResult;
+    // uint32 dataLength = sizeof(data);
+    // printf("%d",dataLength);
+    // // MAC array (16 bytes)
+    // uint8_t mac[] = {
+    //     0xb8, 0xfb , 0x4b , 0x0f , 0x2a , 0xd0 , 0x25 , 0xbc , 0xe4 , 0x6b , 0x67 , 0x62 , 0x9f , 0x1b , 0xed , 0x9f 
+    // }; 
+    // // Your actual MAC value
+    // uint32 macLength = sizeof(mac);
+    // Crypto_VerifyResultType verifyResult;
     
-    // Assign pointers to your data and MAC
-    const uint8* dataPtr = data;
-    const uint8* macPtr = mac;
-    uint32 outputLenght = 16;
-    uint8 output[16] ;
+    // // Assign pointers to your data and MAC
+    // const uint8* dataPtr = data;
+    // const uint8* macPtr = mac;
+    // uint32 outputLenght = 16;
+    // uint8 output[16] ;
     
-    macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
-    macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
+    // macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+    // macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
     
-    macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
-    macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
+    // macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
+    // macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = macLength;
 
-    macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
-    macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+    // macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
+    // macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
 
-    macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
+    // macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
     
     
-    macVerifyJob.jobPrimitiveInfo = &verifyJob ;
+    // macVerifyJob.jobPrimitiveInfo = &verifyJob ;
    
-    macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
-    // Initialize Crypto module with configuration
-    Crypto_Init(&Crypto_PBConfig);
-    macVerifyJob.cryptoKeyId = 0; // Use your actual key ID
-    macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+    // macVerifyJob.jobPrimitiveInputOutput.mode=CRYPTO_OPERATIONMODE_SINGLECALL;
+    // // Initialize Crypto module with configuration
+    // Crypto_Init(&Crypto_PBConfig);
+    // macVerifyJob.cryptoKeyId = 0; // Use your actual key ID
+    // macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
 
-    // Process the job
-    Crypto_ProcessJob(0, &macVerifyJob);
-    uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
-    // Check verification result
+    // // Process the job
+    // Crypto_ProcessJob(0, &macVerifyJob);
+    // uint8* output1 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
+    // // Check verification result
     
-    // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
+    // // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE)
+    // // {
+    // printf("\nOutput:");
+    // for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+    //     printf("%02x ", output1[i]);
+    // }
+
+    // if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
     // {
-    printf("\nOutput:");
-    for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-        printf("%02x ", output1[i]);
+    //     if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
+    //         printf("\nMAC verification succeeded - Message is authentic\n");
+    //     } else {
+    //         printf("\nMAC verification failed - Potential tampering detected!\n");
+    //     }
+    // }
+ // Setup source key (index 0)
+    Crypto_RamKeyBlocks[0].keyValid = true;
+    Crypto_RamKeyBlocks[0].keyElementSize[0] = 10; // size of first element
+    for (int i = 0; i < 10; i++) {
+        Crypto_RamKeyBlocks[0].keyElementData[0][i] = (uint8)(i + 1); // fill with 1..10
     }
 
-    if(macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY)
-    {
-        if(*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
-            printf("\nMAC verification succeeded - Message is authentic\n");
-        } else {
-            printf("\nMAC verification failed - Potential tampering detected!\n");
-        }
-    }
+    // Setup target key (index 1)
+    Crypto_RamKeyBlocks[1].keyValid = true;
+    Crypto_RamKeyBlocks[1].keyElementSize[0] = 10; // size of first element
+    memset(Crypto_RamKeyBlocks[1].keyElementData[0], 0, 10); // clear target data
 
+    // Call your copy function: copy 5 bytes from source offset 2 to target offset 0
+    Std_ReturnType ret = Crypto_KeyElementCopyPartial(
+        0,  // source key index
+        0,  // source element id
+        2,  // source offset
+        0,  // target offset
+        5,  // length to copy
+        1,  // target key index
+        0   // target element id
+    );
+
+    printf("Copy result: %d\n", ret);
+    printf("Target key data after copy: ");
+    for (int i = 0; i < 10; i++) {
+        printf("%d ", Crypto_RamKeyBlocks[1].keyElementData[0][i]);
+    }
+    printf("\n");
     while (1);
+
     return 0;
 }
+ 
