@@ -450,6 +450,21 @@ Std_ReturnType Crypto_CancelJob(uint32 objectId, Crypto_JobType* job)
  */
 Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job)
 {
+
+if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
+        return E_NOT_OK;
+    }
+    
+    
+    CryptoRamKeyType* ramkey = &Crypto_RamKeyBlocks[job->cryptoKeyId];
+    
+    
+    if(ramkey->keyElementSize[0] == 0){
+        return CRYPTO_E_KEY_EMPTY;
+    }
+    
+    if(ramkey->keyValid == false){
+        return CRYPTO_E_KEY_NOT_VALID;
     // Parameter validation [SWS_Crypto_00118]
     if (job == NULL_PTR || objectId >= CRYPTO_MAX_DRIVER_OBJECTS) {
         return E_NOT_OK;

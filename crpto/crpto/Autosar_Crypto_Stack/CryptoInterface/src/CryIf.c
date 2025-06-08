@@ -1,142 +1,105 @@
 /*
  * CryIf.c
  *
- *  Created on: Apr 8, 2025
- *      Author: Ahmed Gamal
  */
 
- #include "Crypto.h"
- #include "Crypto_Cfg.h"
- #include "Crypto_GeneralTypes.h"
- #include "Std_Types.h"
- #include "stdbool.h"
- #include "stdio.h"
- #include "mbedtls/gcm.h"
+#include <stdio.h>
+#include "cryif.h"
+#include "crypto.h"
 
 
-void CryIf_Init(void)
+
+/* Active driver configuration pointer */
+static const CryIf_ConfigType* CryIf_GlobalConfigPtr = NULL_PTR;
+/*******************************************************************************
+ *                           UTILITY / ERROR HANDLING
+ ******************************************************************************/
+
+/**
+ * @brief Reports a DET-style error to the console
+ * @param ApiId    ID of the API that encountered the error
+ * @param ErrorId  ID of the specific error that occurred
+ */
+void CryIf_ReportError(uint8 ApiId, uint8 ErrorId)
 {
-    CryIf_Initialized = TRUE;
-
-    for (uint8 i = 0; i < CRYIF_NUM_CHANNELS; i++)
-    {
-        CryIf_JobQueues[i].head = 0;
-        CryIf_JobQueues[i].tail = 0;
-        CryIf_JobQueues[i].count = 0;
-    }
+    printf("CryIf Error - API ID: 0x%02X, Error ID: 0x%02X\n",
+           (unsigned)ApiId,
+           (unsigned)ErrorId);
 }
 
-Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job)
-{
 
-    if (!CryIf_Initialized)
-        return E_NOT_OK;
-
-    if (job == NULL)
-        return E_NOT_OK;
-
-    if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYSETVALID ||
-        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYSETINVALID ||
-        job->jobPrimitiveInfo->primitiveInfo->service ==  CRYPTO_RANDOMSEED ||
-        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYGENERATE ||
-        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYDERIVE ||
-        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYEXCHANGE_CALCPUBVAL ||
-        job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYEXCHANGECALCSECRET ){
-
-          if(job->jobPrimitiveInputOutput.cryIfKeyId  <= 10) {
-
-          }
-          else return CRYIF_E_PARAM_HANDLE;
-          if(job->jobPrimitiveInputOutput.targetCryIfKeyId  <= 10 ){
-    
-          }
-          else return CRYIF_E_PARAM_HANDLE
-        }
-
-    // Find channel config
-    const CryIf_ChannelConfigType* config = NULL;
-    for (uint8 i = 0; i < CRYIF_NUM_CHANNELS; i++)
+void CryIf_Init(const CryIf_ConfigType* configPtr) {
+    if (configPtr == NULL) {
+        CryIf_ReportError(API_ID_CRYIF_INIT, CRYIF_E_INIT_FAILED);
+        return;
+    }else
     {
-        if (CryIf_ChannelConfig[i].channelId == channelId)
-        {
-            config = &CryIf_ChannelConfig[i];
+        CryIf_GlobalConfigPtr=configPtr;
+    }
+
+    // Use configPtr to initialize channels
+    for (uint8 i = 0; i < configPtr->NumChannels; i++) {
+        // Example initialization logic for each channel
+    }
+
+    // Use configPtr to initialize keys
+    for (uint8 i = 0; i < configPtr->NumKeys; i++) {
+        // Example initialization logic for each key
+    }
+
+    // Configuration successful
+}
+
+
+// Assume INVALID_KEY_ID is defined appropriately
+#define INVALID_KEY_ID 0xFFFFFFFF
+
+/*******************************************************************************
+ *                       PROCESS JOB FUNCTION
+ ******************************************************************************/
+Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job) {
+    // Check if module is initialized
+    if (CryIf_GlobalConfigPtr == NULL) {
+        CryIf_ReportError(API_ID_CRYIF_PROCESS_JOB, CRYIF_E_UNINIT);
+        return E_NOT_OK;
+    }
+    
+    // Validate job parameter
+    if (job == NULL || job->jobPrimitiveInfo == NULL) {
+        CryIf_ReportError(API_ID_CRYIF_PROCESS_JOB, CRYIF_E_PARAM_POINTER);
+        return E_NOT_OK;
+    }
+
+    // Access the crylfKeyId from the job
+    uint32 crylfKeyId = job->jobPrimitiveInfo->crylfKeyId;
+    uint32 cryptoKeyId = INVALID_KEY_ID;
+
+    // Map crylfKeyId to cryptoKeyId using the configuration
+    for (uint8_t i = 0; i < CryIf_GlobalConfigPtr->NumKeys; i++) {
+        if (CryIf_GlobalConfigPtr->KeyRefs[i]->CryIfKeyId == crylfKeyId) {
+            const CryIfKey* keyRef = CryIf_GlobalConfigPtr->KeyRefs[i];
+            cryptoKeyId = keyRef && keyRef->CryIfKeyRef ? keyRef->CryIfKeyRef->CryptoKeyId : INVALID_KEY_ID;
             break;
         }
     }
 
-    if (config == NULL)
-        return E_NOT_OK;  // Invalid channel
-
-    if (config->isAsync)
-    {
-        // Queue the job
-        CryIf_JobQueueType* queue = &CryIf_JobQueues[channelId];
-        if (queue->count >= CRYIF_MAX_JOB_QUEUE_LENGTH)
-            return CRYPTO_E_BUSY;
-
-        queue->jobQueue[queue->tail] = job;
-        queue->tail = (queue->tail + 1) % CRYIF_MAX_JOB_QUEUE_LENGTH;
-        queue->count++;
-
-        return E_OK;  // Job queued
+    if (cryptoKeyId == INVALID_KEY_ID) {
+        // Consider adding specific error reporting if required
+        return E_NOT_OK;
     }
-    else
-    {
-        // Route directly to backend
-        if (config->backendId == CRYIF_BACKEND_CSM)
-        {
-            return Csm_ProcessJob(channelId, job);
-        }
-        else if (config->backendId == CRYIF_BACKEND_DRIVER)
-        {
-            return Driver_ProcessJob(channelId, job);  // You must implement this
+
+    // Set the cryptoKeyId in the job structure
+    job->cryptoKeyId = cryptoKeyId;
+
+    // Loop through the channels to find the matching channelId
+    for (uint8_t i = 0; i < CryIf_GlobalConfigPtr->NumChannels; i++) {
+        if (CryIf_GlobalConfigPtr->ChannelRefs[i]->CryIfChannelId == channelId) {
+            uint32 objectId = CryIf_GlobalConfigPtr->ChannelRefs[i]->CryIfDriverObjectRef->CryptoDriverObjectId;
+            return Crypto_ProcessJob(objectId, job);
         }
     }
 
+    // Report handle error if channelId not found
+    CryIf_ReportError(API_ID_CRYIF_PROCESS_JOB, CRYIF_E_PARAM_HANDLE);
     return E_NOT_OK;
 }
-
-
-Std_ReturnType CryIf_CancelJob(uint32 channelId, Crypto_JobType* job)
-{
-    if(job == NULL_PTR  ){
-        return CRYIF_E_PARAM_HANDLE;
-    }
-    Std_ReturnType retval = Crypto_CancelJob(1, job);
-    return retval;
-}
-
-
-
-//should be handeled in csm
-void CryIf_MainFunction(void)
-{
-    for (uint8 ch = 0; ch < CRYIF_NUM_CHANNELS; ch++)
-    {
-        const CryIf_ChannelConfigType* config = &CryIf_ChannelConfig[ch];
-        if (!config->isAsync)
-            continue;
-
-        CryIf_JobQueueType* queue = &CryIf_JobQueues[ch];
-
-        if (queue->count > 0)
-        {
-            Crypto_JobType* job = queue->jobQueue[queue->head];
-            Std_ReturnType result;
-
-            if (config->backendId == CRYIF_BACKEND_CSM)
-                result =+ Csm_ProcessJob(config->channelId, job);
-            else
-                result = Driver_ProcessJob(config->channelId, job); // implement this
-
-            if (result == E_OK)
-            {
-                // Remove job from queue
-                queue->head = (queue->head + 1) % CRYIF_MAX_JOB_QUEUE_LENGTH;
-                queue->count--;
-            }
-            // else keep job in queue and try later
-        }
-    }
-}
-

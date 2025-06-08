@@ -1,8 +1,6 @@
 /*
  * CryIf.h
  *
- *  Created on: Apr 8, 2025
- *      Author: Ahmed Gamal
  */
 
 #ifndef CRYIF_H_
@@ -11,28 +9,32 @@
 /*==================[Includes]===============================================*/
 #include "Std_Types.h"
 #include "Crypto_GeneralTypes.h"
-#include "Rte_Csm_Type.h"
-
+#include "CryIf_Cfg.h"
 /*==================[Type Definitions]=======================================*/
+// Macros for identifiers
+#define API_ID_CRYIF_INIT         0x00
+#define API_ID_CRYIF_PROCESS_JOB  0x01
+// Development error codes for CryIf module
+#define CRYIF_E_UNINIT            0x00 // API request called before initialization
+#define CRYIF_E_INIT_FAILED       0x01 // Initialization of CryIf module failed
+#define CRYIF_E_PARAM_POINTER     0x02 // Invalid parameter (null pointer)
+#define CRYIF_E_PARAM_HANDLE      0x03 // Invalid parameter (out of range)
+#define CRYIF_E_PARAM_VALUE       0x04 // Invalid parameter (invalid value)
+#define CRYIF_E_KEY_SIZE_MISMATCH 0x05 // Key element size mismatch
 
-// CryIf_Types.h or CryIf_Cfg.h
+
+/* Configuration structure for initializing the Crypto Driver */
 typedef struct {
-    uint32 channelId;
-    uint8 backendId;     // Which backend (e.g., driver or service)
-    boolean isAsync;     // Should job be queued or processed directly
+    uint8 NumChannels;
+    const CryIfChannel* ChannelRefs[CRYIF_MAX_CHANNELS];
+
+    uint8 NumKeys;
+    const CryIfKey* KeyRefs[CRYIF_MAX_KEYS];
 } CryIf_ConfigType;
 
-// Dummy back end IDs
-#define CRYIF_BACKEND_CSM     0
-#define CRYIF_BACKEND_DRIVER  1
 
-#define CRYIF_NUM_CHANNELS 2
-
-// Static channel config array (just an example)
-static const CryIf_ConfigType CryIf_ChannelConfig[CRYIF_NUM_CHANNELS] = {
-    { .channelId = 0, .backendId = CRYIF_BACKEND_CSM, .isAsync = FALSE },
-    { .channelId = 1, .backendId = CRYIF_BACKEND_DRIVER, .isAsync = TRUE },
-};
+void CryIf_Init(const CryIf_ConfigType* configPtr);
+Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job);
 
 
 #endif /* CRYIF_H_ */
