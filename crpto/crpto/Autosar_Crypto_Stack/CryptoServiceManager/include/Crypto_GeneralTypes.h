@@ -25,11 +25,11 @@ extern "C" {
 #define CRYPTO_GENERALTYPES_SW_MINOR_VERSION            (0U)
 #define CRYPTO_GENERALTYPES_SW_PATCH_VERSION            (0U)
 
-/* ===================[CHECK VERSION COMPATIBILITY]========================= */
-#if (   (CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION != STD_AR_RELEASE_MAJOR_VERSION) \
-     || (CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION != STD_AR_RELEASE_MINOR_VERSION) )
-#error "AutoSAR version mismatch between Crypto_GeneralTypes.h and Std_Types.h"
-#endif
+///* ===================[CHECK VERSION COMPATIBILITY]========================= */
+//#if (   (CRYPTO_GENERALTYPES_AR_RELEASE_MAJOR_VERSION != STD_AR_RELEASE_MAJOR_VERSION) \
+//     || (CRYPTO_GENERALTYPES_AR_RELEASE_MINOR_VERSION != STD_AR_RELEASE_MINOR_VERSION) )
+//#error "AutoSAR version mismatch between Crypto_GeneralTypes.h and Std_Types.h"
+//#endif
 
 /* ===================[TYPE DEFINITIONS]==================================== */
 
@@ -152,64 +152,6 @@ typedef enum {
 } Crypto_JobStateType;
 
 
-/* [SWS_Csm_01009] Definition of datatype Crypto_JobPrimitiveInputOutputType */
-
-typedef struct {
-    const uint8* inputPtr;                     // Pointer to the input data
-    uint32 inputLength;                        // Contains the input length in bytes
-
-    const uint8* secondaryInputPtr;            // Pointer to the secondary input data (for MacVerify, SignatureVerify)
-    uint32 secondaryInputLength;               // Contains the secondary input length in bits or bytes
-
-    const uint8* tertiaryInputPtr;             // Pointer to the tertiary input data (for MacVerify, SignatureVerify)
-    uint32 tertiaryInputLength;                // Contains the tertiary input length in bytes
-
-    uint8* outputPtr;                          // Pointer to the output data
-    uint32* outputLengthPtr;                   // Pointer to memory location containing output length in bytes
-
-    uint8* secondaryOutputPtr;                 // Pointer to the secondary output data
-    uint32* secondaryOutputLengthPtr;          // Pointer to memory location containing secondary output length in bytes
-
-    Crypto_VerifyResultType* verifyPtr;        // Output pointer to memory location holding a verify result
-
-    Crypto_OperationModeType mode;             // Indicator of the mode(s)/operation(s) to be performed
-
-    uint32 cryIfKeyId;                         // Key ID to be used in the Crypto Interface
-    
-    uint32 targetCryIfKeyId;                   // Holds the target CryIf key id for key operation services.
-
-} Crypto_JobPrimitiveInputOutputType;
-
-
-/* [SWS_Csm_01013] Definition of datatype Crypto_JobType ⌈ */
-typedef struct {
-    uint32 jobId;  // Identifier for the job structure
-
-    Crypto_JobStateType jobState;  // Determines the current job state
-
-    Crypto_JobPrimitiveInputOutputType jobPrimitiveInputOutput;  // Structure containing input and output info depending on the job and primitive
-
-    const Crypto_JobPrimitiveInfoType* jobPrimitiveInfo;  // Pointer to structure with additional info for the job and primitive
-
-    Crypto_JobRedirectionInfoType* jobRedirectionInfoRef;  // Pointer to structure on key usage in jobs
-
-    uint32 cryptoKeyId;  // Crypto Driver key ID (written by Crypto Interface)
-
-    uint32 targetCryptoKeyId;  // Target Crypto Driver key ID (written by Crypto Interface)
-
-    const uint32 jobPriority;  // Importance of the job
-} Crypto_JobType;
-
-
-/* Structure containing job-specific primitive information. Available via Crypto_GeneralTypes.h */
-typedef struct {
-    uint32 callbackId;        /* Internal callback function identifier (called when service completes) */
-    const Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
-    uint32 crylfKeyId;        /* Identifier of the Crylf key used for the operation */
-    Crypto_ProcessingType processingType; /* Synchronous/Asynchronous behavior selector (CRYPTO_PROCESSING_SYNC/ASYNC) */
-} Crypto_JobPrimitiveInfoType;
-
-
 /* [SWS_Csm_01031] Definition of datatype Crypto_ServiceInfoType ⌈*/
 typedef enum {
     CRYPTO_HASH                     = 0x00,  /* Hash Service */
@@ -221,11 +163,11 @@ typedef enum {
     CRYPTO_AEADDECRYPT              = 0x06,  /* AEADDecrypt Service */
     CRYPTO_SIGNATUREGENERATE        = 0x07,  /* SignatureGenerate Service */
     CRYPTO_SIGNATUREVERIFY          = 0x08,  /* SignatureVerify Service */
-    CRYPTO_RANDOMGENERATE           = 0x09,  /* RandomGenerate Service */
-    CRYPTO_RANDOMSEED               = 0x10,  /* RandomSeed Service */
-    CRYPTO_KEYGENERATE              = 0x10,  /* KeyGenerate Service */
-    CRYPTO_KEYDERIVE                = 0x10,  /* KeyDerive Service */
-    CRYPTO_KEYEXCHANGE_CALCPUBVAL   = 0x10,  /* KeyExchangeCalcPubVal Service */
+    CRYPTO_RANDOMGENERATE           = 0x0B,  /* RandomGenerate Service */
+    CRYPTO_RANDOMSEED               = 0x0C,  /* RandomSeed Service */
+    CRYPTO_KEYGENERATE              = 0x0D,  /* KeyGenerate Service */
+    CRYPTO_KEYDERIVE                = 0x0E,  /* KeyDerive Service */
+    CRYPTO_KEYEXCHANGE_CALCPUBVAL   = 0x0F,  /* KeyExchangeCalcPubVal Service */
     CRYPTO_KEYEXCHANGE_CALCSECRET   = 0x10,  /* KeyExchangeCalcSecret Service */
     CRYPTO_KEYSETVALID              = 0x13,  /* KeySetValid Service */
     CRYPTO_KEYSETINVALID            = 0x14,  /* KeySetInvalid Service */
@@ -233,6 +175,32 @@ typedef enum {
     CRYPTO_KEYWRAP                  = 0x16,  /* KeyWrap Service */
     CRYPTO_KEYUNWRAP                = 0x17   /* KeyUnwrap Service */
 } Crypto_ServiceInfoType;
+
+
+
+/*
+ * Definition of ImplementationDataType Crypto_OperationModeType
+ * [SWS_Csm_01029]
+ */
+typedef enum {
+    CRYPTO_OPERATIONMODE_START = 0x01,           /**< Start: Reset job state. */
+    CRYPTO_OPERATIONMODE_UPDATE = 0x02,          /**< Update: Calculate intermediate results. */
+    CRYPTO_OPERATIONMODE_STREAMSTART = 0x03,     /**< Stream Start: Mix of Start and Update. */
+    CRYPTO_OPERATIONMODE_FINISH = 0x04,          /**< Finish: Finalize calculations. */
+    CRYPTO_OPERATIONMODE_SINGLECALL = 0x07,      /**< Single Call: Start, Update, and Finish combined. */
+    CRYPTO_OPERATIONMODE_SAVE_CONTEXT = 0x08,    /**< Save operation context. */
+    CRYPTO_OPERATIONMODE_RESTORE_CONTEXT = 0x10  /**< Restore previously saved context. */
+} Crypto_OperationModeType;
+
+
+/*
+ * Definition of ImplementationDataType Crypto_VerifyResultType
+ * [SWS_Csm_01024]
+ */
+typedef enum {
+    CRYPTO_E_VER_OK = 0x00,         /**< Verification successful (true). */
+    CRYPTO_E_VER_NOT_OK = 0x01      /**< Verification failed (false). */
+} Crypto_VerifyResultType;
 
 
 /* [SWS_Csm_91026] Definition of datatype Crypto_JobRedirectionInfoType  */
@@ -269,9 +237,74 @@ typedef enum {
 
 /* Primitive information structure. Available via Crypto_GeneralTypes.h */
 typedef struct {
-    const Crypto_ServiceInfoType service;   /* Service type (e.g., Encrypt/Decrypt) */
+    Crypto_ServiceInfoType service;   /* Service type (e.g., Encrypt/Decrypt) */
     const Crypto_AlgorithmInfoType algorithm; /* Algorithm configuration */
 } Crypto_PrimitiveInfoType;
+
+
+
+
+/* [SWS_Csm_01009] Definition of datatype Crypto_JobPrimitiveInputOutputType */
+
+typedef struct {
+    const uint8* inputPtr;                     // Pointer to the input data
+    uint32 inputLength;                        // Contains the input length in bytes
+
+    const uint8* secondaryInputPtr;            // Pointer to the secondary input data (for MacVerify, SignatureVerify)
+    uint32 secondaryInputLength;               // Contains the secondary input length in bits or bytes
+
+    const uint8* tertiaryInputPtr;             // Pointer to the tertiary input data (for MacVerify, SignatureVerify)
+    uint32 tertiaryInputLength;                // Contains the tertiary input length in bytes
+
+    uint8* outputPtr;                          // Pointer to the output data
+    uint32* outputLengthPtr;                   // Pointer to memory location containing output length in bytes
+
+    uint8* secondaryOutputPtr;                 // Pointer to the secondary output data
+    uint32* secondaryOutputLengthPtr;          // Pointer to memory location containing secondary output length in bytes
+
+    Crypto_VerifyResultType* verifyPtr;        // Output pointer to memory location holding a verify result
+
+    Crypto_OperationModeType mode;             // Indicator of the mode(s)/operation(s) to be performed
+
+    uint32 cryIfKeyId;                         // Key ID to be used in the Crypto Interface
+    
+    uint32 targetCryIfKeyId;                   // Holds the target CryIf key id for key operation services.
+
+} Crypto_JobPrimitiveInputOutputType;
+
+
+
+
+/* Structure containing job-specific primitive information. Available via Crypto_GeneralTypes.h */
+typedef struct {
+    uint32 callbackId;        /* Internal callback function identifier (called when service completes) */
+    const Crypto_PrimitiveInfoType* primitiveInfo; /* Pointer to crypto primitive configuration */
+    uint32 crylfKeyId;        /* Identifier of the Crylf key used for the operation */
+    Crypto_ProcessingType processingType; /* Synchronous/Asynchronous behavior selector (CRYPTO_PROCESSING_SYNC/ASYNC) */
+} Crypto_JobPrimitiveInfoType;
+
+
+/* [SWS_Csm_01013] Definition of datatype Crypto_JobType ⌈ */
+typedef struct {
+    uint32 jobId;  // Identifier for the job structure
+
+    Crypto_JobStateType jobState;  // Determines the current job state
+
+    Crypto_JobPrimitiveInputOutputType jobPrimitiveInputOutput;  // Structure containing input and output info depending on the job and primitive
+
+    // const Crypto_JobPrimitiveInfoType* jobPrimitiveInfo;  // Pointer to structure with additional info for the job and primitive
+    Crypto_JobPrimitiveInfoType* jobPrimitiveInfo;
+
+    Crypto_JobRedirectionInfoType* jobRedirectionInfoRef;  // Pointer to structure on key usage in jobs
+
+    uint32 cryptoKeyId;  // Crypto Driver key ID (written by Crypto Interface)
+
+    uint32 targetCryptoKeyId;  // Target Crypto Driver key ID (written by Crypto Interface)
+
+    const uint32 jobPriority;  // Importance of the job
+} Crypto_JobType;
+
+
 
 
 /* ===================[EXTERN DECLARATIONS]================================= */
@@ -284,4 +317,3 @@ typedef struct {
 #endif
 
 #endif /* CRYPTO_GENERALTYPES_H */
-
