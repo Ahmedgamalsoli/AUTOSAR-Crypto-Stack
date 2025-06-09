@@ -5,7 +5,7 @@
 //  Created by Ahmed Khalifa on 6/3/25.
 //
 
-#include "Cryif.h"
+#include "CryIf.h"
 #include "Cryif_Cfg.h"
 #include <stdbool.h>
 
@@ -18,32 +18,32 @@
 
 CryIfKey gcmKey = {
     .CryIfKeyId = CRYIF_KEY_GCM_ID,
-    .CryIfKeyRef = &CryptoKeyType_GCM
+    .CryIfKeyRef = &CryptoKey_GCM
 };
 
 CryIfKey cakKey = {
     .CryIfKeyId = CRYIF_KEY_CAK_ID,
-    .CryIfKeyRef = &CryptoKeyType_CAK
+    .CryIfKeyRef = &CryptoKey_CAK
 };
 
 CryIfKey ickKey = {
     .CryIfKeyId = CRYIF_KEY_ICK_ID,
-    .CryIfKeyRef = &CryptoKeyType_ICK
+    .CryIfKeyRef = &CryptoKey_ICK
 };
 
 CryIfKey kekKey = {
     .CryIfKeyId = CRYIF_KEY_KEK_ID,
-    .CryIfKeyRef = &CryptoKeyType_KEK
+    .CryIfKeyRef = &CryptoKey_KEK
 };
 
 CryIfKey sakKey = {
     .CryIfKeyId = CRYIF_KEY_SAK_ID,
-    .CryIfKeyRef = &CryptoKeyType_SAK
+    .CryIfKeyRef = &CryptoKey_SAK
 };
 
 CryIfKey secSeedKey = {
     .CryIfKeyId = CRYIF_KEY_SEC_SEED_ID,
-    .CryIfKeyRef = &CryptoKeyType_SEC_SEED
+    .CryIfKeyRef = &CryptoKey_SEC_SEED
 };
 
 /*==============================================================================
