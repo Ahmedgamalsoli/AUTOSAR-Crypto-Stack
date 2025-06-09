@@ -36,5 +36,19 @@ typedef struct {
 void CryIf_Init(const CryIf_ConfigType* configPtr);
 Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job);
 
+/* ===================[EXTERN DECLARATIONS]================================= */
+
+extern CryptoKey CryptoKey_CAK;
+extern CryptoKey CryptoKey_ICK;
+extern CryptoKey CryptoKey_KEK;
+extern CryptoKey CryptoKey_SAK;
+extern CryptoKey CryptoKey_SEC_SEED;
+extern CryptoKey CryptoKey_GCM;
+
+extern const CryIf_ConfigType CryIf_PBConfig;
+
+
+extern CryptoDriverObject CryptoObject_MAC;
+
 
 #endif /* CRYIF_H_ */
