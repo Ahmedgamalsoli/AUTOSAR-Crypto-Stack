@@ -239,3 +239,49 @@ Std_ReturnType CryIf_KeyElementCopyPartial(
  }
 
 
+
+Std_ReturnType CryIf_RandomSeed (
+ uint32 cryIfKeyId,
+ const uint8* seedPtr,
+ uint32 seedLength
+ ){
+    if(cryIfKeyId >= CRYIF_MAX_KEYS) return E_NOT_OK;
+
+    if(seedPtr==NULL || seedLength==0){
+        return E_NOT_OK;
+    }
+
+    CryIfKey* keyConfig = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+    if (keyConfig == NULL || keyConfig->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+
+
+    return Crypto_RandomSeed(mapped_cryptoKeyId,seedPtr,seedLength);
+    
+ }
+
+ 
+Std_ReturnType CryIf_KeyGenerate(
+ uint32 cryIfKeyId
+ ){
+    if(cryIfKeyId >= CRYIF_MAX_KEYS) return E_NOT_OK;
+
+
+    
+    CryIfKey* keyConfig = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+    if (keyConfig == NULL || keyConfig->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+
+    return  Crypto_KeyGenerate(mapped_cryptoKeyId);
+ }
+
+
+
