@@ -4,7 +4,7 @@
  */
 
 #include <stdio.h>
-#include "cryif.h"
+#include "cryIf.h"
 #include "crypto.h"
 
 
@@ -55,7 +55,7 @@ void CryIf_Init(const CryIf_ConfigType* configPtr) {
 #define INVALID_KEY_ID 0xFFFFFFFF
 
 /*******************************************************************************
- *                       PROCESS JOB FUNCTION
+ *                     Job Processing Interface                                
  ******************************************************************************/
 Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job) {
     // Check if module is initialized
@@ -103,3 +103,22 @@ Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job) {
     CryIf_ReportError(API_ID_CRYIF_PROCESS_JOB, CRYIF_E_PARAM_HANDLE);
     return E_NOT_OK;
 }
+
+
+ Std_ReturnType CryIf_CancelJob (
+ uint32 channelId,
+ Crypto_JobType* job
+ ){
+    
+    // Loop through the channels to find the matching channelId
+    for (uint8_t i = 0; i < CryIf_GlobalConfigPtr->NumChannels; i++) {
+        if (CryIf_GlobalConfigPtr->ChannelRefs[i]->CryIfChannelId == channelId) {
+            uint32 objectId = CryIf_GlobalConfigPtr->ChannelRefs[i]->CryIfDriverObjectRef->CryptoDriverObjectId;
+        return Crypto_CancelJob( objectId,  job);
+        }
+    }
+    return E_NOT_OK;
+ }
+
+
+
