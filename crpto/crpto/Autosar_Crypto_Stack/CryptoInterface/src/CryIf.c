@@ -120,5 +120,29 @@ Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job) {
     return E_NOT_OK;
  }
 
+ /*******************************************************************************
+ *                      Key Management Interface                               
+ ******************************************************************************/
+
+Std_ReturnType CryIf_KeyElementSet (
+ uint32 cryIfKeyId,
+ uint32 keyElementId,
+ const uint8* keyPtr,
+ uint32 keyLength
+ ){
+    if(cryIfKeyId >= CRYIF_MAX_KEYS) return E_NOT_OK;
+
+    // Map the CryIf Key ID to the actual CryptoKeyId
+    const CryIfKey* keyConfig = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+    if (keyConfig == NULL || keyConfig->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+     uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+
+
+    return Crypto_KeyElementSet(mapped_cryptoKeyId,keyElementId,keyPtr,keyLength);
+ }
 
 
