@@ -146,3 +146,37 @@ Std_ReturnType CryIf_KeyElementSet (
  }
 
 
+Std_ReturnType CryIf_KeySetValid (
+ uint32 cryIfKeyId
+ ){
+    if(cryIfKeyId > CRYIF_MAX_KEYS) return E_NOT_OK;
+
+    CryIfKey* keyConfig = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+    if (keyConfig == NULL || keyConfig->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+
+    // Forward the request to the underlying crypto driver
+    return Crypto_KeySetValid(mapped_cryptoKeyId);
+ }
+
+ Std_ReturnType CryIf_KeySetInvalid (
+ uint32 cryIfKeyId
+ ){
+    if(cryIfKeyId > CRYIF_MAX_KEYS) return E_NOT_OK;
+
+    CryIfKey* keyConfig = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+    if (keyConfig == NULL || keyConfig->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+
+
+        
+    return Crypto_KeySetInvalid(mapped_cryptoKeyId);
+ }
