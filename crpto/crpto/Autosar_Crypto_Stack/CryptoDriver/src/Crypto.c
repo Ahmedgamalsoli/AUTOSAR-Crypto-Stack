@@ -1430,7 +1430,7 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
     Crypto_JobType job;
     Std_ReturnType result;
     uint8 outbuffer[CHUNK_SIZE];
-    uint32 outbuffer_size;
+    uint32 outbuffer_size=CHUNK_SIZE;
     uint32 offset = 0;
 
     // ------------------------
