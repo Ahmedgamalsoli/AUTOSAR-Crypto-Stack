@@ -1,5 +1,6 @@
 #include "Csm.h"
 #include "Csm_Cfg.h"
+#include "cryIf.h"
 #include "Crypto.h"
 #include "Crypto_Cfg.h"
 #include "Crypto_GeneralTypes.h"
@@ -7,6 +8,30 @@
 #include "stdbool.h"
 #include "stdio.h"
 #include "mbedtls/gcm.h"
+
+
+
+void Csm_Init(const Csm_ConfigType* configPtr){
+
+}
+
+ Std_ReturnType Csm_KeyElementSet (
+ uint32 keyId,
+ uint32 keyElementId,
+ const uint8* keyElementPtr,
+ uint32 keyElementLength
+ ){
+    if(keyElementPtr == NULL) return E_NOT_OK;
+
+    if (CsmKeys[keyId] == NULL_PTR || CsmKeys[keyId]->CsmKeyRef == NULL_PTR) {
+    return E_NOT_OK; }
+
+    CsmKey* csmkey = CsmKeys[keyId];
+    uint8 mapped_cryIfKeyId = csmkey->CsmKeyRef->CryIfKeyId;
+
+   return CryIf_KeyElementSet(mapped_cryIfKeyId,keyElementId,keyElementPtr,keyElementLength);
+
+ }
 
 uint32_t jobtypeID_Counter = 0;
 Std_ReturnType Csm_MacGenerate(
