@@ -1,1 +1,38 @@
-Public Crypto Service Manager API.
+/*
+ * CSM.h
+ *
+ */
+
+#ifndef CSM_H_
+#define CSM_H_
+
+/*==================[Includes]===============================================*/
+#include "Std_Types.h"
+#include "Csm_Cfg.h"
+/*==================[Type Definitions]=======================================*/
+
+
+
+
+
+/* Configuration structure for initializing the Crypto Driver */
+typedef struct {
+   
+} Csm_ConfigType;
+
+
+void Csm_Init(const Csm_ConfigType* configPtr);
+
+/* ===================[EXTERN DECLARATIONS]================================= */
+
+extern CryIfKey cakKey;
+extern CryIfKey ickKey;
+extern CryIfKey kekKey;
+extern CryIfKey sakKey;
+extern CryIfKey secSeedKey;
+extern CryIfKey gcmKey;
+
+extern CsmKey* CsmKeys[];
+
+
+#endif /* CSM_H_ */

@@ -9,6 +9,28 @@
 
 
 
+/*------------------------------------------
+ * Key Configuration
+ *----------------------------------------*/
+/* GCM Key */
+#define CSM_KEY_GCM_ID                 0
+
+/* CAK Key */
+#define CSM_KEY_CAK_ID                 1
+
+/* ICK Key */
+#define CSM_KEY_ICK_ID                 2
+
+/* KEK Key */
+#define CSM_KEY_KEK_ID                 3
+
+/* SAK Key */
+#define CSM_KEY_SAK_ID                 4
+
+/* Security Access Seed Key */
+#define CSM_KEY_SEC_SEED_ID            5
+
+
 /* -------- Container: CsmGeneral (1) -------- */
 // Container struct for CsmGeneral
 typedef struct {
