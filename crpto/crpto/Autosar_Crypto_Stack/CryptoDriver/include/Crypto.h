@@ -80,6 +80,15 @@ typedef struct {
     bool    keyValid;
 } CryptoRamKeyType;
 
+typedef struct {
+    void (*Reset)(driveobject_type*);
+    Std_ReturnType (*Start)(driveobject_type*, const Crypto_JobType*);
+    Std_ReturnType (*Update)(driveobject_type*, const Crypto_JobType*);
+    Std_ReturnType (*Finish)(driveobject_type*, Crypto_JobType*);
+} CryptoAlgoHandler;
+
+
+
 /*******************************************************************************
  *                               DET Error Codes                               *
  ******************************************************************************/
@@ -123,6 +132,7 @@ Std_ReturnType Crypto_KeySetInvalid(uint32 cryptoKeyId);
 /* Debug function for printing RAM key data */
 void Crypto_DebugPrintRamBlocks(void);
 
+
 /*******************************************************************************
  *                    NVM Integration (KEY1 and CAK Blocks)                    *
  ******************************************************************************/
@@ -138,6 +148,34 @@ Std_ReturnType Crypto_MyComponent_NvBlock_Init_CAK(NVM_InitBlockRequestType req)
 Std_ReturnType Crypto_MyComponent_NvBlock_ReadFrom_CAK(const void* NvmBuffer);
 Std_ReturnType Crypto_MyComponent_NvBlock_WriteTo_CAK(void* NvmBuffer);
 Std_ReturnType Crypto_MyComponent_NvBlock_Callback_CAK(NVM_BlockRequestType req, NVM_RequestResultType result);
+
+/*******************************************************************************
+ *                   /*GCM Functions                                          *
+ ******************************************************************************/
+ Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job);
+ Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job);
+ Std_ReturnType AesGcm_Finish(driveobject_type* drv,  Crypto_JobType* job);
+ void AesGcm_Reset(driveobject_type* drv);
+
+
+
+/*******************************************************************************
+ *                   /*CMAC Functions                                          *
+ ******************************************************************************/
+ Std_ReturnType AesCmac_Start(driveobject_type* drv, const Crypto_JobType* job);
+ Std_ReturnType AesCmac_Update(driveobject_type* drv, const Crypto_JobType* job);
+ Std_ReturnType AesCmac_Finish(driveobject_type* drv, Crypto_JobType* job);
+ void AesCmac_Reset(driveobject_type* drv);
+
+
+
+
+
+
+/*******************************************************************************
+ *                   /* function for lookingup handler Object                  *
+ ******************************************************************************/
+const CryptoAlgoHandler* getHandler(uint8 mode);  
 
 /*******************************************************************************
  *                        External Configuration Objects                       *
@@ -158,6 +196,7 @@ extern const Crypto_PrimitiveInfoType decryptPrimitive;
 
 /* Job Primitive Info */
 extern Crypto_JobPrimitiveInfoType verifyJob;
+extern Crypto_JobPrimitiveInfoType AesCMACJob;
 extern Crypto_JobPrimitiveInfoType macGenerateJob;
 extern Crypto_JobPrimitiveInfoType encryptJob;
 extern Crypto_JobPrimitiveInfoType decryptJob;
@@ -176,5 +215,15 @@ extern CryptoNvBlock CryptoNvBlock_CAK;
 
 /* Crypto Driver Configuration (to be passed to Crypto_Init) */
 extern const Crypto_ConfigType Crypto_PBConfig;
+
+/*GCM Handler Object*/
+extern const CryptoAlgoHandler GcmHandler;
+
+/*CMAC Handler Object*/
+extern const CryptoAlgoHandler CmacHandler;
+
+extern const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_GCM_AES128 ;
+extern const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMAC_AES128 ;
+
 
 #endif /* CRYPTO_H_ */

@@ -358,6 +358,13 @@ Crypto_JobPrimitiveInfoType verifyJob = {
   .processingType = CRYPTO_PROCESSING_SYNC
 };
 
+Crypto_JobPrimitiveInfoType AesCMACJob = {
+  .callbackId = 1,                              // Assume 1 maps to MAC verify callback
+  .primitiveInfo = &Crypto_PrimitiveInfo_CMAC_AES128,
+  .crylfKeyId = 10,                             // Example key ID
+  .processingType = CRYPTO_PROCESSING_SYNC
+};
+
 Crypto_JobPrimitiveInfoType macGenerateJob = {
   .callbackId = 2,                              // Assume 2 maps to MAC generate callback
   .primitiveInfo = &macGeneratePrimitive,
@@ -380,12 +387,45 @@ Crypto_JobPrimitiveInfoType decryptJob = {
 };
 
 
+
 const char AES_KEY_DATA[AES_KEY_SIZE] = {
   0x00, 0x11, 0x22, 0x33,
   0x44, 0x55, 0x66, 0x77,
   0x88, 0x99, 0xaa, 0xbb,
   0xcc, 0xdd, 0xee, 0xff
 };
+
+//GCM Handler object
+const CryptoAlgoHandler GcmHandler = {
+    .Reset = AesGcm_Reset,
+    .Start = AesGcm_Start,
+    .Update = AesGcm_Update,
+    .Finish = AesGcm_Finish
+};
+
+//CMAC Handler object
+const CryptoAlgoHandler CmacHandler = {
+    .Reset = AesCmac_Reset,
+    .Start = AesCmac_Start,
+    .Update = AesCmac_Update,
+    .Finish = AesCmac_Finish
+};
+
+const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_GCM_AES128 = {
+    .algorithm = {
+        .family = CRYPTO_ALGOFAM_AES,
+        .mode = CRYPTO_ALGOMODE_GCM, 
+        .keyLength = 16
+    }
+};
+const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMAC_AES128 = {
+    .algorithm = {
+        .family = CRYPTO_ALGOFAM_AES,
+        .mode = CRYPTO_ALGOMODE_CMAC, 
+        .keyLength = 16
+    }
+};
+
 
 //CryptoKeyElement GCM_KeyElement = {
 //  .CryptoKeyElementId=0,
