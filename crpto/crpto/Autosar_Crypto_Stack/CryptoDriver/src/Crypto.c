@@ -563,7 +563,12 @@ Std_ReturnType Crypto_CancelJob(uint32 objectId, Crypto_JobType* job)
         obj->jobId = 0;
         obj->status = CRYPTO_JOBSTATE_IDLE;
         job->jobState = CRYPTO_JOBSTATE_IDLE;
-        AesGcm_Reset(obj);
+
+        uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
+        CryptoAlgoHandler* handler= getHandler(mode);
+
+        handler->Reset(obj); 
+        
         return E_OK;
     }
 
@@ -634,8 +639,7 @@ if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
 
     printf("%d\n", mode);
     CryptoAlgoHandler* handler= getHandler(mode);
-    if(handler== NULL) printf("noo");
-        printf("reached here7\n");
+
 
 
     // Dispatch to appropriate handler (e.g., MAC or encryption/decryption)
