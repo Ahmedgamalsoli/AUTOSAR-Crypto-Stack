@@ -143,6 +143,7 @@ Std_ReturnType CryIf_KeyElementSet (
  const uint8* keyPtr,
  uint32 keyLength
  ){
+
     if(cryIfKeyId >= CRYIF_MAX_KEYS) return E_NOT_OK;
 
     // Map the CryIf Key ID to the actual CryptoKeyId
@@ -152,11 +153,14 @@ Std_ReturnType CryIf_KeyElementSet (
         return E_NOT_OK;
     }
 
+    uint32 mapped_cryptoKeyElementId;
+
+     if(MapCryIfToCrypto(keyElementId, &mapped_cryptoKeyElementId) != E_OK ) return E_NOT_OK;
      uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
 
 
 
-    return Crypto_KeyElementSet(mapped_cryptoKeyId,keyElementId,keyPtr,keyLength);
+    return Crypto_KeyElementSet(mapped_cryptoKeyId,mapped_cryptoKeyElementId,keyPtr,keyLength);
  }
 
 
@@ -189,6 +193,7 @@ Std_ReturnType CryIf_KeySetValid (
     }
 
     uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+     
 
 
         
@@ -212,10 +217,12 @@ Std_ReturnTypeCryIf_KeyElementGet(
     }
 
     uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+    uint32 mapped_cryptoKeyElementId;
 
+    if(MapCryIfToCrypto(keyElementId, &mapped_cryptoKeyElementId) != E_OK ) return E_NOT_OK;
 
     // Forward the request to the underlying crypto driver
-    return Crypto_KeyElementGet(mapped_cryptoKeyId,keyElementId,resultPtr,resultLengthPtr);
+    return Crypto_KeyElementGet(mapped_cryptoKeyId,mapped_cryptoKeyElementId,resultPtr,resultLengthPtr);
  }
 
 
@@ -243,13 +250,21 @@ Std_ReturnType CryIf_KeyElementCopyPartial(
         return E_NOT_OK;
     }
 
+    uint32 mapped_sourcecryptoKeyElementId;
+    uint32 mapped_targetcryptoKeyElementId;
+
+    if(MapCryIfToCrypto(keyElementId, &mapped_sourcecryptoKeyElementId) != E_OK ) return E_NOT_OK;
+    if(MapCryIfToCrypto(keyElementId, &mapped_targetcryptoKeyElementId) != E_OK ) return E_NOT_OK;
+
+
     uint32 mapped_source_cryptoKeyId = keyConfigSource->CryIfKeyRef->CryptoKeyId;
     uint32 mapped_target_cryptoKeyId = keyConfigTarget->CryIfKeyRef->CryptoKeyId;
 
 
-   return  Crypto_KeyElementCopyPartial(mapped_source_cryptoKeyId, keyElementId, keyElementSourceOffset,
+
+   return  Crypto_KeyElementCopyPartial(mapped_source_cryptoKeyId, mapped_sourcecryptoKeyElementId, keyElementSourceOffset,
      keyElementTargetOffset, keyElementCopyLength,
-    mapped_target_cryptoKeyId ,targetKeyElementId);
+    mapped_target_cryptoKeyId , mapped_sourcecryptoKeyElementId);
  }
 
 
