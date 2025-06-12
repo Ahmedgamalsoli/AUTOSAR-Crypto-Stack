@@ -240,12 +240,21 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
     }
     
 }
-
+/*******************************************************************************
+ *                          Handler Lookup Function
+ ******************************************************************************/
+const CryptoAlgoHandler* getHandler(uint8 mode) {
+    switch (mode) {
+        case CRYPTO_ALGOMODE_CMAC: return &CmacHandler;
+        case CRYPTO_ALGOMODE_GCM:  return &GcmHandler;
+        default: return NULL_PTR;
+    }
+}
 
 /*******************************************************************************
  *                           AES-GCM Engine Functions
  ******************************************************************************/
-static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job) {
+ Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* job) {
     mbedtls_gcm_init(&gcm);
     printf("Start\n");
     printf("55\n");
@@ -294,7 +303,7 @@ static Std_ReturnType AesGcm_Start(driveobject_type* drv, const Crypto_JobType* 
 }
 
 
-static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
+ Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
     uint32 input_len = job->jobPrimitiveInputOutput.inputLength;
     printf("%d\n",input_len);
@@ -311,8 +320,7 @@ static Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType*
 }
 
 
-
-static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
+ Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) {
     size_t tag_len=16;
     uint8 tag[tag_len];
     
@@ -411,7 +419,7 @@ static Std_ReturnType AesGcm_Finish(driveobject_type* drv, Crypto_JobType* job) 
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
 
-static void AesGcm_Reset(driveobject_type* drv) {
+void AesGcm_Reset(driveobject_type* drv) {
     
     mbedtls_gcm_free(&gcm);
 }
@@ -421,7 +429,7 @@ static void AesGcm_Reset(driveobject_type* drv) {
 /*******************************************************************************
  *                           AES-CMAC Engine Functions
  ******************************************************************************/
-static Std_ReturnType AesCmac_Start(driveobject_type* drv, const Crypto_JobType* job) {
+ Std_ReturnType AesCmac_Start(driveobject_type* drv, const Crypto_JobType* job) {
 
     mbedtls_cipher_init(&cmac_ctx);
 
@@ -490,7 +498,7 @@ static Std_ReturnType AesCmac_Start(driveobject_type* drv, const Crypto_JobType*
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
 
-static Std_ReturnType AesCmac_Update(driveobject_type* drv, const Crypto_JobType* job) {
+ Std_ReturnType AesCmac_Update(driveobject_type* drv, const Crypto_JobType* job) {
     printf("Update");
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
     uint32 input_len = job->jobPrimitiveInputOutput.inputLength;
@@ -504,7 +512,7 @@ static Std_ReturnType AesCmac_Update(driveobject_type* drv, const Crypto_JobType
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
 
-static Std_ReturnType AesCmac_Finish(driveobject_type* drv, Crypto_JobType* job) {
+ Std_ReturnType AesCmac_Finish(driveobject_type* drv, Crypto_JobType* job) {
    
     uint8_t computed_tag[16]; // CMAC tag is always 16 bytes for AES
 
@@ -525,7 +533,7 @@ static Std_ReturnType AesCmac_Finish(driveobject_type* drv, Crypto_JobType* job)
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
 
-static void AesCmac_Reset(driveobject_type* drv) {
+ void AesCmac_Reset(driveobject_type* drv) {
     
      //mbedtls_cipher_cmac_reset(&cmac_ctx);
      mbedtls_cipher_free(&cmac_ctx);
@@ -607,14 +615,27 @@ if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
 
 
     // Decode operation mode
-    uint8 mode = job->jobPrimitiveInputOutput.mode;
-    bool start  = (mode & CRYPTO_OPERATIONMODE_START)  != 0;
-    bool update = (mode & CRYPTO_OPERATIONMODE_UPDATE) != 0;
-    bool finish = (mode & CRYPTO_OPERATIONMODE_FINISH) != 0;
-    bool single = (mode & CRYPTO_OPERATIONMODE_SINGLECALL) == CRYPTO_OPERATIONMODE_SINGLECALL;
+    uint8 primitive_inout_mode = job->jobPrimitiveInputOutput.mode;
+    bool start  = (primitive_inout_mode & CRYPTO_OPERATIONMODE_START)  != 0;
+    bool update = (primitive_inout_mode & CRYPTO_OPERATIONMODE_UPDATE) != 0;
+    bool finish = (primitive_inout_mode & CRYPTO_OPERATIONMODE_FINISH) != 0;
+    bool single = (primitive_inout_mode & CRYPTO_OPERATIONMODE_SINGLECALL) == CRYPTO_OPERATIONMODE_SINGLECALL;
 
     Std_ReturnType retVal = E_NOT_OK;
         printf("reached here6\n");
+
+
+    printf("Job mode: %d\n", job->jobPrimitiveInfo->primitiveInfo->algorithm.mode);
+
+
+
+
+    uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
+
+    printf("%d\n", mode);
+    CryptoAlgoHandler* handler= getHandler(mode);
+    if(handler== NULL) printf("noo");
+        printf("reached here7\n");
 
 
     // Dispatch to appropriate handler (e.g., MAC or encryption/decryption)
@@ -631,13 +652,11 @@ if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
             obj->status = CRYPTO_JOBSTATE_ACTIVE;
             job->jobState = CRYPTO_JOBSTATE_ACTIVE;
             printf("reset\n");
-            AesCmac_Reset(obj);
             printf("start\n");
+            handler->Reset(obj);
+            handler->Start(obj,job);
 
-            AesCmac_Start(obj, job);
-
-            // AesGcm_Reset(obj);
-            // AesGcm_Start(obj, job);
+            
         } else {
             // Job already active
             if (start) {
@@ -646,11 +665,9 @@ if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
                 obj->status = CRYPTO_JOBSTATE_ACTIVE;
                 job->jobState = CRYPTO_JOBSTATE_ACTIVE;
 
-
-                 AesCmac_Reset(obj);
-                 AesCmac_Start(obj, job);
-                // AesGcm_Reset(obj);
-                // AesGcm_Start(obj, job);
+                
+                handler->Reset(obj);
+                handler->Start(obj,job);
             } else if (obj->jobId != job->jobId) {
                 // Trying to update or finish a different job → error
                 return CRYPTO_E_BUSY;
@@ -666,10 +683,10 @@ if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
         // Handle UPDATE phase
         if (update) {
             printf("here 11\n");
-            retVal = AesCmac_Update(obj, job);
+            
+            retVal = handler->Update(obj,job);
             printf("here 22\n");
 
-            //retVal = AesGcm_Update(obj, job);
             if (retVal != E_OK) {
                 // Abort job on failure
                 obj->status = CRYPTO_JOBSTATE_IDLE;
@@ -680,13 +697,15 @@ if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
 
         // Handle FINISH phase
         if (finish) {
-            retVal = AesCmac_Finish(obj, job);
-            //retVal = AesGcm_Finish(obj, job);
+            
+            retVal = handler->Finish(obj,job);
 
             // Cleanup after job completion
             obj->status = CRYPTO_JOBSTATE_IDLE;
             job->jobState = CRYPTO_JOBSTATE_IDLE;
-             AesCmac_Reset(obj);
+
+            
+             handler->Reset(obj);
             //AesGcm_Reset(obj);
 
             return retVal;
@@ -2156,23 +2175,22 @@ int bytes_processed=0;
 
     uint8 actual_tag[16]; // Buffer to receive generated tag
     uint32 actual_tag_len = sizeof(actual_tag); // Max size of output buffer
-        
+                printf("calling processjobstart \n");
+
     Crypto_JobType cmacJob;
     cmacJob.jobState = CRYPTO_JOBSTATE_IDLE;
-
     cmacJob.jobPrimitiveInputOutput.inputPtr = NULL;
     cmacJob.jobPrimitiveInputOutput.inputLength = 0;
-
-
     cmacJob.jobPrimitiveInputOutput.outputPtr = actual_tag;
     cmacJob.jobPrimitiveInputOutput.outputLengthPtr = &actual_tag_len;
-
     cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
-
-
     cmacJob.cryptoKeyId = 0;
     cmacJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+        printf("calling processjob111 \n");
 
+    cmacJob.jobPrimitiveInfo = &AesCMACJob;
+
+    printf("calling processjob \n");
     Crypto_ProcessJob(0,&cmacJob);
      uint32_t current_chunk_len;
     while(bytes_processed < message_len){
@@ -2204,7 +2222,6 @@ int bytes_processed=0;
     printf("%02X", actual_tag[i]); // %02X prints a byte as two hexadecimal characters, padded with a leading zero if necessary
 }
 
-    printf("calling process job\n");
 
 
 
