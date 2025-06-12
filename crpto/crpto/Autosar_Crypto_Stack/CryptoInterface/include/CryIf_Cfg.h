@@ -52,6 +52,32 @@ extern "C" {
 /* Security Access Seed Key */
 #define CRYIF_KEY_SEC_SEED_ID            5
 
+/*------------------------------------------
+ * KeyElement Configuration
+ *----------------------------------------*/
+/* GCM Key Elements */
+#define CRYIF_KEYELEMENT_GCM_ELEMENT1_ID      200
+#define CRYIF_KEYELEMENT_GCM_ELEMENT2_ID      201
+
+/* CAK Key Element */
+#define CRYIF_KEYELEMENT_CAK_ID               202
+
+/* ICK Key Element */
+#define CRYIF_KEYELEMENT_ICK_ID               203
+
+/* KEK Key Element */
+#define CRYIF_KEYELEMENT_KEK_ID               204
+
+/* SAK Key Element */
+#define CRYIF_KEYELEMENT_SAK_ID               205
+
+/* Security Access Seed Key Element */
+#define CRYIF_KEYELEMENT_SEC_SEED_ID          206
+
+
+
+/*/ Number of CryIf Key map entries */
+#define NUM_KEY_MAP_ENTRIES (sizeof(CryIf_KeyMapTable) / sizeof(CryIf_KeyMapTable[0]))
 
 
 /*------------------------------------------
@@ -91,7 +117,22 @@ typedef struct {
 
 
 
+//CryIf KeyMap to map CryIf keyelement Ids to Crypto keyelement Ids
+typedef struct {
+    uint32 cryIfKeyElementId;
+    uint32 cryptoKeyElementId;
+} CryIf_KeyMapType;
 
+
+const CryIf_KeyMapType CryIfToCrypto_KeyMapTable[] = {
+    { CRYIF_KEYELEMENT_GCM_ELEMENT1_ID, CRYPTO_KEY_ELEMENT_GCM1_ID },
+    { CRYIF_KEYELEMENT_GCM_ELEMENT2_ID, CRYPTO_KEY_ELEMENT_GCM2_ID},
+    { CRYIF_KEYELEMENT_CAK_ID,          CRYPTO_KEY_ELEMENT_CAK_ID},
+    { CRYIF_KEYELEMENT_ICK_ID,          CRYPTO_KEY_ELEMENT_ICK_ID },
+    { CRYIF_KEYELEMENT_KEK_ID,          CRYPTO_KEY_ELEMENT_KEK_ID },
+    { CRYIF_KEYELEMENT_SAK_ID,          CRYPTO_KEY_ELEMENT_SAK_ID },
+    { CRYIF_KEYELEMENT_SEC_SEED_ID,     CRYPTO_KEY_ELEMENT_SEC_SEED_ID },
+};
 
 
 

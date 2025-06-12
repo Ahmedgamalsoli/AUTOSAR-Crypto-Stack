@@ -40,6 +40,7 @@ Std_ReturnType CryIf_KeyElementSet (uint32 cryIfKeyId,uint32 keyElementId,const 
 Std_ReturnType CryIf_KeyElementGet(uint32 cryIfKeyId,uint32 keyElementId,uint8* resultPtr,uint32* resultLengthPtr);
 Std_ReturnType CryIf_KeySetValid ( uint32 cryIfKeyId);
 Std_ReturnType CryIf_KeySetInvalid (uint32 cryIfKeyId);
+Std_ReturnType MapCryIfToCrypto(uint32 cryIfId, uint32* cryptoIdOut);
 
 /* ===================[EXTERN DECLARATIONS]================================= */
 

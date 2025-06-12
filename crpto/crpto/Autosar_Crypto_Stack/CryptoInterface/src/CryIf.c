@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include "cryIf.h"
+#include "CryIf_Cfg.h"
 #include "crypto.h"
 
 
@@ -27,6 +28,18 @@ void CryIf_ReportError(uint8 ApiId, uint8 ErrorId)
            (unsigned)ErrorId);
 }
 
+
+
+
+Std_ReturnType MapCryIfToCrypto(uint32 cryIfId, uint32* cryptoIdOut) {
+    for (uint32 i = 0; i < NUM_KEY_MAP_ENTRIES; i++) {
+        if (CryIf_KeyMapTable[i].cryIfKeyElementId == cryIfId) {
+            *cryptoIdOut = CryIf_KeyMapTable[i].cryptoKeyElementId;
+            return E_OK;
+        }
+    }
+    return E_NOT_OK;  // not found
+}
 
 void CryIf_Init(const CryIf_ConfigType* configPtr) {
     if (configPtr == NULL) {
@@ -140,6 +153,7 @@ Std_ReturnType CryIf_KeyElementSet (
     }
 
      uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
+
 
 
     return Crypto_KeyElementSet(mapped_cryptoKeyId,keyElementId,keyPtr,keyLength);

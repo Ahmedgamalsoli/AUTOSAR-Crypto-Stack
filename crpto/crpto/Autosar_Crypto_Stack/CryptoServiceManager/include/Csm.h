@@ -22,6 +22,7 @@ typedef struct {
 
 
 void Csm_Init(const Csm_ConfigType* configPtr);
+Std_ReturnType MapCsmToCryIf(uint32 csmId, uint32* cryIfIdOut);
 
 /* ===================[EXTERN DECLARATIONS]================================= */
 
