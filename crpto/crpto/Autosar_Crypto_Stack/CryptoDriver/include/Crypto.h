@@ -75,6 +75,7 @@ typedef struct {
 
 /* Structure representing RAM storage of a key */
 
+
 /* AES-CMAC-PRF-128 Specific Configuration */
 typedef struct {
     const uint8_t* counter;
