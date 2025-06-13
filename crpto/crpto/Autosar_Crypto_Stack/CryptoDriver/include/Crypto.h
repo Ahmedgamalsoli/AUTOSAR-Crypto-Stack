@@ -74,10 +74,42 @@ typedef struct {
 } Crypto_ConfigType;
 
 /* Structure representing RAM storage of a key */
+
+
+/* AES-CMAC-PRF-128 Specific Configuration */
+typedef struct {
+    const uint8_t* counter;
+    uint32 counterLength;
+    const uint8_t* label;
+    uint32 labelLength;
+    const uint8_t* separator;  // Typically single 0x00 byte
+    uint32 separatorLength;    // Usually 1
+    const uint8_t* context;
+    uint32 contextLength;
+    // Output length omitted (fixed to 128 bits)
+} Crypto_KdfConfig_AesCmacPrf128Type;
+
+
+/* AUTOSAR KDF Algorithm Types */
+typedef enum {
+    CRYPTO_KDFALGORITHM_HKDF_SHA256,
+    CRYPTO_KDFALGORITHM_AES_CMAC_PRF_128,
+    // ... other algorithms
+} Crypto_KdfAlgorithmType;
+
+typedef struct {
+    Crypto_KdfAlgorithmType kdfAlgorithm;
+    union {
+        Crypto_KdfConfig_AesCmacPrf128Type aesCmacPrf128;
+        // ... other algorithm configs
+    } cfg;
+} Crypto_KdfConfigType;
+/*cryptoramkeytype */
 typedef struct {
     uint8   keyElementData[MAX_KEY_ELEMENTS][MAX_KEY_ELEMENT_SIZE];
     uint32  keyElementSize[MAX_KEY_ELEMENTS];
     bool    keyValid;
+    Crypto_KdfConfigType* kdfConfig; // KDF parameters
 } CryptoRamKeyType;
 
 typedef struct {
@@ -102,12 +134,20 @@ typedef struct {
 /*******************************************************************************
  *                       Function Prototypes - Public APIs                     *
  ******************************************************************************/
+/* Report Error Function */
+void Crypto_ReportError(uint8 ApiId, uint8 ErrorId);
+
+/* Load Init Value Function */
+static void LoadInitValuesForKey(const CryptoKey* keyCfg, CryptoRamKeyType* ramKey, boolean persistentOnly);
 
 /* Initialization function */
 void Crypto_Init(const Crypto_ConfigType* configPtr);
 
 /* Process crypto job (MAC, encryption, etc.) */
 Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job);
+
+/* Cancel crypto job*/
+Std_ReturnType Crypto_CancelJob(uint32 objectId, Crypto_JobType* job);
 
 /* Set a key element into the key store */
 Std_ReturnType Crypto_KeyElementSet(
@@ -133,6 +173,20 @@ Std_ReturnType Crypto_KeySetInvalid(uint32 cryptoKeyId);
 void Crypto_DebugPrintRamBlocks(void);
 
 
+ Std_ReturnType Crypto_KeyDerive (
+ uint32 cryptoKeyId,
+ uint32 targetCryptoKeyId
+ );
+ 
+Std_ReturnType Crypto_CFGSet(
+uint32 targetCryptoKeyId, 
+uint32 targetKeyElementId, 
+const Crypto_KdfConfig_AesCmacPrf128Type* cfgPtr, 
+uint32 cfgLength
+);
+
+CryptoKey* FindKeyById(uint32 cryptoKeyId);
+CryptoKeyElement* FindKeyElementById(CryptoKey* key, uint32 keyElementId);
 /*******************************************************************************
  *                    NVM Integration (KEY1 and CAK Blocks)                    *
  ******************************************************************************/
@@ -226,4 +280,5 @@ extern const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_GCM_AES128 ;
 extern const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMAC_AES128 ;
 
 
-#endif /* CRYPTO_H_ */
+#endif 
+/* CRYPTO_H_ */
