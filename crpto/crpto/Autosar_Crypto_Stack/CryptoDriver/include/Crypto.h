@@ -125,12 +125,20 @@ typedef struct {
 /*******************************************************************************
  *                       Function Prototypes - Public APIs                     *
  ******************************************************************************/
+/* Report Error Function */
+void Crypto_ReportError(uint8 ApiId, uint8 ErrorId);
+
+/* Load Init Value Function */
+static void LoadInitValuesForKey(const CryptoKey* keyCfg, CryptoRamKeyType* ramKey, boolean persistentOnly);
 
 /* Initialization function */
 void Crypto_Init(const Crypto_ConfigType* configPtr);
 
 /* Process crypto job (MAC, encryption, etc.) */
 Std_ReturnType Crypto_ProcessJob(uint32 objectId, Crypto_JobType* job);
+
+/* Cancel crypto job*/
+Std_ReturnType Crypto_CancelJob(uint32 objectId, Crypto_JobType* job);
 
 /* Set a key element into the key store */
 Std_ReturnType Crypto_KeyElementSet(
@@ -168,6 +176,8 @@ const Crypto_KdfConfig_AesCmacPrf128Type* cfgPtr,
 uint32 cfgLength
 );
 
+CryptoKey* FindKeyById(uint32 cryptoKeyId);
+CryptoKeyElement* FindKeyElementById(CryptoKey* key, uint32 keyElementId);
 /*******************************************************************************
  *                    NVM Integration (KEY1 and CAK Blocks)                    *
  ******************************************************************************/
