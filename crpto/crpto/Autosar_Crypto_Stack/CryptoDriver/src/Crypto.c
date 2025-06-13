@@ -506,7 +506,7 @@ void AesGcm_Reset(driveobject_type* drv) {
     uint32 input_len = job->jobPrimitiveInputOutput.inputLength;
     printf("%d\n",input_len);
     printf("Update");
- 
+ /*stop here*/
     int ret = mbedtls_cipher_cmac_update(&cmac_ctx, input, input_len);
     printf("11\n");
     printf("%d\n",ret);
@@ -567,9 +567,9 @@ Std_ReturnType Crypto_CancelJob(uint32 objectId, Crypto_JobType* job)
         job->jobState = CRYPTO_JOBSTATE_IDLE;
 
         uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
-        CryptoAlgoHandler* handler= getHandler(mode);
+        CryptoAlgoHandler* handler= getHandler(mode);//GcmHandler
 
-        handler->Reset(obj); 
+        handler->Reset(obj); //GcmHandler->reset(object)
         
         return E_OK;
     }
@@ -1328,34 +1328,16 @@ Std_ReturnType Crypto_KeyElementCopyPartial(
     return E_OK;
 }
 
-    // CryptoRamKeyType sourceKey = {
-    //     .keyElementData[0] = {0x1a,0xb9,0x02,0x4f,0xa0,0x4a,0x03,0xfe,
-    //                         0xb9,0x02,0x4f,0xa0,0x4a,0x03,0xfe,0x11},
-    //     .keyElementSize[0] = 16,
-    //     .keyValid = true
-    // };
-
-    // // Target key buffer
-    // // uint8_t derived[16];
-    // CryptoRamKeyType targetKey = {
-    //     .keyElementSize[0] = 16,
-    //     .keyValid = true,
-    //     .kdfConfig = &(Crypto_KdfConfigType){
-    //         .kdfAlgorithm = CRYPTO_KDFALGORITHM_AES_CMAC_PRF_128,
-    //         .cfg.aesCmacPrf128 = cfg
-    //     }
-    // };
 
 Std_ReturnType Crypto_KeyDerive (uint32 cryptoKeyId,uint32 targetCryptoKeyId)
 {
     int ret = 0;
     uint8_t K[16]; // Intermediate key
-    // printf("\n START \n");
+    
     if (cryptoKeyId > CRYPTO_MAX_KEYS || targetCryptoKeyId > CRYPTO_MAX_KEYS) {
-        // printf("\n E_NOT_OK \n");
         return E_NOT_OK;
     }
-    // Retrieve key objects
+    
     CryptoRamKeyType* sourcekey = &Crypto_RamKeyBlocks[cryptoKeyId];
     CryptoRamKeyType* targetkey = &Crypto_RamKeyBlocks[targetCryptoKeyId];
     CryptoRamKeyType sourceKey = {
@@ -1363,29 +1345,23 @@ Std_ReturnType Crypto_KeyDerive (uint32 cryptoKeyId,uint32 targetCryptoKeyId)
         .keyValid = true
     };
 
-    // Target key buffer
-    // uint8_t derived[16];
     CryptoRamKeyType targetKey = {
         .keyElementSize[0] = 16,
         .keyValid = true,
     };
-    // Validate key IDs and states
+   
     if(sourcekey->keyElementSize[CryptoKeyElementDataIndex] == 0 || targetkey->keyElementSize[CryptoKeyElementDataIndex] == 0){
-        // printf("\n CRYPTO_E_KEY_EMPTY \n");
+        
         return CRYPTO_E_KEY_EMPTY;
     }
-    // if(sourcekey->keyValid == false || targetkey->keyValid == false){
-    //     printf("\n CRYPTO_E_KEY_NOT_VALID \n");
-    //     return CRYPTO_E_KEY_NOT_VALID;
-    // }
+
     // Get AES-128 cipher info
     const mbedtls_cipher_info_t* cipher_info = 
         mbedtls_cipher_info_from_type(MBEDTLS_CIPHER_AES_128_ECB);
     if (!cipher_info) {
-        // printf("\n CRYPTO_E_KEY_DERIVATION_FAILED \n");
         return E_NOT_OK;
     }
-    printf("\nStep1\n");
+
     if (sourcekey->keyElementSize[0] == 16) {
         memcpy(K, sourcekey->keyElementData[0], 16);
     }else {
@@ -1394,7 +1370,7 @@ Std_ReturnType Crypto_KeyDerive (uint32 cryptoKeyId,uint32 targetCryptoKeyId)
         ret = mbedtls_cipher_cmac(
             mbedtls_cipher_info_from_type(MBEDTLS_CIPHER_AES_128_ECB),
             zero_key,
-            16,
+            128,
             sourcekey->keyElementData[0],
             sourcekey->keyElementSize[0],
             K
@@ -1407,82 +1383,70 @@ Std_ReturnType Crypto_KeyDerive (uint32 cryptoKeyId,uint32 targetCryptoKeyId)
     }
     // Step 2: Prepare data buffer (RFC 4615 Section 3)
     Crypto_KdfConfig_AesCmacPrf128Type* cfg = &targetkey->kdfConfig->cfg.aesCmacPrf128;
-    printf("\nStep2\n");
+
     // CORRECTED DATA BUFFER: [label] || [separator] || [context] || [output_length]
     size_t data_len = cfg->counterLength + cfg->labelLength + cfg->separatorLength + cfg->contextLength + 2; //4 for outputlength var
-    printf("\nStep2\n");
-    uint8_t* data = (uint8_t*)malloc(data_len); 
-    printf("\nStep2\n");
+
+// Define maximum buffer size (adjust based on your requirements)
+    #define MAX_DERIVE_BUFFER 256
+    if (data_len > MAX_DERIVE_BUFFER) {
+        return E_NOT_OK;  // Handle oversized data
+    }
+    
+    uint8_t data[MAX_DERIVE_BUFFER];
     uint8_t* p = data;
-    printf("\nStep2\n");
-    // 1. Counter
+
+    // Build buffer contiguously on stack
     memcpy(p, cfg->counter, cfg->counterLength);
     p += cfg->counterLength;
-    printf("\nStep2\n");
-    // 2. Label
+    
     memcpy(p, cfg->label, cfg->labelLength);
     p += cfg->labelLength;
-    printf("\nStep2\n");
-    // 3. Separator (0x00 byte)
+    
     memcpy(p, cfg->separator, cfg->separatorLength);
     p += cfg->separatorLength;
-    printf("\nStep2\n");
-    // 4. Context
+    
     memcpy(p, cfg->context, cfg->contextLength);
     p += cfg->contextLength;
-    printf("\nStep2\n");
-    // 5. Output length in bits (big-endian)
-    // uint32_t out_len_bits = 128;  // Fixed for AES-CMAC-PRF-128
-    // *p++ = (out_len_bits >> 24) & 0xFF;//0
-    // *p++ = (out_len_bits >> 16) & 0xFF;//0
-    // *p++ = (out_len_bits >> 8) & 0xFF;//0
-    // *p++ = out_len_bits & 0xFF;//128
-    //or
-    *p++ = 0x00;
-    *p++ = 0x80; 
+    
+    // Output length in bits (big-endian, 2 bytes)
+    *p++ = 0x00;  // High byte (0 for 128 bits)
+    *p++ = 0x80;  // Low byte (128 in hex)
+    Crypto_PrintHex(data, sizeof(data));
     
     // Step 3: Final CMAC
-    if(K == NULL)
-        printf("\n k \n");
-    if(data == NULL)
-        printf("\n k \n");
-    if(targetkey->keyElementData[0] == NULL)
-        printf("\n k \n");
-
     ret = mbedtls_cipher_cmac(
         mbedtls_cipher_info_from_type(MBEDTLS_CIPHER_AES_128_ECB),
-        K, 16,
+        K, 128,
         data, data_len,
         targetkey->keyElementData[0]
     );
-    free(data);
-    printf("\n%d\n",ret);
-    if (ret != 0) return E_NOT_OK;
-    printf("\nfinih\n");
-    targetkey->keyValid = true;
-    return E_OK;
 
+    if (ret != 0) return E_NOT_OK;
+    
+    targetkey->keyValid = true;
+
+    return E_OK;
 }
 
 Std_ReturnType Crypto_CFGSet(uint32 targetCryptoKeyId, uint32 targetKeyElementId, const Crypto_KdfConfig_AesCmacPrf128Type* cfgPtr, uint32 cfgLength)
 {
     CryptoKey* targetKey = FindKeyById(targetCryptoKeyId);
     if (!targetKey) return CRYPTO_E_KEY_EMPTY;
-    printf("1");
+    
     CryptoKeyElement* ke = FindKeyElementById(targetKey, targetKeyElementId);
     if (!ke) return CRYPTO_E_KEY_NOT_AVAILABLE;
-    printf("1");
+   
     // if (ke->CryptoKeyElementWriteAccess != CRYPTO_WA_ALLOWED)
     //     return CRYPTO_E_KEY_WRITE_FAIL;
-    // printf("1");
     // // if (ke->CryptoKeyElementSize != cfgLength)
     // //     return CRYPTO_E_KEY_SIZE_MISMATCH;
-    // printf("1");
+
     // Assign kdfConfig
     static Crypto_KdfConfigType kdfConfigs;  // Ensure this has proper size and scope
     kdfConfigs= (Crypto_KdfConfigType){
         .kdfAlgorithm = CRYPTO_KDFALGORITHM_AES_CMAC_PRF_128,
-        .cfg.aesCmacPrf128 = (const uint8_t*)cfgPtr
+        .cfg.aesCmacPrf128 = *cfgPtr
     };
 
     Crypto_RamKeyBlocks[targetCryptoKeyId].kdfConfig = &kdfConfigs;
@@ -1490,6 +1454,7 @@ Std_ReturnType Crypto_CFGSet(uint32 targetCryptoKeyId, uint32 targetKeyElementId
 
     return E_OK;
 }
+
 /*copykeypartial_example main*/
 // int main()
 // {
@@ -2309,7 +2274,7 @@ int main(void)
 
 // const uint32_t MY_512_BYTES_LEN = sizeof(my_512_bytes); // This will now correctly be 512
 uint8_t message[] = {
-     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
+    0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,
     0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
     0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F,
     0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F,
@@ -2346,9 +2311,9 @@ uint8_t message[] = {
 
 
 
-const uint32_t message_len= sizeof(message);
+    const uint32_t message_len= sizeof(message);
 
-int bytes_processed=0;
+    int bytes_processed=0;
 
 
 
@@ -2395,7 +2360,7 @@ int bytes_processed=0;
     cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
     Crypto_ProcessJob(0,&cmacJob);
     bytes_processed += current_chunk_len;
-
+    
     }
 
     cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_FINISH;
@@ -2407,21 +2372,11 @@ int bytes_processed=0;
     printf("Generated CMAC Tag: ");
     for (uint32 i = 0; i < actual_tag_len; i++) {
     printf("%02X", actual_tag[i]); // %02X prints a byte as two hexadecimal characters, padded with a leading zero if necessary
-}
-
-
-
-
+    }
 
     Crypto_DebugPrintRamBlocks();
 
-
-
-    /**********************************************************************************/
-    // CryptoRamKeyType* ram = &Crypto_RamKeyBlocks[cryptoKeyId];
-    // Crypto_PrintHex(ram->keyElementData[0], ram->keyElementSize[0]);
-
-    /*test key derivatoion */
+    /****************************************test key derivatoion ******************************************/
     // uint32_t cryptoKeyId = 0; //already defined
     uint32 targetCryptoKeyId = 1;
     // Test configuration
@@ -2438,7 +2393,6 @@ int bytes_processed=0;
 
     // Set source key (16 bytes)
 
-
     if (Crypto_KeyElementSet(0, 0, testkey4, sizeof(testkey4)) == E_OK) {
         printf("KeyElement 0 written successfully.\n");
     } else {
@@ -2449,17 +2403,13 @@ int bytes_processed=0;
     } else {
         printf("Failed to write CFG 0.\n");
     }
-    // Target key buffer
-    // uint8_t derived[16];
+    CryptoRamKeyType* ram = &Crypto_RamKeyBlocks[targetCryptoKeyId];
+
 
     // Execute derivation
     Crypto_KeyDerive(cryptoKeyId, targetCryptoKeyId);  // Using dummy IDs
     Crypto_DebugPrintRamBlocks();
-    // derived[] should now contain:
-    // b5 7a 0b 05 f4 3e 96 00 c3 c4 d1 5c 1e 3c 26 e8
-
-        
+    //keyID 1 , element 0 should now contain:
+    // b5 7a 0b 05 f4 3e 96 00 c3 c4 d1 5c 1e 3c 26 e8 
     while (1);
-    
-    
 }
