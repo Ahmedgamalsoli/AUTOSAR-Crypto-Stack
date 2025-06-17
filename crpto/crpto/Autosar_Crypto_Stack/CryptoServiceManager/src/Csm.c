@@ -10,27 +10,39 @@
 #include "mbedtls/gcm.h"
 
 
-Std_ReturnType MapCsmToCryIf(uint32 csmId, uint32* cryIfIdOut) {
-    for (uint32 i = 0; i < NUM_CSM_TO_CRYIF_MAP_ENTRIES; i++) {
-        if (CsmToCryIf_KeyMapTable[i].csmKeyElementId == csmId) {
-            *cryIfIdOut = CsmToCryIf_KeyMapTable[i].cryIfKeyElementId;
-            return E_OK;
-        }
-    }
-    return E_NOT_OK;  // not found
-}
+// Std_ReturnType MapCsmToCryIf(uint32 csmId, uint32* cryIfIdOut) {
+//     for (uint32 i = 0; i < NUM_CSM_TO_CRYIF_MAP_ENTRIES; i++) {
+//         if (CsmToCryIf_KeyMapTable[i].csmKeyElementId == csmId) {
+//             *cryIfIdOut = CsmToCryIf_KeyMapTable[i].cryIfKeyElementId;
+//             return E_OK;
+//         }
+//     }
+//     return E_NOT_OK;  // not found
+// }
 
 
 void Csm_Init(const Csm_ConfigType* configPtr){
 
 }
 
+Std_ReturnType MapCsmToCryIf(uint32 csmId, uint32* cryIfIdOut) {
+    // for (uint32 i = 0; i < NUM_CSM_TO_CRYIF_MAP_ENTRIES; i++) {
+    //     if (CsmToCryIf_KeyMapTable[i].csmKeyElementId == csmId) {
+    //         *cryIfIdOut = CsmToCryIf_KeyMapTable[i].cryIfKeyElementId;
+    //         return E_OK;
+    //     }
+    // }
+    // return E_NOT_OK;  // not found
+}
+
+
  Std_ReturnType Csm_KeyElementSet (
  uint32 keyId,
  uint32 keyElementId,
  const uint8* keyElementPtr,
  uint32 keyElementLength
  ){
+    if(keyId <100 )
     if(keyElementPtr == NULL) return E_NOT_OK;
 
     if (CsmKeys[keyId] == NULL_PTR || CsmKeys[keyId]->CsmKeyRef == NULL_PTR) {
@@ -38,19 +50,14 @@ void Csm_Init(const Csm_ConfigType* configPtr){
 
     CsmKey* csmkey = CsmKeys[keyId];
     uint8 mapped_cryIfKeyId = csmkey->CsmKeyRef->CryIfKeyId;
+    
 
    return CryIf_KeyElementSet(mapped_cryIfKeyId,keyElementId,keyElementPtr,keyElementLength);
 
  }
-
  
- Std_ReturnType Csm_KeyElementSet (
- uint32 keyId,
- uint32 keyElementId,
- const uint8* keyElementPtr,
- uint32 keyElementLength
- ){
-    if(keyElementPtr == NULL) return E_NOT_OK;
+ Std_ReturnType Csm_KeySetValid (
+ uint32 keyId){
 
     if (CsmKeys[keyId] == NULL_PTR || CsmKeys[keyId]->CsmKeyRef == NULL_PTR) {
     return E_NOT_OK; }
@@ -58,9 +65,60 @@ void Csm_Init(const Csm_ConfigType* configPtr){
     CsmKey* csmkey = CsmKeys[keyId];
     uint8 mapped_cryIfKeyId = csmkey->CsmKeyRef->CryIfKeyId;
 
-   return CryIf_KeyElementSet(mapped_cryIfKeyId,keyElementId,keyElementPtr,keyElementLength);
+   return CryIf_KeyElementSet(mapped_cryIfKeyId);
 
  }
+
+  Std_ReturnType Csm_RandomSeed (
+ uint32 keyId,
+ const uint8* seedPtr,
+ uint32 seedLength
+ ){
+    
+    CsmKey* csmkey = CsmKeys[keyId];
+    uint8 mapped_cryIfKeyId = csmkey->CsmKeyRef->CryIfKeyId;
+    return CryIf_RandomSeed(mapped_cryIfKeyId,seedPtr,seedLength);
+ }
+
+ Std_ReturnType Csm_KeyElementCopy(
+ uint32 keyId,
+ uint32 keyElementId,
+ uint32 targetKeyId,
+ uint32 targetKeyElementId
+ ){
+    CsmKey* csmkey = CsmKeys[keyId];
+    uint8 mapped_cryIfKeyId = csmkey->CsmKeyRef->CryIfKeyId;
+
+    CsmKey* csmkey = CsmKeys[targetKeyId];
+    uint8 mapped_targetcryIfKeyId= csmkey->CsmKeyRef->CryIfKeyId;
+
+     
+   
+    return CryIf_KeyElementCopy(mapped_cryIfKeyId,keyElementId, mapped_targetcryIfKeyId, keyElementId);
+
+ }
+
+Std_ReturnType Csm_KeyGenerate(
+ uint32 keyId
+ ){    
+    CsmKey* csmkey = CsmKeys[keyId];
+    uint8 mapped_cryIfKeyId = csmkey->CsmKeyRef->CryIfKeyId;
+    return CryIf_KeyGenerate(mapped_cryIfKeyId);
+ }
+
+ Std_ReturnType Csm_KeyDerive(
+ uint32 keyId,
+ uint32 targetKeyId
+ ){
+    CsmKey* csmkey = CsmKeys[keyId];
+    uint8 mapped_cryIfKeyId = csmkey->CsmKeyRef->CryIfKeyId;
+
+    CsmKey* csmkey = CsmKeys[targetKeyId];
+    uint8 mapped_targetcryIfKeyId= csmkey->CsmKeyRef->CryIfKeyId;
+
+    return CryIf_KeyGenerate(mapped_cryIfKeyId, mapped_targetcryIfKeyId);
+ }
+
 uint32_t jobtypeID_Counter = 0;
 Std_ReturnType Csm_MacGenerate(
     uint32 jobId,
@@ -68,7 +126,7 @@ Std_ReturnType Csm_MacGenerate(
     const uint8* dataPtr,
     uint32 dataLength,
     const uint8* macPtr,
-    uint32* macLengthPtr,
+    uint32* macLengthPtr
    )
    {
    if (dataPtr == NULL || macPtr == NULL || macLengthPtr == NULL || jobId >= NUM_CSM_JOBS) {
@@ -99,7 +157,7 @@ Std_ReturnType Csm_MacGenerate(
    macGenerateJob.jobPrimitiveInputOutput.mode = mode ;
    
 
-   macGenerateJob.jobPrimitiveInputOutput.cryIfKeyId = CsmKey.CsmKeyRef->CryifKeyId; //Fetch the cryIfKeyId from the referenced CsmKey
+   macGenerateJob.jobPrimitiveInputOutput.cryIfKeyId = CsmKey.CsmKeyRef->CryIfKeyId; //Fetch the cryIfKeyId from the referenced CsmKey
 
    
    Crypto_JobPrimitiveInfoType Crypto_JobPrimitiveInfoInstance;
@@ -118,7 +176,7 @@ Std_ReturnType Csm_MacGenerate(
    macGenerateJob.jobPrimitiveInfo= &Crypto_JobPrimitiveInfoInstance;
    macGenerateJob.jobPrimitiveInfo->primitiveInfo= &primitiveInfoInstance;
    macGenerateJob.jobPrimitiveInfo->processingType = JobList[jobId].CsmProcessingMode;
-   macGenerateJob.jobPrimitiveInfo->crylfKeyId =  CsmKey.CsmKeyRef->CryifKeyId;
+   macGenerateJob.jobPrimitiveInfo->crylfKeyId =  CsmKey.CsmKeyRef->CryIfKeyId;
    macGenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
    
    returnVal = CryIf_ProcessJob(channelId, &macGenerateJob);

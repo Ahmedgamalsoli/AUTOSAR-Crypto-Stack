@@ -10,7 +10,10 @@
 #include "Std_Types.h"
 #include "Csm_Cfg.h"
 /*==================[Type Definitions]=======================================*/
+#define MAX_CSM_KEYS        6
 
+#define MIN_CSM_KEY_ID      
+#define MAX_CSM_KEY_ID
 
 
 

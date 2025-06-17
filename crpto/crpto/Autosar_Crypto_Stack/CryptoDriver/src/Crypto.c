@@ -1856,7 +1856,7 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
 //main code
 int main(void)
 {
-    // Initialize Crypto module with configuration
+// Initialize Crypto module with configuration
     Crypto_Init(&Crypto_PBConfig);
 //  uint32 ids[5];
 //     uint32 len = 5;

@@ -31,15 +31,6 @@ void CryIf_ReportError(uint8 ApiId, uint8 ErrorId)
 
 
 
-Std_ReturnType MapCryIfToCrypto(uint32 cryIfId, uint32* cryptoIdOut) {
-    for (uint32 i = 0; i < NUM_KEY_MAP_ENTRIES; i++) {
-        if (CryIf_KeyMapTable[i].cryIfKeyElementId == cryIfId) {
-            *cryptoIdOut = CryIf_KeyMapTable[i].cryptoKeyElementId;
-            return E_OK;
-        }
-    }
-    return E_NOT_OK;  // not found
-}
 
 void CryIf_Init(const CryIf_ConfigType* configPtr) {
     if (configPtr == NULL) {
@@ -61,6 +52,17 @@ void CryIf_Init(const CryIf_ConfigType* configPtr) {
     }
 
     // Configuration successful
+}
+
+
+Std_ReturnType MapCryIfToCrypto(uint32 cryIfId, uint32* cryptoIdOut) {
+    for (uint32 i = 0; i < NUM_KEY_MAP_ENTRIES; i++) {
+        if (CryIf_KeyMapTable[i].cryIfKeyElementId == cryIfId) {
+            *cryptoIdOut = CryIf_KeyMapTable[i].cryptoKeyElementId;
+            return E_OK;
+        }
+    }
+    return E_NOT_OK;  // not found
 }
 
 
@@ -153,14 +155,12 @@ Std_ReturnType CryIf_KeyElementSet (
         return E_NOT_OK;
     }
 
-    uint32 mapped_cryptoKeyElementId;
-
-     if(MapCryIfToCrypto(keyElementId, &mapped_cryptoKeyElementId) != E_OK ) return E_NOT_OK;
+    
      uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
 
 
 
-    return Crypto_KeyElementSet(mapped_cryptoKeyId,mapped_cryptoKeyElementId,keyPtr,keyLength);
+    return Crypto_KeyElementSet(mapped_cryptoKeyId,keyElementId,keyPtr,keyLength);
  }
 
 
@@ -217,12 +217,10 @@ Std_ReturnTypeCryIf_KeyElementGet(
     }
 
     uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
-    uint32 mapped_cryptoKeyElementId;
 
-    if(MapCryIfToCrypto(keyElementId, &mapped_cryptoKeyElementId) != E_OK ) return E_NOT_OK;
 
     // Forward the request to the underlying crypto driver
-    return Crypto_KeyElementGet(mapped_cryptoKeyId,mapped_cryptoKeyElementId,resultPtr,resultLengthPtr);
+    return Crypto_KeyElementGet(mapped_cryptoKeyId,keyElementId,resultPtr,resultLengthPtr);
  }
 
 
@@ -250,21 +248,15 @@ Std_ReturnType CryIf_KeyElementCopyPartial(
         return E_NOT_OK;
     }
 
-    uint32 mapped_sourcecryptoKeyElementId;
-    uint32 mapped_targetcryptoKeyElementId;
-
-    if(MapCryIfToCrypto(keyElementId, &mapped_sourcecryptoKeyElementId) != E_OK ) return E_NOT_OK;
-    if(MapCryIfToCrypto(keyElementId, &mapped_targetcryptoKeyElementId) != E_OK ) return E_NOT_OK;
-
 
     uint32 mapped_source_cryptoKeyId = keyConfigSource->CryIfKeyRef->CryptoKeyId;
     uint32 mapped_target_cryptoKeyId = keyConfigTarget->CryIfKeyRef->CryptoKeyId;
 
 
 
-   return  Crypto_KeyElementCopyPartial(mapped_source_cryptoKeyId, mapped_sourcecryptoKeyElementId, keyElementSourceOffset,
+   return  Crypto_KeyElementCopyPartial(mapped_source_cryptoKeyId, keyElementId, keyElementSourceOffset,
      keyElementTargetOffset, keyElementCopyLength,
-    mapped_target_cryptoKeyId , mapped_sourcecryptoKeyElementId);
+    mapped_target_cryptoKeyId , targetKeyElementId);
  }
 
 
@@ -298,9 +290,6 @@ Std_ReturnType CryIf_KeyGenerate(
  uint32 cryIfKeyId
  ){
     if(cryIfKeyId >= CRYIF_MAX_KEYS) return E_NOT_OK;
-
-
-    
     CryIfKey* keyConfig = CryIf_PBConfig.KeyRefs[cryIfKeyId];
     if (keyConfig == NULL || keyConfig->CryIfKeyRef == NULL)
     {
