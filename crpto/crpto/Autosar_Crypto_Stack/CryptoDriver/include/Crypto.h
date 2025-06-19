@@ -255,6 +255,10 @@ extern Crypto_JobPrimitiveInfoType AesCMACJob;
 extern Crypto_JobPrimitiveInfoType macGenerateJob;
 extern Crypto_JobPrimitiveInfoType encryptJob;
 extern Crypto_JobPrimitiveInfoType decryptJob;
+extern Crypto_JobPrimitiveInfoType aeadencryptJob;
+extern Crypto_JobPrimitiveInfoType aeaddecryptJob;
+extern Crypto_JobPrimitiveInfoType unwrapkeyJob;
+extern Crypto_JobPrimitiveInfoType wrapkeyJob;
 
 /* AES Key Data */
 extern const char AES_KEY_DATA[AES_KEY_SIZE];
