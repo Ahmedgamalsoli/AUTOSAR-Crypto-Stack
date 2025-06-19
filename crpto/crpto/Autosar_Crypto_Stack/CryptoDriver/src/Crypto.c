@@ -426,7 +426,7 @@ const CryptoAlgoHandler* getHandler(uint8 mode) {
         // Verify MAC tag
         uint8* expected_tag = job->jobPrimitiveInputOutput.secondaryInputPtr;
         ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
-        // for (size_t i = 0; i < tag_len; i++) {
+// for (size_t i = 0; i < tag_len; i++) {
         //     printf("%02x ", output[i]);
         // }
         // printf("\nTag :");
@@ -662,23 +662,48 @@ void AesGcm_Reset(driveobject_type* drv) {
 
  Std_ReturnType AesCmac_Finish(driveobject_type* drv, Crypto_JobType* job) {
    
-    uint8_t computed_tag[16]; // CMAC tag is always 16 bytes for AES
-
+    uint8_t computed_tag[16];
+    size_t tag_len = sizeof(computed_tag);
+     // CMAC tag is always 16 bytes for AES
+    int ret=0;
     uint8* output_tag_buffer = job->jobPrimitiveInputOutput.outputPtr;
     uint32* output_tag_length_ptr = (job->jobPrimitiveInputOutput.outputLengthPtr);    
-    int ret = mbedtls_cipher_cmac_finish(&cmac_ctx , computed_tag);
+     ret = mbedtls_cipher_cmac_finish(&cmac_ctx , computed_tag);
+    if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE) {
+        memcpy(output_tag_buffer, computed_tag, 16);
+     printf("print in case of mac generate\n");
 
-    // Copy the generated tag to the job's output buffer
-    memcpy(output_tag_buffer, computed_tag, 16);
-
-     for (size_t i = 0; i < 16; ++i) {
+     for (size_t i = 0; i < tag_len; ++i) {
             printf("%02X", output_tag_buffer[i]);
     }
     *output_tag_length_ptr = 16;
+    }
+    else if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY){
+    uint8* expected_tag = job->jobPrimitiveInputOutput.secondaryInputPtr;
+    if(ret == 0){
+        *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_OK;
+        printf("print in case of mac verify\n");
+        for (uint32 i = 0; i < tag_len; ++i) {
+            printf("%02X", computed_tag[i]);
+        }
+        for(int i = 0;i<tag_len;i++)
+            {
+                if(expected_tag[i] != computed_tag[i])
+                {
+                    *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_NOT_OK;
+                }
+            }
+            printf("done");
+    }
+    else {printf("not done");}
+    }
+ 
+    // Copy the generated tag to the job's output buffer
+
 
     printf("finish\n");
     printf("%d\n",ret);
-    return (ret == 0) ? E_OK : E_NOT_OK;
+    return (ret == 0 ) ? E_OK : E_NOT_OK;
 }
 
  void AesCmac_Reset(driveobject_type* drv) {
@@ -2792,7 +2817,85 @@ int main(void)
 
 
     /*// =======================================================================================
-    ********************************         CMAC_TEST          ********************************
+    ************************         CMAC Generate_TEST                 ************************
+    // // ====================================================================================*/
+
+// printf("message\n");
+
+
+
+//     uint8 message[] = {
+//     0x6B, 0xC1, 0xBE, 0xE2, 
+//     0x2E, 0x40, 0x9F, 0x96,
+//     0xE9, 0x3D, 0x7E, 0x11,
+//     0x73, 0x93, 0x17, 0x2A,
+//     0xAE, 0x2D, 0x8A, 0x57,
+//     0x1E, 0x03, 0xAC, 0x9C,
+//     0x9E, 0xB7, 0x6F, 0xAC,
+//     0x45, 0xAF, 0x8E, 0x51,
+//     0x30, 0xC8, 0x1C, 0x46,
+//     0xA3, 0x5C, 0xE4, 0x11
+//     };
+    
+//     uint8_t message_len= sizeof(message);
+
+//     int bytes_processed=0;
+     
+//     uint8_t chunk_size = 128;
+
+//     Crypto_KeySetValid(0);
+
+//     uint8 actual_tag[16]; // Buffer to receive generated tag
+//     uint32 actual_tag_len = sizeof(actual_tag); // Max size of output buffer
+//                 printf("calling processjobstart \n");
+
+//     Crypto_JobType cmacJob;
+//     cmacJob.jobState = CRYPTO_JOBSTATE_IDLE;
+//     cmacJob.jobPrimitiveInputOutput.inputPtr = NULL;
+//     cmacJob.jobPrimitiveInputOutput.inputLength = 0;
+//     cmacJob.jobPrimitiveInputOutput.outputPtr = actual_tag;
+//     cmacJob.jobPrimitiveInputOutput.outputLengthPtr = &actual_tag_len;
+//     cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
+//     cmacJob.cryptoKeyId = 0;
+//     cmacJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+//         printf("calling processjob111 \n");
+
+//     cmacJob.jobPrimitiveInfo = &AesCMACJob;
+
+//     printf("calling processjob \n");
+//     Crypto_ProcessJob(0,&cmacJob);
+//      uint32_t current_chunk_len;
+//     while(bytes_processed < message_len){
+       
+//         if(message_len-bytes_processed >= chunk_size){
+//             current_chunk_len= chunk_size;
+//         }
+//         else {
+//              current_chunk_len= message_len-bytes_processed;
+//         }
+//         printf("bytes processed: %d\n", bytes_processed);
+
+//     cmacJob.jobPrimitiveInputOutput.inputPtr = &message[bytes_processed] ;
+//     cmacJob.jobPrimitiveInputOutput.inputLength = current_chunk_len;
+//     cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
+//     Crypto_ProcessJob(0,&cmacJob);
+//     bytes_processed += current_chunk_len;
+//     }
+
+//     cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_FINISH;
+
+//     Crypto_ProcessJob(0,&cmacJob);
+
+//     printf("CMAC tag length = %u bytes\n", actual_tag_len);
+
+//     printf("Generated CMAC Tag: ");
+//     for (uint32 i = 0; i < actual_tag_len; i++) {
+//     printf("%02X", actual_tag[i]); // %02X prints a byte as two hexadecimal characters, padded with a leading zero if necessary
+//     }
+
+
+        /*// =======================================================================================
+    ************************         Verify_TEST                 ************************
     // // ====================================================================================*/
 
 printf("message\n");
@@ -2817,28 +2920,40 @@ printf("message\n");
     int bytes_processed=0;
      
     uint8_t chunk_size = 128;
+    Crypto_VerifyResultType* verifyResult;
 
     Crypto_KeySetValid(0);
+
+    uint8 Cmacinput[16] = {
+    0x4e, 0xd4, 0x34, 0x83,
+    0x18, 0x0f, 0x81, 0x12,
+    0xb1, 0x21, 0x75, 0x5a,
+    0x9b, 0xf9, 0x86, 0x2c
+};
+    uint32 cmaclength= sizeof(Cmacinput);
 
     uint8 actual_tag[16]; // Buffer to receive generated tag
     uint32 actual_tag_len = sizeof(actual_tag); // Max size of output buffer
                 printf("calling processjobstart \n");
 
-    Crypto_JobType cmacJob;
-    cmacJob.jobState = CRYPTO_JOBSTATE_IDLE;
-    cmacJob.jobPrimitiveInputOutput.inputPtr = NULL;
-    cmacJob.jobPrimitiveInputOutput.inputLength = 0;
-    cmacJob.jobPrimitiveInputOutput.outputPtr = actual_tag;
-    cmacJob.jobPrimitiveInputOutput.outputLengthPtr = &actual_tag_len;
-    cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
-    cmacJob.cryptoKeyId = 0;
-    cmacJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+    Crypto_JobType cmacVerifyJob;
+    cmacVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
+    cmacVerifyJob.jobPrimitiveInputOutput.inputPtr = NULL;
+    cmacVerifyJob.jobPrimitiveInputOutput.inputLength = 0;
+    cmacVerifyJob.jobPrimitiveInputOutput.outputPtr = actual_tag;
+    cmacVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &actual_tag_len;
+    cmacVerifyJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
+    cmacVerifyJob.cryptoKeyId = 0;
+    cmacVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
         printf("calling processjob111 \n");
 
-    cmacJob.jobPrimitiveInfo = &AesCMACJob;
+    cmacVerifyJob.jobPrimitiveInfo = &CMACVerifyJob;
+    cmacVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = Cmacinput;
+    cmacVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = cmaclength ;
+    cmacVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyResult;
 
     printf("calling processjob \n");
-    Crypto_ProcessJob(0,&cmacJob);
+    Crypto_ProcessJob(0,&cmacVerifyJob);
      uint32_t current_chunk_len;
     while(bytes_processed < message_len){
        
@@ -2850,16 +2965,16 @@ printf("message\n");
         }
         printf("bytes processed: %d\n", bytes_processed);
 
-    cmacJob.jobPrimitiveInputOutput.inputPtr = &message[bytes_processed] ;
-    cmacJob.jobPrimitiveInputOutput.inputLength = current_chunk_len;
-    cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
-    Crypto_ProcessJob(0,&cmacJob);
+    cmacVerifyJob.jobPrimitiveInputOutput.inputPtr = &message[bytes_processed] ;
+    cmacVerifyJob.jobPrimitiveInputOutput.inputLength = current_chunk_len;
+    cmacVerifyJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
+    Crypto_ProcessJob(0,&cmacVerifyJob);
     bytes_processed += current_chunk_len;
     }
 
-    cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_FINISH;
+    cmacVerifyJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_FINISH;
 
-    Crypto_ProcessJob(0,&cmacJob);
+    Crypto_ProcessJob(0,&cmacVerifyJob);
 
     printf("CMAC tag length = %u bytes\n", actual_tag_len);
 
@@ -2867,6 +2982,8 @@ printf("message\n");
     for (uint32 i = 0; i < actual_tag_len; i++) {
     printf("%02X", actual_tag[i]); // %02X prints a byte as two hexadecimal characters, padded with a leading zero if necessary
     }
+
+    printf("Verify Ptr: %d" ,*cmacVerifyJob.jobPrimitiveInputOutput.verifyPtr);
 
 //     Crypto_DebugPrintRamBlocks();
 
