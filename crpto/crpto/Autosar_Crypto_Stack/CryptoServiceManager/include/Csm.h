@@ -34,6 +34,19 @@ Std_ReturnType Csm_KeySetValid(
 Std_ReturnType Csm_KeySetInvalid(
     uint32 csmKeyId
                                  );
+
+ Std_ReturnType Csm_KeyCopy(
+ uint32 keyId,
+ uint32 targetKeyId);
+
+ 
+ Std_ReturnType Csm_KeyElementCopy(
+ uint32 keyId,
+ uint32 keyElementId,
+ uint32 targetKeyId,
+ uint32 targetKeyElementId
+ );
+                                 
 Std_ReturnType Csm_KeyElementCopyPartial(
     uint32 csmKeyId,
     uint32 keyElementId,
@@ -51,6 +64,10 @@ Std_ReturnType Csm_RandomSeed(
 Std_ReturnType Csm_KeyGenerate(
     uint32 csmKeyId
                                );
+ Std_ReturnType Csm_KeyDerive(
+ uint32 keyId,
+ uint32 targetKeyId
+ );
 
 Std_ReturnType Csm_MacGenerate (
     uint32 jobId,

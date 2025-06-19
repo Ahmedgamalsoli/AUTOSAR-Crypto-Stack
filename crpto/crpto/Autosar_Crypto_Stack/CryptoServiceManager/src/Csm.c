@@ -175,8 +175,57 @@ Std_ReturnType Csm_KeyElementGet(
     return CryIf_KeyElementGet(mapped_cryIfKeyId, keyElementId, resultPtr, resultLengthPtr);
 }
 
+ Std_ReturnType Csm_KeyCopy(
+ uint32 keyId,
+ uint32 targetKeyId)
+ {
+    if(keyId >= CSM_MAX_KEYS || targetKeyId >= CSM_MAX_KEYS )
+        return E_NOT_OK;
+
+    CsmKey* keyConfigSource = Csm_PBConfig->KeyRefs[keyId];
+    CsmKey* keyConfigTarget = Csm_PBConfig->KeyRefs[targetKeyId];
+
+    if(keyConfigSource == NULL || keyConfigSource->CsmKeyRef == NULL ||
+       keyConfigTarget == NULL || keyConfigTarget->CsmKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    uint32 mapped_source_cryIfKeyId = keyConfigSource->CsmKeyRef->CryIfKeyId;
+    uint32 mapped_target_cryIfKeyId = keyConfigTarget->CsmKeyRef->CryIfKeyId;
+
+    return CryIf_KeyCopy(mapped_source_cryIfKeyId,mapped_target_cryIfKeyId);
+
+ }
+
+ Std_ReturnType Csm_KeyElementCopy(
+ uint32 keyId,
+ uint32 keyElementId,
+ uint32 targetKeyId,
+ uint32 targetKeyElementId
+ ){
+      if(keyId >= CSM_MAX_KEYS || targetKeyId >= CSM_MAX_KEYS )
+        return E_NOT_OK;
+
+    CsmKey* keyConfigSource = Csm_PBConfig->KeyRefs[keyId];
+    CsmKey* keyConfigTarget = Csm_PBConfig->KeyRefs[targetKeyId];
+
+    if(keyConfigSource == NULL || keyConfigSource->CsmKeyRef == NULL ||
+       keyConfigTarget == NULL || keyConfigTarget->CsmKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    uint32 mapped_source_cryIfKeyId = keyConfigSource->CsmKeyRef->CryIfKeyId;
+    uint32 mapped_target_cryIfKeyId = keyConfigTarget->CsmKeyRef->CryIfKeyId;
+
+    return CryIf_KeyElementCopy(mapped_source_cryIfKeyId, keyElementId , mapped_target_cryIfKeyId , targetKeyElementId );
+
+ }
+
+
 Std_ReturnType Csm_KeyElementCopyPartial(
-    uint32 csmKeyId,
+    uint32 KeyId,
     uint32 keyElementId,
     uint32 keyElementSourceOffset,
     uint32 keyElementTargetOffset,
@@ -184,10 +233,10 @@ Std_ReturnType Csm_KeyElementCopyPartial(
     uint32 targetCsmKeyId,
     uint32 targetKeyElementId
 ){
-    if(csmKeyId >= CSM_MAX_KEYS || targetCsmKeyId >= CSM_MAX_KEYS )
+    if(KeyId >= CSM_MAX_KEYS || targetCsmKeyId >= CSM_MAX_KEYS )
         return E_NOT_OK;
 
-    CsmKey* keyConfigSource = Csm_PBConfig->KeyRefs[csmKeyId];
+    CsmKey* keyConfigSource = Csm_PBConfig->KeyRefs[KeyId];
     CsmKey* keyConfigTarget = Csm_PBConfig->KeyRefs[targetCsmKeyId];
 
     if(keyConfigSource == NULL || keyConfigSource->CsmKeyRef == NULL ||
@@ -245,7 +294,28 @@ Std_ReturnType Csm_KeyGenerate(
     return CryIf_KeyGenerate(mapped_cryIfKeyId);
 }
 
+ Std_ReturnType Csm_KeyDerive(
+ uint32 keyId,
+ uint32 targetKeyId
+ ){
+  if(keyId >= CSM_MAX_KEYS || targetKeyId >= CSM_MAX_KEYS )
+        return E_NOT_OK;
 
+    CsmKey* keyConfigSource = Csm_PBConfig->KeyRefs[keyId];
+    CsmKey* keyConfigTarget = Csm_PBConfig->KeyRefs[targetKeyId];
+
+    if(keyConfigSource == NULL || keyConfigSource->CsmKeyRef == NULL ||
+       keyConfigTarget == NULL || keyConfigTarget->CsmKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    uint32 mapped_source_cryIfKeyId = keyConfigSource->CsmKeyRef->CryIfKeyId;
+    uint32 mapped_target_cryIfKeyId = keyConfigTarget->CsmKeyRef->CryIfKeyId;
+
+    return CryIf_KeyDerive(mapped_source_cryIfKeyId,mapped_target_cryIfKeyId);
+
+ }
 
 
 Std_ReturnType Csm_MacGenerate (
@@ -293,7 +363,14 @@ Std_ReturnType Csm_MacGenerate (
 //    {
 //        return E_NOT_OK;
 //    }
-    generateJob.jobPrimitiveInfo = &macGenerateJob;
+
+    if(jobId  == 0){
+        // Use pre-configured primitive info for MAC verify
+        generateJob.jobPrimitiveInfo = &cmacGenerateJobPrimitive;
+    }
+    else if (jobId ==1){
+       generateJob.jobPrimitiveInfo = &gcmMacGenerateJob;
+    }
 
     // Set the CryIf Key ID (typically from configuration)
     generateJob.jobPrimitiveInfo->crylfKeyId = 0;
@@ -355,8 +432,8 @@ Std_ReturnType Csm_MacVerify (
     uint8 outBuffer[128];
     uint32 outDataLength = sizeof(outBuffer);
     
-    macVerifyJob.jobPrimitiveInputOutput.outputPtr = outBuffer;
-    macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outDataLength;
+    // macVerifyJob.jobPrimitiveInputOutput.outputPtr = outBuffer;
+    // macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outDataLength;
     
     // Set verification pointer
     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = verifyPtr;
@@ -365,7 +442,13 @@ Std_ReturnType Csm_MacVerify (
     macVerifyJob.jobPrimitiveInputOutput.mode = mode;
     
     // Use pre-configured primitive info for MAC verify
-    macVerifyJob.jobPrimitiveInfo = &verifyJob;
+    if(jobId  == 0){
+        macVerifyJob.jobPrimitiveInfo = &cmacVerifyJobPrimitive;
+    }
+    else if (jobId ==1){
+       macVerifyJob.jobPrimitiveInfo = &gcmVerifyJobPrimitive;
+    }
+  
     
     // Set the CryIf Key ID (typically from configuration)
     macVerifyJob.jobPrimitiveInfo->crylfKeyId = 0;

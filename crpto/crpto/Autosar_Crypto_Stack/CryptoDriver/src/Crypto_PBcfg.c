@@ -506,20 +506,36 @@ const Crypto_PrimitiveInfoType AEADdecryptPrimitive = {
   }
 };
 
+
+Crypto_JobPrimitiveInfoType gcmMacGenerateJob = {
+  .callbackId = 2,                              // Assume 2 maps to MAC generate callback
+  .primitiveInfo = &macGeneratePrimitive,
+  .crylfKeyId = 11,
+  .processingType = CRYPTO_PROCESSING_SYNC
+};
 // Job definitions
-Crypto_JobPrimitiveInfoType verifyJob = {
+Crypto_JobPrimitiveInfoType gcmVerifyJobPrimitive = {
   .callbackId = 1,                              // Assume 1 maps to MAC verify callback
   .primitiveInfo = &verifyPrimitive,
   .crylfKeyId = 10,                             // Example key ID
   .processingType = CRYPTO_PROCESSING_SYNC
 };
 
-Crypto_JobPrimitiveInfoType AesCMACJob = {
+Crypto_JobPrimitiveInfoType cmacGenerateJobPrimitive = {
   .callbackId = 1,                              // Assume 1 maps to MAC verify callback
   .primitiveInfo = &Crypto_PrimitiveInfo_CMAC_AES128,
   .crylfKeyId = 10,                             // Example key ID
   .processingType = CRYPTO_PROCESSING_SYNC
 };
+
+Crypto_JobPrimitiveInfoType cmacVerifyJobPrimitive = {
+  .callbackId = 1,                              // Assume 1 maps to MAC verify callback
+  .primitiveInfo = &Crypto_PrimitiveInfo_CMACVerify_AES128,
+  .crylfKeyId = 10,                             // Example key ID
+  .processingType = CRYPTO_PROCESSING_SYNC
+};
+
+
 
 const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMACVerify_AES128 = {
     .service ={
@@ -531,19 +547,7 @@ const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMACVerify_AES128 = {
         .keyLength = 16
     }
 };
-Crypto_JobPrimitiveInfoType CMACVerifyJob = {
-  .callbackId = 1,                              // Assume 1 maps to MAC verify callback
-  .primitiveInfo = &Crypto_PrimitiveInfo_CMACVerify_AES128,
-  .crylfKeyId = 10,                             // Example key ID
-  .processingType = CRYPTO_PROCESSING_SYNC
-};
 
-Crypto_JobPrimitiveInfoType macGenerateJob = {
-  .callbackId = 2,                              // Assume 2 maps to MAC generate callback
-  .primitiveInfo = &macGeneratePrimitive,
-  .crylfKeyId = 11,
-  .processingType = CRYPTO_PROCESSING_SYNC
-};
 
 Crypto_JobPrimitiveInfoType encryptJob = {
   .callbackId = 3,                              // Assume 3 maps to encryption callback

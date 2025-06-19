@@ -48,6 +48,10 @@ Std_ReturnType CryIf_RandomSeed (
 
 Std_ReturnType CryIf_KeyGenerate(uint32 cryIfKeyId );
 
+ Std_ReturnType CryIf_KeyDerive (
+ uint32 cryIfKeyId,
+ uint32 targetCryIfKeyId
+ );
 
  Std_ReturnType CryIf_KeyCopy (uint32 cryIfKeyId , uint32 targetCryIfKeyId);
 

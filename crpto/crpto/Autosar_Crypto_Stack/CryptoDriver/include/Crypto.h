@@ -283,12 +283,19 @@ extern const Crypto_PrimitiveInfoType encryptPrimitive;
 extern const Crypto_PrimitiveInfoType decryptPrimitive;
 
 /* Job Primitive Info */
-extern Crypto_JobPrimitiveInfoType verifyJob;
-extern Crypto_JobPrimitiveInfoType AesCMACJob;
-extern Crypto_JobPrimitiveInfoType macGenerateJob;
+//extern Crypto_JobPrimitiveInfoType verifyJob;
+//extern Crypto_JobPrimitiveInfoType CMACVerifyJob;
+
+extern Crypto_JobPrimitiveInfoType gcmVerifyJobPrimitive;
+extern Crypto_JobPrimitiveInfoType cmacVerifyJobPrimitive;
+
+extern Crypto_JobPrimitiveInfoType cmacGenerateJobPrimitive;
+extern Crypto_JobPrimitiveInfoType gcmMacGenerateJob;
+
+// extern Crypto_JobPrimitiveInfoType AesCMACJob;
+// extern Crypto_JobPrimitiveInfoType macGenerateJob;
 extern Crypto_JobPrimitiveInfoType encryptJob;
 extern Crypto_JobPrimitiveInfoType decryptJob;
-extern Crypto_JobPrimitiveInfoType CMACVerifyJob;
 extern Crypto_JobPrimitiveInfoType aeadencryptJob;
 extern Crypto_JobPrimitiveInfoType aeaddecryptJob;
 extern Crypto_JobPrimitiveInfoType unwrapkeyJob;
