@@ -40,7 +40,24 @@ Std_ReturnType CryIf_KeyElementSet (uint32 cryIfKeyId,uint32 keyElementId,const 
 Std_ReturnType CryIf_KeyElementGet(uint32 cryIfKeyId,uint32 keyElementId,uint8* resultPtr,uint32* resultLengthPtr);
 Std_ReturnType CryIf_KeySetValid ( uint32 cryIfKeyId);
 Std_ReturnType CryIf_KeySetInvalid (uint32 cryIfKeyId);
-Std_ReturnType MapCryIfToCrypto(uint32 cryIfId, uint32* cryptoIdOut);
+Std_ReturnType CryIf_RandomSeed (
+ uint32 cryIfKeyId,
+ const uint8* seedPtr,
+ uint32 seedLength
+                                 );
+Std_ReturnType CryIf_KeyGenerate(
+ uint32 cryIfKeyId
+                                 );
+Std_ReturnType CryIf_KeyElementCopyPartial(
+ uint32 cryIfKeyId,
+ uint32 keyElementId,
+ uint32 keyElementSourceOffset,
+ uint32 keyElementTargetOffset,
+ uint32 keyElementCopyLength,
+ uint32 targetCryIfKeyId,
+ uint32 targetKeyElementId
+                                           );
+//Std_ReturnType MapCryIfToCrypto(uint32 cryIfId, uint32* cryptoIdOut);
 
 /* ===================[EXTERN DECLARATIONS]================================= */
 
@@ -53,6 +70,13 @@ extern CryptoKey CryptoKey_GCM;
 
 extern const CryIf_ConfigType CryIf_PBConfig;
 
+
+extern CryptoDriverObject CryptoObject_MAC;
+extern CryptoDriverObject CryptoObject_KEYWRAPPING;
+extern CryptoDriverObject CryptoObject_RNG;
+
+
+#endif /* CRYIF_H_ */
 
 extern CryptoDriverObject CryptoObject_MAC;
 
