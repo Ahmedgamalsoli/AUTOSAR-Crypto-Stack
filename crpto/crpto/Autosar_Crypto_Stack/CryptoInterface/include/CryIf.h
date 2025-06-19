@@ -45,9 +45,19 @@ Std_ReturnType CryIf_RandomSeed (
  const uint8* seedPtr,
  uint32 seedLength
                                  );
-Std_ReturnType CryIf_KeyGenerate(
- uint32 cryIfKeyId
-                                 );
+
+Std_ReturnType CryIf_KeyGenerate(uint32 cryIfKeyId );
+
+
+ Std_ReturnType CryIf_KeyCopy (uint32 cryIfKeyId , uint32 targetCryIfKeyId);
+
+ Std_ReturnType CryIf_KeyElementCopy(
+ uint32 cryIfKeyId,
+ uint32 keyElementId,
+ uint32 targetCryIfKeyId,
+ uint32 targetKeyElementId
+ );
+
 Std_ReturnType CryIf_KeyElementCopyPartial(
  uint32 cryIfKeyId,
  uint32 keyElementId,
@@ -78,7 +88,5 @@ extern CryptoDriverObject CryptoObject_RNG;
 
 #endif /* CRYIF_H_ */
 
-extern CryptoDriverObject CryptoObject_MAC;
 
 
-#endif /* CRYIF_H_ */

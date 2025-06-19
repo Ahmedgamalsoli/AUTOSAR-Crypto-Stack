@@ -143,7 +143,6 @@ Std_ReturnType CryIf_KeyElementSet (
      uint32 mapped_cryptoKeyId = keyConfig->CryIfKeyRef->CryptoKeyId;
 
 
-
     return Crypto_KeyElementSet(mapped_cryptoKeyId,keyElementId,keyPtr,keyLength);
  }
 
@@ -207,6 +206,60 @@ Std_ReturnType CryIf_KeyElementGet(
     return Crypto_KeyElementGet(mapped_cryptoKeyId,keyElementId,resultPtr,resultLengthPtr);
  }
 
+
+Std_ReturnType CryIf_KeyElementCopy(
+ uint32 cryIfKeyId,
+ uint32 keyElementId,
+ uint32 targetCryIfKeyId,
+ uint32 targetKeyElementId
+ ){
+    if(cryIfKeyId >= CRYIF_MAX_KEYS || targetCryIfKeyId >= CRYIF_MAX_KEYS ||
+    keyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE ||
+    targetKeyElementId >= CRYPTO_KEY_ELEMENT_ARRAY_SIZE) return E_NOT_OK;
+
+    
+   CryIfKey* keyConfigSource = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+   CryIfKey* keyConfigTarget = CryIf_PBConfig.KeyRefs[targetCryIfKeyId];
+
+
+    if (keyConfigSource == NULL || keyConfigSource->CryIfKeyRef == NULL ||
+        keyConfigTarget == NULL || keyConfigTarget->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+
+    uint32 mapped_source_cryptoKeyId = keyConfigSource->CryIfKeyRef->CryptoKeyId;
+    uint32 mapped_target_cryptoKeyId = keyConfigTarget->CryIfKeyRef->CryptoKeyId;
+
+
+    return Crypto_KeyElementCopy(mapped_source_cryptoKeyId, keyElementId , mapped_target_cryptoKeyId , targetKeyElementId);
+ }
+
+ Std_ReturnType CryIf_KeyCopy (
+ uint32 cryIfKeyId,
+ uint32 targetCryIfKeyId
+ ){
+    if(cryIfKeyId >= CRYIF_MAX_KEYS || targetCryIfKeyId >= CRYIF_MAX_KEYS) return E_NOT_OK;
+
+    
+   CryIfKey* keyConfigSource = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+   CryIfKey* keyConfigTarget = CryIf_PBConfig.KeyRefs[targetCryIfKeyId];
+
+
+    if (keyConfigSource == NULL || keyConfigSource->CryIfKeyRef == NULL ||
+        keyConfigTarget == NULL || keyConfigTarget->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+
+    uint32 mapped_source_cryptoKeyId = keyConfigSource->CryIfKeyRef->CryptoKeyId;
+    uint32 mapped_target_cryptoKeyId = keyConfigTarget->CryIfKeyRef->CryptoKeyId;
+
+
+    return Crypto_KeyCopy(mapped_source_cryptoKeyId, mapped_target_cryptoKeyId);
+ }
 
 Std_ReturnType CryIf_KeyElementCopyPartial(
  uint32 cryIfKeyId,
@@ -285,4 +338,27 @@ Std_ReturnType CryIf_KeyGenerate(
     return  Crypto_KeyGenerate(mapped_cryptoKeyId);
  }
 
+ Std_ReturnType CryIf_KeyDerive (
+ uint32 cryIfKeyId,
+ uint32 targetCryIfKeyId
+ ){
+     if(cryIfKeyId >= CRYIF_MAX_KEYS || targetCryIfKeyId >= CRYIF_MAX_KEYS) return E_NOT_OK;
 
+    
+   CryIfKey* keyConfigSource = CryIf_PBConfig.KeyRefs[cryIfKeyId];
+   CryIfKey* keyConfigTarget = CryIf_PBConfig.KeyRefs[targetCryIfKeyId];
+
+
+    if (keyConfigSource == NULL || keyConfigSource->CryIfKeyRef == NULL ||
+        keyConfigTarget == NULL || keyConfigTarget->CryIfKeyRef == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+
+    uint32 mapped_source_cryptoKeyId = keyConfigSource->CryIfKeyRef->CryptoKeyId;
+    uint32 mapped_target_cryptoKeyId = keyConfigTarget->CryIfKeyRef->CryptoKeyId;
+
+
+    return Crypto_KeyDerive(mapped_source_cryptoKeyId,  mapped_target_cryptoKeyId );
+ }
