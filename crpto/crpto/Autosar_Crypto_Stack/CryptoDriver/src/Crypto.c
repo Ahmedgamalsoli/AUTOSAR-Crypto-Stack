@@ -298,13 +298,15 @@ const CryptoAlgoHandler* getHandler(uint8 mode) {
     printf("4\n");
     // [!] Determine mode (Encrypt for Generate, Decrypt for Verify)
     int mode;
-    if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE 
+     if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACGENERATE 
        || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY
-       || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_ENCRYPT)
+       || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_ENCRYPT
+       || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_AEADENCRYPT)
         {
             mode =MBEDTLS_GCM_ENCRYPT;
         }
-    else if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT)
+    else if(job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_DECRYPT
+            || job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_AEADDECRYPT)
         {
             mode =MBEDTLS_GCM_DECRYPT;
         }
@@ -321,7 +323,7 @@ const CryptoAlgoHandler* getHandler(uint8 mode) {
     uint8 add[12] = {0xE2,0x01,0x06,0xD7,0xCD,0x0D,0xF0,0x76,0x1E,0x8D,0xCD,0x3D};//E20106D7CD0DF0761E8DCD3D
     size_t iv_len = 12;
     ret = mbedtls_gcm_starts(&gcm, mode, iv, iv_len);
-    int ret2 = mbedtls_gcm_update_ad(&gcm,add, iv_len);
+//    int ret2 = mbedtls_gcm_update_ad(&gcm,add, iv_len);
     printf("Start : %d/n",ret);
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
@@ -373,17 +375,42 @@ const CryptoAlgoHandler* getHandler(uint8 mode) {
 //     return (ret == 0) ? E_OK : E_NOT_OK;
 // }
 
- Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
+Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
     const uint8* input = job->jobPrimitiveInputOutput.inputPtr;
     uint32 input_len = job->jobPrimitiveInputOutput.inputLength;
-    printf("%d\n",input_len);
+    printf("%lu\n",input_len);
     uint8* output = job->jobPrimitiveInputOutput.outputPtr;
-    printf("Update");
+    printf("Update\n");
     uint32 *output_len = (job->jobPrimitiveInputOutput.outputLengthPtr);
-    printf("10\n");
+    printf("%d\n",output_len);
+    //printf("%lu\n",*output_len);
 
-    int ret = mbedtls_gcm_update(&gcm, input, input_len,
-                                 output, (size_t)*output_len, (size_t*)output_len);//data --> mac
+    int ret =0;
+    
+    const uint8* aad = job->jobPrimitiveInputOutput.secondaryInputPtr;  // AAD pointer
+    uint32 aad_len = job->jobPrimitiveInputOutput.secondaryInputLength; // AAD length
+    // Inject associated data (AAD) before processing payload
+    
+        if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_AEADENCRYPT
+            ||job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_AEADDECRYPT) {
+            int ret = mbedtls_gcm_update_ad(&gcm, aad, aad_len);
+            if (ret != 0) {
+                return E_NOT_OK;
+            }
+        }
+    
+    printf("10\n");
+    if (input && input_len > 0) {
+        int ret = mbedtls_gcm_update(&gcm,
+                                     input,        // input data
+                                     input_len,    // length of input
+                                     output,       // output buffer
+                                     input_len,    // output buffer length (same as input)
+                                     output_len);  // pointer to output length
+        if (ret != 0) {
+            return E_NOT_OK;
+        }
+    }
     printf("11\n");
     printf("%d\n",ret);
 
@@ -486,7 +513,60 @@ const CryptoAlgoHandler* getHandler(uint8 mode) {
         //     printf("%02x ", tag[i]);
         // }  
     }
+else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_AEADENCRYPT)
+    {
+        
+        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
+        for(int i =0 ;i<output_length;i++)
+        {
+            job->jobPrimitiveInputOutput.outputPtr[i] = output[i];
+        }
+        for(int i =0 ;i<tag_len;i++)
+        {
+            job->jobPrimitiveInputOutput.secondaryOutputPtr[i] = tag[i];
+        }
+        // printf("Finish :");
+        // for (size_t i = 0; i < 16; i++) {
+        //     printf("%02x ", output[i]);
+        // }
+        // printf("\nTag :");
+        // for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+        //     printf("%02x ", tag[i]);
+        // }
+    }
+    else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_AEADDECRYPT)
+    {
+        const uint8* expected_tag = job->jobPrimitiveInputOutput.tertiaryInputPtr;
 
+        ret = mbedtls_gcm_finish(&gcm,output,sizeof(output),&output_length, tag, tag_len);
+        for(int i =0 ;i<output_length;i++)
+        {
+            job->jobPrimitiveInputOutput.outputPtr[i] = output[i];
+        }
+        
+        if (ret == 0 ) {
+            *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_OK;
+            for(int i = 0;i<tag_len;i++)
+            {
+                if(expected_tag[i] != tag[i])
+                {
+                    *(job->jobPrimitiveInputOutput.verifyPtr) = CRYPTO_E_VER_NOT_OK;
+                }
+            }
+            printf("done");
+        } else{
+            printf("not done");
+
+        }
+        // printf("Finish :");
+        // for (size_t i = 0; i < 16; i++) {
+        //     printf("%02x ", output[i]);
+        // }
+        // printf("\nTag :");
+        // for (size_t i = 0; i < sizeof(tag)/sizeof(tag[0]); i++) {
+        //     printf("%02x ", tag[i]);
+        // }
+    }
     return (ret == 0) ? E_OK : E_NOT_OK;
 }
 
@@ -862,6 +942,34 @@ if (job->cryptoKeyId > CRYPTO_MAX_KEYS) {
 
             return retVal;
         }
+    }
+else if (*drv == &CryptoObject_KEYWRAPPING)
+    {
+        uint8* input = job->jobPrimitiveInputOutput.inputPtr;
+        uint32 input_len = job->jobPrimitiveInputOutput.inputLength;
+        
+        uint8* output = job->jobPrimitiveInputOutput.outputPtr;
+        uint32 *output_len = (job->jobPrimitiveInputOutput.outputLengthPtr);
+        
+        uint8* kek = ramkey->keyElementData[0];
+        uint32 kek_len =ramkey->keyElementSize[0];
+        if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYWRAP) {
+            if (aes_key_wrap_wrap(input, input_len, kek, kek_len,&output, output_len, AES_KEY_WRAP_RFC3394) !=AES_KEY_WRAP_SUCCESS) {
+                return E_NOT_OK;
+            }
+        }
+        else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYUNWRAP)
+        {
+            if (aes_key_wrap_unwrap(input, input_len, kek, kek_len,&output, output_len, AES_KEY_WRAP_RFC3394) !=AES_KEY_WRAP_SUCCESS) {
+                return E_NOT_OK;
+            }
+        }
+        job->jobPrimitiveInputOutput.outputPtr=output;
+        job->jobPrimitiveInputOutput.outputLengthPtr=output_len;
+    }
+    else if (*drv == &CryptoObject_RNG)
+    {
+        
     }
 
     return E_NOT_OK;
@@ -1312,26 +1420,38 @@ void Crypto_DebugPrintRamBlocks(void)
 {
     uint32_t numKeys = CRYPTO_MAX_KEYS;
 
-//    if (Crypto_GlobalConfigPtr != NULL) {
-//        numKeys = Crypto_GlobalConfigPtr->NumKeys;
-//        if (numKeys > CRYPTO_MAX_KEYS) {
-//            numKeys = CRYPTO_MAX_KEYS;
-//        }
-//    }
+    // Optional check (commented out for now)
+    // if (Crypto_GlobalConfigPtr != NULL) {
+    //     numKeys = Crypto_GlobalConfigPtr->NumKeys;
+    //     if (numKeys > CRYPTO_MAX_KEYS) {
+    //         numKeys = CRYPTO_MAX_KEYS;
+    //     }
+    // }
+
+    const char* keyNames[] = {
+        [CRYPTO_KEY_GCM_ID]        = "GCM",
+        [CRYPTO_KEY_CAK_ID]        = "CAK",
+        [CRYPTO_KEY_ICK_ID]        = "ICK",
+        [CRYPTO_KEY_KEK_ID]        = "KEK",
+        [CRYPTO_KEY_SAK_ID]        = "SAK",
+        [CRYPTO_KEY_SEC_SEED_ID]   = "SEC_SEED"
+    };
 
     printf("\n\n\n=== Crypto RAM Blocks (NumKeys = %u) ===\n", numKeys);
 
     for (uint32_t keyId = 0; keyId < numKeys; ++keyId) {
         CryptoRamKeyType* ram = &Crypto_RamKeyBlocks[keyId];
 
-        printf("Key %u: keyValid = %s\n",
+        const char* keyName = (keyId < sizeof(keyNames) / sizeof(keyNames[0]) && keyNames[keyId]) ? keyNames[keyId] : "UNKNOWN";
+
+        printf("Key %u (%s): keyValid = %s\n",
                keyId,
+               keyName,
                ram->keyValid ? "TRUE" : "FALSE");
 
         for (uint32_t elId = 0; elId < MAX_KEY_ELEMENTS; ++elId) {
             uint32_t sz = ram->keyElementSize[elId];
-            printf("  Element %u: size = %2u; data = ",
-                   elId, sz);
+            printf("  Element %u: size = %2u; data = ", elId, sz);
             Crypto_PrintHex(ram->keyElementData[elId], sz);
             printf("\n");
         }
