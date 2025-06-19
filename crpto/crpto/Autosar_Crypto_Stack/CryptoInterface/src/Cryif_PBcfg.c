@@ -5,7 +5,7 @@
 //  Created by Ahmed Khalifa on 6/3/25.
 //
 
-#include "CryIf.h"
+#include "Cryif.h"
 #include "Cryif_Cfg.h"
 #include <stdbool.h>
 
@@ -46,6 +46,7 @@ CryIfKey secSeedKey = {
     .CryIfKeyRef = &CryptoKey_SEC_SEED
 };
 
+
 /*==============================================================================
  *                          CHANNELS Definitions
  *============================================================================*/
@@ -57,17 +58,17 @@ CryIfChannel channel1 = {
 
 CryIfChannel channel2 = {
     .CryIfChannelId = CRYIF_CHANNEL_AES_CMAC_ID,
-    .CryIfDriverObjectRef = NULL_PTR
+    .CryIfDriverObjectRef = &CryptoObject_MAC
 };
 
 CryIfChannel channel3 = {
-    .CryIfChannelId = CRYIF_CHANNEL_DRBG_ID,
-    .CryIfDriverObjectRef = NULL_PTR
+    .CryIfChannelId = CRYIF_CHANNEL_KEYWRAP_ID,
+    .CryIfDriverObjectRef = &CryptoObject_KEYWRAPPING
 };
 
 CryIfChannel channel4 = {
     .CryIfChannelId = CRYIF_CHANNEL_TRNG_ID,
-    .CryIfDriverObjectRef = NULL_PTR
+    .CryIfDriverObjectRef = &CryptoObject_RNG
 };
 
 /*==============================================================================

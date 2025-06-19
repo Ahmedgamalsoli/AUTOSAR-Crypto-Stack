@@ -86,7 +86,7 @@ CryptoPrimitive KeyUnwrap_Primitive = {
 CryptoPrimitive RNG_Primitive = {
   .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_RNG},
   .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_NOT_SET},
-  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_RNG},
+  .CryptoPrimitiveAlgorithmSecondaryFamily = NULL_PTR,
   .CryptoPrimitiveService = CRYPTO_KEYUNWRAP,
   .CryptoPrimitiveSupportContext = false,
   .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
@@ -168,7 +168,6 @@ CryptoDriverObject CryptoObject_RNG = {
         &RNG_Primitive
     }
 };
-
 /*==============================================================================
  *                           Key Data Definitions
  *============================================================================*/
@@ -188,7 +187,11 @@ const uint8 KEK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_KEK_SIZE] = {
 };
 const uint8 KEK_ADD_DATA[32] = {0};
 
-const uint8 SAK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_SAK_SIZE] = {0};
+const uint8 SAK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_SAK_SIZE] = {
+    0x07, 0x1B, 0x11, 0x3B,
+    0x0C, 0xA7, 0x43, 0xFE,
+    0xCC, 0xCF, 0x3D, 0x05,
+    0x1F, 0x73, 0x73, 0x82};
 const uint8 SAK_IV[12] = {0};
 
 const uint8 SECURITY_AccessSeed_DATA[CRYPTO_KEY_ELEMENT_SEC_SEED_SIZE] = {0};
@@ -320,6 +323,7 @@ CryptoKeyElement IV_GCM = {
     .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_GCM2_WRITE
 };
 
+
 /*==============================================================================
  *                          CryptoKeyType Definitions
  *============================================================================*/
@@ -327,7 +331,7 @@ CryptoKeyType CryptoKeyType_GCM = {
     .CryptoKeyElementArray =  { &CryptoKeyElement_GCM1, &IV_GCM }
 };
 CryptoKeyType CryptoKeyType_CAK = {
-    .CryptoKeyElementArray = CRYPTO_KEY_CAK_ELEMENTS
+    .CryptoKeyElementArray = { &CryptoKeyElement_CAK }
 };
 
 CryptoKeyType CryptoKeyType_ICK = {
@@ -514,7 +518,7 @@ const Crypto_PrimitiveInfoType AEADdecryptPrimitive = {
   }
 };
 
-// Job INFO definitions
+// Job definitions
 Crypto_JobPrimitiveInfoType verifyJob = {
   .callbackId = 1,                              // Assume 1 maps to MAC verify callback
   .primitiveInfo = &verifyPrimitive,
@@ -546,29 +550,30 @@ Crypto_JobPrimitiveInfoType decryptJob = {
 Crypto_JobPrimitiveInfoType wrapkeyJob = {
   .callbackId = 4,                              // Assume 4 maps to decryption callback
   .primitiveInfo = &keyWrapPrimitive,
-  .crylfKeyId = 13,
+  .crylfKeyId = 0,
   .processingType = CRYPTO_PROCESSING_SYNC
 };
 
 Crypto_JobPrimitiveInfoType unwrapkeyJob = {
   .callbackId = 4,                              // Assume 4 maps to decryption callback
   .primitiveInfo = &keyUnWrapPrimitive,
-  .crylfKeyId = 13,
+  .crylfKeyId = 0,
   .processingType = CRYPTO_PROCESSING_SYNC
 };
 
 Crypto_JobPrimitiveInfoType aeadencryptJob = {
   .callbackId = 4,                              // Assume 4 maps to decryption callback
   .primitiveInfo = &AEADencryptPrimitive,
-  .crylfKeyId = 13,
+  .crylfKeyId = 0,
   .processingType = CRYPTO_PROCESSING_SYNC
 };
 Crypto_JobPrimitiveInfoType aeaddecryptJob = {
   .callbackId = 4,                              // Assume 4 maps to decryption callback
   .primitiveInfo = &AEADdecryptPrimitive,
-  .crylfKeyId = 13,
+  .crylfKeyId = 0,
   .processingType = CRYPTO_PROCESSING_SYNC
 };
+
 const char AES_KEY_DATA[AES_KEY_SIZE] = {
   0x00, 0x11, 0x22, 0x33,
   0x44, 0x55, 0x66, 0x77,
