@@ -2625,8 +2625,7 @@ printf("message\n");
     cmacVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
     cmacVerifyJob.jobPrimitiveInputOutput.inputPtr = NULL;
     cmacVerifyJob.jobPrimitiveInputOutput.inputLength = 0;
-    cmacVerifyJob.jobPrimitiveInputOutput.outputPtr = actual_tag;
-    cmacVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &actual_tag_len;
+
     cmacVerifyJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
     cmacVerifyJob.cryptoKeyId = 0;
     cmacVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
@@ -2663,10 +2662,10 @@ printf("message\n");
 
     printf("CMAC tag length = %u bytes\n", actual_tag_len);
 
-    printf("Generated CMAC Tag: ");
-    for (uint32 i = 0; i < actual_tag_len; i++) {
-    printf("%02X", actual_tag[i]); // %02X prints a byte as two hexadecimal characters, padded with a leading zero if necessary
-    }
+    // printf("Generated CMAC Tag: ");
+    // for (uint32 i = 0; i < actual_tag_len; i++) {
+    // printf("%02X", actual_tag[i]); // %02X prints a byte as two hexadecimal characters, padded with a leading zero if necessary
+    // }
 
     printf("Verify Ptr: %d" ,*cmacVerifyJob.jobPrimitiveInputOutput.verifyPtr);
 
