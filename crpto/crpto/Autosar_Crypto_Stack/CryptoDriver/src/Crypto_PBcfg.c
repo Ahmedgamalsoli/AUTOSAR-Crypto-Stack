@@ -7,7 +7,7 @@
  updated :Ahmed Khalifa
  */
 // #include "Crypto.h"
-#include "Crypto.h"
+#include "../include/Crypto.h"
 #include "../include/Crypto_Cfg.h"
 #include <stdbool.h>
 
@@ -192,8 +192,7 @@ const uint8 AES_KEY_DATA1[CRYPTO_KEY_ELEMENT_GCM1_SIZE] = {
 };
 
 const uint8 AES_KEY_DATA2[12] = {
-    0xFF, 0xFF, 0xFF, 0xFF, 0x44, 0x55, 0x66, 0x77,
-    0x88, 0x99, 0xAA, 0xBB
+  0xF0,0x76,0x1E,0x8D,0xCD,0x3D,0x00,0x01,0x76,0xD4,0x57,0xED
 };
 
 /*==============================================================================
@@ -528,15 +527,6 @@ Crypto_JobPrimitiveInfoType cmacGenerateJobPrimitive = {
   .processingType = CRYPTO_PROCESSING_SYNC
 };
 
-Crypto_JobPrimitiveInfoType cmacVerifyJobPrimitive = {
-  .callbackId = 1,                              // Assume 1 maps to MAC verify callback
-  .primitiveInfo = &Crypto_PrimitiveInfo_CMACVerify_AES128,
-  .crylfKeyId = 10,                             // Example key ID
-  .processingType = CRYPTO_PROCESSING_SYNC
-};
-
-
-
 const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMACVerify_AES128 = {
     .service ={
     CRYPTO_MACVERIFY
@@ -546,6 +536,13 @@ const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMACVerify_AES128 = {
         .mode = CRYPTO_ALGOMODE_CMAC, 
         .keyLength = 16
     }
+};
+
+Crypto_JobPrimitiveInfoType cmacVerifyJobPrimitive = {
+  .callbackId = 1,                              // Assume 1 maps to MAC verify callback
+  .primitiveInfo = &Crypto_PrimitiveInfo_CMACVerify_AES128,
+  .crylfKeyId = 10,                             // Example key ID
+  .processingType = CRYPTO_PROCESSING_SYNC
 };
 
 

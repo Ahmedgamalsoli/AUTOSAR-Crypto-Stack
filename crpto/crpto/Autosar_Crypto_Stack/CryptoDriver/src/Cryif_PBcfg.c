@@ -6,6 +6,8 @@
 //
 
 #include "Cryif.h"
+#include "../../CryptoDriver/include/Crypto.h"
+#include "../../CryptoDriver/include/Crypto_Cfg.h"
 #include "Cryif_Cfg.h"
 #include <stdbool.h>
 

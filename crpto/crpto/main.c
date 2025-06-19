@@ -83,10 +83,10 @@
 #include "mbedtls/gcm.h"
 #include <stdio.h>
 #include <string.h>
-#include "Autosar_Crypto_Stack/CryptoInterface/include/CryIf_Cfg.h"
-#include "cryif.h"
+#include "Autosar_Crypto_Stack/CryptoDriver/include/CryIf_Cfg.h"
+#include "Autosar_Crypto_Stack/CryptoDriver/include/cryif.h"
 #include "aes_key_wrap.h"
-#include "Csm.h"
+#include "Autosar_Crypto_Stack/CryptoDriver/include/Csm.h"
 // Dummy AES key for testing
 uint8_t testKey1[16] = {
     0x00, 0x11, 0x22, 0x33,
@@ -219,7 +219,7 @@ Std_ReturnType GenerateMacFromMemory(const uint8 *data, uint32 dataSize) {
     job.jobPrimitiveInputOutput.outputPtr = outbuffer;
     job.jobPrimitiveInputOutput.outputLengthPtr = &outbuffer_size;
     job.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
-    job.jobPrimitiveInfo = &macGenerateJob;
+    job.jobPrimitiveInfo = &gcmMacGenerateJob;
     job.cryptoKeyId = CRYPTO_KEY_ID;
     job.jobState = CRYPTO_JOBSTATE_ACTIVE;
     Crypto_KeySetValid(CRYPTO_KEY_ID);
@@ -241,7 +241,7 @@ Std_ReturnType GenerateMacFromMemory(const uint8 *data, uint32 dataSize) {
         job.jobPrimitiveInputOutput.outputPtr = outbuffer;
         job.jobPrimitiveInputOutput.outputLengthPtr = &outbuffer_size;
         job.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
-        job.jobPrimitiveInfo = &macGenerateJob;
+        job.jobPrimitiveInfo = &gcmMacGenerateJob;
         job.cryptoKeyId = CRYPTO_KEY_ID;
         job.jobState = CRYPTO_JOBSTATE_ACTIVE;
 
@@ -262,7 +262,7 @@ Std_ReturnType GenerateMacFromMemory(const uint8 *data, uint32 dataSize) {
     job.jobPrimitiveInputOutput.outputPtr = macOutput;
     job.jobPrimitiveInputOutput.outputLengthPtr = &macOutputLength;
     job.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_FINISH;
-    job.jobPrimitiveInfo = &macGenerateJob;
+    job.jobPrimitiveInfo = &gcmMacGenerateJob;
     job.cryptoKeyId = CRYPTO_KEY_ID;
     job.jobState = CRYPTO_JOBSTATE_ACTIVE;
 
@@ -281,7 +281,7 @@ Std_ReturnType GenerateMacFromMemory(const uint8 *data, uint32 dataSize) {
 
 Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, const uint8 *macPtr, uint32 macLength) {
     uint8 buffer[CHUNK_SIZE];
-    boolean verifyResult = FALSE;
+    Crypto_VerifyResultType verifyResult = FALSE;
     Crypto_JobType job;
     Std_ReturnType result;
     uint8 outbuffer[CHUNK_SIZE];
@@ -298,7 +298,7 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
     job.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
     job.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
     job.jobPrimitiveInputOutput.secondaryInputLength = macLength;
-    job.jobPrimitiveInfo = &verifyJob;
+    job.jobPrimitiveInfo = &gcmVerifyJobPrimitive;
     job.cryptoKeyId = CRYPTO_KEY_ID;
     job.jobState = CRYPTO_JOBSTATE_ACTIVE;
     Crypto_KeySetValid(CRYPTO_KEY_ID);
@@ -321,7 +321,7 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
         job.jobPrimitiveInputOutput.outputPtr = outbuffer;
         job.jobPrimitiveInputOutput.outputLengthPtr = &outbuffer_size;
         job.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
-        job.jobPrimitiveInfo = &verifyJob;
+        job.jobPrimitiveInfo = &gcmVerifyJobPrimitive;
         job.cryptoKeyId = CRYPTO_KEY_ID;
         job.jobState = CRYPTO_JOBSTATE_ACTIVE;
 
@@ -343,7 +343,7 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
     job.jobPrimitiveInputOutput.outputLengthPtr = &outbuffer_size;
     job.jobPrimitiveInputOutput.secondaryInputPtr = macPtr;
     job.jobPrimitiveInputOutput.secondaryInputLength = macLength;
-    job.jobPrimitiveInfo = &verifyJob;
+    job.jobPrimitiveInfo = &gcmVerifyJobPrimitive;
     job.cryptoKeyId = CRYPTO_KEY_ID;
     job.jobState = CRYPTO_JOBSTATE_ACTIVE;
 
@@ -515,8 +515,8 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
 //        return E_NOT_OK;
 //    }
 //}
-
-
+// #define KHALIFA
+#ifdef KHALIFA
 //main code
 int main(void)
 {
@@ -648,7 +648,7 @@ int main(void)
     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
     macVerifyJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
     
-    macVerifyJob.jobPrimitiveInfo = &verifyJob;
+    macVerifyJob.jobPrimitiveInfo = &gcmVerifyJobPrimitive;
     macVerifyJob.jobPrimitiveInfo->crylfKeyId = 0;
     macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
     
@@ -664,7 +664,7 @@ int main(void)
     
     if (macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY) {
         if (*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
-            printf("\n[MAC VERIFY] MAC verification succeeded - Message is authentic\n");
+            printf("\n[MAC VERIFY] MAC verification succeeded - Message is authentic2\n");
         } else {
             printf("\n[MAC VERIFY] MAC verification failed - Potential tampering detected!\n");
         }
@@ -697,7 +697,7 @@ int main(void)
             
             // Prepare for MAC verification
             Crypto_KeySetValid(0);  // Ensure key is valid
-            
+            printf("\n\nreached here\n\n");
             // Perform MAC verification
             Std_ReturnType result = Csm_MacVerify(
                 1,                              // Job ID
@@ -708,7 +708,8 @@ int main(void)
                 macLength,                      // MAC length
                 &verifyResult                   // Verification result
             );
-            
+            // printf("\n\nreached here\n\n");
+            // while(1);
             // Check overall result
             if(result == E_OK)
             {
@@ -764,7 +765,7 @@ int main(void)
         
         GenerateJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
         
-        GenerateJob.jobPrimitiveInfo = &macGenerateJob;
+        GenerateJob.jobPrimitiveInfo = &gcmMacGenerateJob;
         GenerateJob.jobPrimitiveInfo->crylfKeyId = 0;
         GenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
         
@@ -777,7 +778,7 @@ int main(void)
             printf("%02x ", output1[i]);
         }
         printf("\n");
-        
+
     }
     printf("============================================================================\n");
     printf("============================================================================\n");
@@ -797,11 +798,11 @@ int main(void)
         
         // Output buffer for MAC
         uint8_t macBuffer[16];
-        uint32_t *macLength = sizeof(macBuffer);
+        uint32 macLength = sizeof(macBuffer);
         
         // Job ID (in a real system, this would be from a configuration)
         uint32_t jobId = 1;
-        
+        printf("\n\n1\n\n");
         // Call MAC Generate API
         Std_ReturnType result = Csm_MacGenerate(
                                                 jobId,                      // Job ID
@@ -811,6 +812,7 @@ int main(void)
                                                 macBuffer,                  // Output MAC buffer
                                                 &macLength                  // Output MAC length
                                                 );
+        printf("\n\n1\n\n");                                   
         
         // Check result
         if(result == E_OK)
@@ -830,6 +832,7 @@ int main(void)
         {
             printf("MAC Generation Failed!\n");
         }
+
     }
     // ============================================================================
     // Step 3: Encryption
@@ -896,8 +899,8 @@ int main(void)
                // Buffers for encryption and decryption
                uint8_t encryptedBuffer[128];
                uint8_t decryptedBuffer[128];
-               uint32_t encryptedDataLength = sizeof(encryptedBuffer);
-               uint32_t decryptedDataLength = sizeof(decryptedBuffer);
+               uint32 encryptedDataLength = sizeof(encryptedBuffer);
+               uint32 decryptedDataLength = sizeof(decryptedBuffer);
                
                // Prepare for cryptographic operations
                Crypto_KeySetValid(0);  // Ensure key is valid
@@ -1072,7 +1075,7 @@ int main(void)
     
     
     
-    
+ 
     
     
     
@@ -1463,13 +1466,13 @@ int main(void)
                 // Buffers for ciphertext and tag
                 uint8_t ciphertextBuffer[1456];
                 uint8_t tagBuffer[16];
-                uint32_t ciphertextLength = sizeof(ciphertextBuffer);
-                uint32_t tagLength = sizeof(tagBuffer);
+                uint32 ciphertextLength = sizeof(ciphertextBuffer);
+                uint32 tagLength = sizeof(tagBuffer);
                 
                 // Prepare for cryptographic operation
                 if (CryIf_KeySetValid(4) != E_OK) {
                     printf("Key validation failed!\n");
-                    return 1;
+                    // return 1;
                 }
                 
                 // Perform AEAD Encryption
@@ -1498,7 +1501,7 @@ int main(void)
                 else
                 {
                     printf("AEAD Encryption Process Failed!\n");
-                    return 1;
+                    // return 1;
                 }
 
                 // ============================================================================
@@ -1507,7 +1510,7 @@ int main(void)
                 
                 // Buffer for decrypted plaintext
                 uint8_t decryptedPlaintextBuffer[1456];
-                uint32_t decryptedPlaintextLength = sizeof(decryptedPlaintextBuffer);
+                uint32 decryptedPlaintextLength = sizeof(decryptedPlaintextBuffer);
                 
                 // Verification result
                 Crypto_VerifyResultType verifyResult;
@@ -1515,7 +1518,7 @@ int main(void)
                 // Prepare for cryptographic operation
                 if (CryIf_KeySetValid(4) != E_OK) {
                     printf("Key validation failed!\n");
-                    return 1;
+                    // return 1;
                 }
             associatedDataLength = sizeof(associatedData);
                 // Perform AEAD Decryption
@@ -1556,7 +1559,7 @@ int main(void)
                 else
                 {
                     printf("AEAD Decryption Process Failed!\n");
-                    return 1;
+                    // return 1;
                 }
         }
     // ============================================================================
@@ -1601,7 +1604,7 @@ int main(void)
         printf("\n");
         if (DecryptJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_AEADDECRYPT) {
             if (*(DecryptJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
-                printf("\n[MAC VERIFY] MAC verification succeeded - Message is authentic\n");
+                printf("\n[MAC VERIFY] MAC verification succeeded - Message is authentic2\n");
             } else {
                 printf("\n[MAC VERIFY] MAC verification failed - Potential tampering detected!\n");
             }
@@ -1627,7 +1630,7 @@ int main(void)
         
         // Output buffer for MAC
         uint8_t macBuffer[128];
-        uint32_t macLength = sizeof(macBuffer);
+        uint32 macLength = sizeof(macBuffer);
         
         // Job ID (in a real system, this would be from a configuration)
         uint32_t jobId = 1;
@@ -1661,6 +1664,8 @@ int main(void)
             printf("MAC Generation Failed!\n");
         }
     }
+        //                printf("\n\nreached here1667\n\n");
+        // while(1);
 //    // Output buffers
 //    uint8 encryptedOutput[AEAD_MAX_SIZE];
 //    uint32 encryptedLen = sizeof(encryptedOutput);
@@ -1705,8 +1710,61 @@ int main(void)
 //            printf("Decryption failed. Integrity check failed!\n");
 //            return 1;
 //        }
+while(1);
 }
+#endif 
 
+/* Ahmed Gamal */
+#define AhmedGamal
+#ifdef AhmedGamal
+#define CryptoKeyElementDataIndex   0
+#define CryptoKeyElementIVIndex     1
+#define CryptoKeyElementMKAFrameIndex   1
+int main(){
+    Crypto_Init(&Crypto_PBConfig);
+    CryIf_Init(&CryIf_PBConfig);
+    Csm_Init(&Csm_pbcfg);
+
+    uint32_t cryptoKeyId = 1; 
+    uint32 targetCryptoKeyId = 2;
+    Csm_KeySetValid(cryptoKeyId);
+    Csm_KeySetValid(targetCryptoKeyId);
+  
+    uint8_t derivation[32] = {
+        0x01, 0x49, 0x45, 0x45,
+        0x45, 0x38, 0x30, 0x32,
+        0x31, 0x20, 0x49, 0x43,
+        0x4B, 0x00, 0x96, 0x43,
+        0x7A, 0x93, 0xCC, 0xF1,
+        0x0D, 0x9D, 0xFE, 0x34,
+        0x78, 0x46, 0xCC, 0xE5,
+        0x2C, 0x7D, 0x00, 0x80
+    };
+
+    uint8_t testkeyDerive[16] = {
+        0x13, 0x5B, 0xD7, 0x58,
+        0xB0, 0xEE, 0x5C, 0x11,
+        0xC5, 0x5F, 0xF6, 0xAB,
+        0x19, 0xFD, 0xB1, 0x99
+    };
+
+    Std_ReturnType ret=1;
+    if (Csm_KeyElementSet(cryptoKeyId,CryptoKeyElementDataIndex, testkeyDerive, sizeof(testkeyDerive)) == E_OK) {
+        printf("KeyElement 0 written successfully.\n");
+    } else {
+        printf("Failed to write KeyElement 3.\n");
+    }
+    if (Csm_KeyElementSet(targetCryptoKeyId, CryptoKeyElementMKAFrameIndex, derivation, sizeof(derivation)) == E_OK) {
+        printf("KeyElement 1 written successfully.\n");
+    } else {
+        printf("Failed to write KeyElement 3.\n");
+    }
+    Crypto_DebugPrintRamBlocks();
+    Csm_KeyDerive(cryptoKeyId, targetCryptoKeyId);  // Using dummy IDs
+    Crypto_DebugPrintRamBlocks();
+    while(1);
+}
+#endif
 /*copykeypartial_example main*/
 // int main()
 // {

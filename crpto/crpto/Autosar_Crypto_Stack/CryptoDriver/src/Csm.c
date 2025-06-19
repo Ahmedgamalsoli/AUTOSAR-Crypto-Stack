@@ -131,9 +131,11 @@ Std_ReturnType Csm_KeySetValid(
     CsmKey* keyConfig = Csm_PBConfig->KeyRefs[csmKeyId];
     if(keyConfig == NULL || keyConfig->CsmKeyRef == NULL)
     {
+        // printf("2");
+        // while(1);
         return E_NOT_OK;
     }
-
+// printf("3");
     uint32 mapped_cryIfKeyId = keyConfig->CsmKeyRef->CryIfKeyId;
 
     return CryIf_KeySetValid(mapped_cryIfKeyId);

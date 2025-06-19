@@ -10,6 +10,13 @@
         "platform.h": "c",
         "winapifamily.h": "c",
         "winpackagefamily.h": "c",
-        "mbedtls_config.h": "c"
+        "mbedtls_config.h": "c",
+        "cryif_cfg.h": "c",
+        "crypto.h": "c",
+        "aes_key_wrap.h": "c",
+        "csm.h": "c",
+        "gcm.h": "c",
+        "stdio.h": "c",
+        "cryif.h": "c"
     }
 }

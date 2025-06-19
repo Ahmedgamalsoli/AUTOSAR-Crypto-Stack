@@ -1,0 +1,8 @@
+ gcc -g `
+-Icrpto/crpto/Autosar_Crypto_Stack/include `
+-Icrpto/crpto/Autosar_Crypto_Stack/CryptoDriver/include `
+crpto/crpto/Autosar_Crypto_Stack/CryptoDriver/src/*.c `
+crpto/crpto/Autosar_Crypto_Stack/library/*.c `
+crpto/crpto/main.c `
+-o Crypto.exe `
+ -lbcrypt

@@ -327,6 +327,12 @@ extern const CryptoAlgoHandler CmacHandler;
 extern const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_GCM_AES128 ;
 extern const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMAC_AES128 ;
 
+extern CryptoKey CryptoKey_CAK;
+extern CryptoKey CryptoKey_ICK;
+extern CryptoKey CryptoKey_KEK;
+extern CryptoKey CryptoKey_SAK;
+extern CryptoKey CryptoKey_SEC_SEED;
+extern CryptoKey CryptoKey_GCM;
 
 #endif 
 /* CRYPTO_H_ */

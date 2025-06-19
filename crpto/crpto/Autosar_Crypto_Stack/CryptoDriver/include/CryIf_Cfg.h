@@ -97,14 +97,14 @@ typedef struct {
 
 /* ===================[EXTERN DECLARATIONS]================================= */
 
-extern CryptoKey CryptoKeyType_CAK;
-extern CryptoKey CryptoKeyType_ICK;
-extern CryptoKey CryptoKeyType_KEK;
-extern CryptoKey CryptoKeyType_SAK;
-extern CryptoKey CryptoKeyType_SEC_SEED;
-extern CryptoKey CryptoKeyType_GCM;
+// extern CryptoKey CryptoKeyType_CAK;
+// extern CryptoKey CryptoKeyType_ICK;
+// extern CryptoKey CryptoKeyType_KEK;
+// extern CryptoKey CryptoKeyType_SAK;
+// extern CryptoKey CryptoKeyType_SEC_SEED;
+// extern CryptoKey CryptoKeyType_GCM;
 
-extern CryptoDriverObject CryptoObject_MAC;
+// extern CryptoDriverObject CryptoObject_MAC;
 
 /* ===================[END OF FILE]========================================= */
 
