@@ -20,6 +20,7 @@
 #include "Crypto_Cfg.h"
 #include "Crypto_GeneralTypes.h"
 #include "Std_Types.h"
+#include "aes_key_wrap.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -102,11 +103,9 @@ static void LoadInitValuesForKey(const CryptoKey* keyCfg, CryptoRamKeyType* ramK
             {
                 memcpy(ramKey->keyElementData[idx], elem->CryptoKeyElementInitValue, elem->CryptoKeyElementSize);
                 ramKey->keyElementSize[idx] = elem->CryptoKeyElementSize;
-                printf("hamda11111111111");
             }
             else
             {  
-                printf("hamda11111111111");
                 ramKey->keyElementSize[idx] = 0;
             }
         }
@@ -122,14 +121,10 @@ static void LoadInitValuesForKey(const CryptoKey* keyCfg, CryptoRamKeyType* ramK
  */
 void Crypto_Init(const Crypto_ConfigType* configPtr)
 {
-    //Crypto_PBConfig.KeyRefs[0]->CryptoKeyNvBlockRef->CryptoNvBlockDescriptorRef->Crypto_MyComponent_NvBlock_Init(NVM_REQ_INITIALIZE);
-    // printf("11111Hello, World!\n");
-
     boolean initFailed = FALSE;
     /* 1) Validate the passed-in configPtr */
     if (configPtr == NULL_PTR) {
         initFailed = TRUE;
-        printf("1\n");
 
     } else {
         Crypto_GlobalConfigPtr = configPtr;
@@ -141,7 +136,6 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
         for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumDriverObjects; ++i) {
             if (Crypto_GlobalConfigPtr->DriverObjectRefs[i] == NULL_PTR) {
                 initFailed = TRUE;
-                printf("2\n");
 
             }
             Driverobjects[i].DriverObjectId = Crypto_GlobalConfigPtr->DriverObjectRefs[i]->CryptoDriverObjectId;
@@ -154,32 +148,13 @@ void Crypto_Init(const Crypto_ConfigType* configPtr)
     /* 3) Validate NvBlocks */
     if (Crypto_GlobalConfigPtr != NULL_PTR) {
         for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumNvBlocks; ++i) {
-            if (Crypto_GlobalConfigPtr->NvBlocks[i] == NULL_PTR) {
-                initFailed = TRUE;
-                printf("4\n");
-            } else {
-                    // Optionally validate internal fields of the NvBlock, if needed
-                    // Example:
-                    // if (Crypto_GlobalConfigPtr->NvBlocks[i]->blockId == INVALID_ID) {
-                    //     initFailed = TRUE;
-                    // }
-
-            }
+            if (Crypto_GlobalConfigPtr->NvBlocks[i] == NULL_PTR) 
+                initFailed = TRUE;    
         }
-
     }
     
     /* 4) Initialize Keys (no NVM: just check presence) */
-    if (Crypto_GlobalConfigPtr != NULL_PTR) {
-//        for (uint32 i = 0; i < Crypto_GlobalConfigPtr->NumKeys; ++i) {
-//            if (Crypto_GlobalConfigPtr->KeyRefs[i] == NULL_PTR) {
-//                initFailed = TRUE;
-//                printf("3\n");
-//            } else {
-//
-//            }
-//        }
-        
+    if (Crypto_GlobalConfigPtr != NULL_PTR) {      
         for (uint32 keyIdx = 0; keyIdx < Crypto_GlobalConfigPtr->NumKeys; ++keyIdx)
             {
                 const CryptoKey* keyCfg = Crypto_GlobalConfigPtr->KeyRefs[keyIdx];
@@ -353,12 +328,8 @@ Std_ReturnType AesGcm_Update(driveobject_type* drv, const Crypto_JobType* job) {
     
     printf("10\n");
     if (input && input_len > 0) {
-        int ret = mbedtls_gcm_update(&gcm,
-                                     input,        // input data
-                                     input_len,    // length of input
-                                     output,       // output buffer
-                                     input_len,    // output buffer length (same as input)
-                                     output_len);  // pointer to output length
+    int ret = mbedtls_gcm_update(&gcm, input, input_len,
+                                 output, (size_t)*output_len, (size_t*)output_len);//data --> mac
         if (ret != 0) {
             return E_NOT_OK;
         }
@@ -906,13 +877,13 @@ else if (*drv == &CryptoObject_KEYWRAPPING)
         uint8* kek = ramkey->keyElementData[0];
         uint32 kek_len =ramkey->keyElementSize[0];
         if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYWRAP) {
-            if (aes_key_wrap_wrap(input, input_len, kek, kek_len,&output, output_len, AES_KEY_WRAP_RFC3394) !=AES_KEY_WRAP_SUCCESS) {
+            if (aes_key_wrap_wrap(input, input_len, kek, kek_len,&output, (size_t*)output_len, AES_KEY_WRAP_RFC3394) !=AES_KEY_WRAP_SUCCESS) {
                 return E_NOT_OK;
             }
         }
         else if (job->jobPrimitiveInfo->primitiveInfo->service == CRYPTO_KEYUNWRAP)
         {
-            if (aes_key_wrap_unwrap(input, input_len, kek, kek_len,&output, output_len, AES_KEY_WRAP_RFC3394) !=AES_KEY_WRAP_SUCCESS) {
+            if (aes_key_wrap_unwrap(input, input_len, kek, kek_len,&output, (size_t*)output_len, AES_KEY_WRAP_RFC3394) !=AES_KEY_WRAP_SUCCESS) {
                 return E_NOT_OK;
             }
         }
@@ -2227,13 +2198,13 @@ Std_ReturnType VerifyMacFromMemoryBuffered(const uint8 *data, uint32 dataSize, c
     printf("\n");
 }
 
-//main code
-int main(void)
-{
+// //main code
+// int main(void)
+// {
     
  
-     // Initialize Crypto module with configuration
-     Crypto_Init(&Crypto_PBConfig);
+//      // Initialize Crypto module with configuration
+//      Crypto_Init(&Crypto_PBConfig);
 
       // Crypto_KeySetValid(0);
     // for (int i = 0; i < CRYPTO_KEY_ELEMENT_ARRAY_SIZE; i++) {
@@ -2880,45 +2851,45 @@ int main(void)
     ********************************         CMAC_TEST          ********************************
     // // ====================================================================================*/
 
-printf("message\n");
+// printf("message\n");
 
 
 
-    uint8 message[] = {
-    0x6B, 0xC1, 0xBE, 0xE2, 
-    0x2E, 0x40, 0x9F, 0x96,
-    0xE9, 0x3D, 0x7E, 0x11,
-    0x73, 0x93, 0x17, 0x2A,
-    0xAE, 0x2D, 0x8A, 0x57,
-    0x1E, 0x03, 0xAC, 0x9C,
-    0x9E, 0xB7, 0x6F, 0xAC,
-    0x45, 0xAF, 0x8E, 0x51,
-    0x30, 0xC8, 0x1C, 0x46,
-    0xA3, 0x5C, 0xE4, 0x11
-    };
+//     uint8 message[] = {
+//     0x6B, 0xC1, 0xBE, 0xE2, 
+//     0x2E, 0x40, 0x9F, 0x96,
+//     0xE9, 0x3D, 0x7E, 0x11,
+//     0x73, 0x93, 0x17, 0x2A,
+//     0xAE, 0x2D, 0x8A, 0x57,
+//     0x1E, 0x03, 0xAC, 0x9C,
+//     0x9E, 0xB7, 0x6F, 0xAC,
+//     0x45, 0xAF, 0x8E, 0x51,
+//     0x30, 0xC8, 0x1C, 0x46,
+//     0xA3, 0x5C, 0xE4, 0x11
+//     };
     
-    uint8_t message_len= sizeof(message);
+//     uint8_t message_len= sizeof(message);
 
-    int bytes_processed=0;
+//     int bytes_processed=0;
      
-    uint8_t chunk_size = 128;
+//     uint8_t chunk_size = 128;
 
-    Crypto_KeySetValid(0);
+//     Crypto_KeySetValid(0);
 
 // //     uint8 actual_tag[16]; // Buffer to receive generated tag
 // //     uint32 actual_tag_len = sizeof(actual_tag); // Max size of output buffer
 // //                 printf("calling processjobstart \n");
 
-    Crypto_JobType cmacJob;
-    cmacJob.jobState = CRYPTO_JOBSTATE_IDLE;
-    cmacJob.jobPrimitiveInputOutput.inputPtr = NULL;
-    cmacJob.jobPrimitiveInputOutput.inputLength = 0;
-    cmacJob.jobPrimitiveInputOutput.outputPtr = actual_tag;
-    cmacJob.jobPrimitiveInputOutput.outputLengthPtr = &actual_tag_len;
-    cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
-    cmacJob.cryptoKeyId = 0;
-    cmacJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
-        printf("calling processjob111 \n");
+    // Crypto_JobType cmacJob;
+    // cmacJob.jobState = CRYPTO_JOBSTATE_IDLE;
+    // cmacJob.jobPrimitiveInputOutput.inputPtr = NULL;
+    // cmacJob.jobPrimitiveInputOutput.inputLength = 0;
+    // cmacJob.jobPrimitiveInputOutput.outputPtr = actual_tag;
+    // cmacJob.jobPrimitiveInputOutput.outputLengthPtr = &actual_tag_len;
+    // cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_START;
+    // cmacJob.cryptoKeyId = 0;
+    // cmacJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+    //     printf("calling processjob111 \n");
 
 // //     cmacJob.jobPrimitiveInfo = &AesCMACJob;
 
@@ -2935,12 +2906,12 @@ printf("message\n");
 // //         }
 // //         printf("bytes processed: %d\n", bytes_processed);
 
-    cmacJob.jobPrimitiveInputOutput.inputPtr = &message[bytes_processed] ;
-    cmacJob.jobPrimitiveInputOutput.inputLength = current_chunk_len;
-    cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
-    Crypto_ProcessJob(0,&cmacJob);
-    bytes_processed += current_chunk_len;
-    }
+    // cmacJob.jobPrimitiveInputOutput.inputPtr = &message[bytes_processed] ;
+    // cmacJob.jobPrimitiveInputOutput.inputLength = current_chunk_len;
+    // cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_UPDATE;
+    // Crypto_ProcessJob(0,&cmacJob);
+    // bytes_processed += current_chunk_len;
+    // }
 
 // //     cmacJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_FINISH;
 
@@ -3025,388 +2996,388 @@ printf("message\n");
 // }
 
 
- #define MAX_DERIVE_BUFFER 256
-/****************************************test key derivatoion ******************************************/
-int main(void)
-{
-
-    Crypto_Init(&Crypto_PBConfig);
-    uint32_t cryptoKeyId = 1; //already defined
-    uint32 targetCryptoKeyId = 2;
-    Crypto_KeySetValid(cryptoKeyId);
-    Crypto_KeySetValid(targetCryptoKeyId);
-    // Set source key (16 bytes)
-    // CryptoRamKeyType* ram = &Crypto_RamKeyBlocks[targetCryptoKeyId];
-   // Test configuration
-    Crypto_KdfConfig_AesCmacPrf128Type cfg = {
-    .label = (uint8_t[]){0x48,0x49,0x20,0x54,0x48,0x45,0x52,0x45},
-    .labelLength = 8,
-    .counter = (uint8_t[]){0x01},
-    .counterLength = 1,
-    .separator = (uint8_t[]){0x00},
-    .separatorLength = 1,
-    .context = (uint8_t[]){0x01,0x02,0x01,0x04},
-    .contextLength = 4
-    };//not constant so user should define it
-
-    size_t data_len = cfg.counterLength + cfg.labelLength + cfg.separatorLength + cfg.contextLength + 2; //4 for outputlength var
-    // if (data_len > MAX_DERIVE_BUFFER) {
-    //     return E_NOT_OK;  // Handle oversized data
-    // }
-    
-    uint8_t data5[16];
-    uint8_t* p = data5;
-
-    // Build buffer contiguously on stack
-    memcpy(p, cfg.counter, cfg.counterLength);
-    p += cfg.counterLength;
-    
-    memcpy(p, cfg.label, cfg.labelLength);
-    p += cfg.labelLength;
-    
-    memcpy(p, cfg.separator, cfg.separatorLength);
-    p += cfg.separatorLength;
-    
-    memcpy(p, cfg.context, cfg.contextLength);
-    p += cfg.contextLength;
-    
-    // Output length in bits (big-endian, 2 bytes)
-    *p++ = 0x00;  // High byte (0 for 128 bits)
-    *p++ = 0x80;  // Low byte (128 in hex)
-    uint8_t derivation[32] = {
-    0x01, 0x49, 0x45, 0x45,
-    0x45, 0x38, 0x30, 0x32,
-    0x31, 0x20, 0x49, 0x43,
-    0x4B, 0x00, 0x96, 0x43,
-    0x7A, 0x93, 0xCC, 0xF1,
-    0x0D, 0x9D, 0xFE, 0x34,
-    0x78, 0x46, 0xCC, 0xE5,
-    0x2C, 0x7D, 0x00, 0x80
-};
-
-    uint8_t testkeyDerive[16] = {
-    0x13, 0x5B, 0xD7, 0x58,
-    0xB0, 0xEE, 0x5C, 0x11,
-    0xC5, 0x5F, 0xF6, 0xAB,
-    0x19, 0xFD, 0xB1, 0x99
-};
-
-
-    printHex("Read key0 el0: ", data5, 16);
-    Std_ReturnType ret=1;
-    if (Crypto_KeyElementSet(cryptoKeyId,CryptoKeyElementDataIndex, testkeyDerive, sizeof(testkeyDerive)) == E_OK) {
-        printf("KeyElement 0 written successfully.\n");
-    } else {
-        printf("Failed to write KeyElement 3.\n");
-    }
-    if (Crypto_KeyElementSet(targetCryptoKeyId, CryptoKeyElementMKAFrameIndex, derivation, sizeof(derivation)) == E_OK) {
-        printf("KeyElement 1 written successfully.\n");
-    } else {
-        printf("Failed to write KeyElement 3.\n");
-    }
-    // ret = Crypto_KeyElementSet(targetCryptoKeyId, 1, data5, sizeof(data5));
-    // if ( ret== E_OK) {
-    //     printf("CFG written successfully.\n");
-    // } else {
-    //     printf("Failed to write CFG 0.\n");
-    // }
-    // printf("\nret is %d\n",ret);
-    // Execute derivation
-    Crypto_DebugPrintRamBlocks();
-    Crypto_KeyDerive(cryptoKeyId, targetCryptoKeyId);  // Using dummy IDs
-    Crypto_DebugPrintRamBlocks();
-    //keyID 1 , element 0 should now contain:
-    // b5 7a 0b 05 f4 3e 96 00 c3 c4 d1 5c 1e 3c 26 e8 
-    while (1);
-}
-
-/*MAC Generation*/
+//  #define MAX_DERIVE_BUFFER 256
+// /****************************************test key derivatoion ******************************************/
 // int main(void)
 // {
-    // // print_flash_memory();
-    // Crypto_Init(&Crypto_PBConfig);
-    // // print_flash_memory();
-    // uint8_t data[] = {
-    // 0x08,0x00,0x0F,0x10,0x11,0x12,
-    // 0x13,0x14,0x15,0x16,0x17,0x18,
-    // 0x19,0x1A,0x1B,0x1C,0x1D,0x1E,
-    // 0x1F,0x20,0x21,0x22,0x23,0x24,
-    // 0x25,0x26,0x27,0x28,0x29,0x2A,
-    // 0x2B,0x2C,0x2D,0x2E,0x2F,0x30,
-    // 0x31,0x32,0x33,0x34,0x00,0x04
-    // };
-    // const uint8* dataPtr = data;
-    // uint32 dataLength = sizeof(data);
-    // // //  const uint8* macPtr = mac;
-    // uint8 output[128] ;
-    // // uint32 outputLenght = 128;
-    // uint32 outputLenght = sizeof(output);
-    // // printf("\n%d\n",outputLenght);
-    // Crypto_JobType GenerateJob;
-    // GenerateJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
-    // GenerateJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
-    // GenerateJob.jobPrimitiveInputOutput.inputLength = dataLength;
+//     Crypto_Init(&Crypto_PBConfig);
+//     uint32_t cryptoKeyId = 1; //already defined
+//     uint32 targetCryptoKeyId = 2;
+//     Crypto_KeySetValid(cryptoKeyId);
+//     Crypto_KeySetValid(targetCryptoKeyId);
+//     // Set source key (16 bytes)
+//     // CryptoRamKeyType* ram = &Crypto_RamKeyBlocks[targetCryptoKeyId];
+//    // Test configuration
+//     Crypto_KdfConfig_AesCmacPrf128Type cfg = {
+//     .label = (uint8_t[]){0x48,0x49,0x20,0x54,0x48,0x45,0x52,0x45},
+//     .labelLength = 8,
+//     .counter = (uint8_t[]){0x01},
+//     .counterLength = 1,
+//     .separator = (uint8_t[]){0x00},
+//     .separatorLength = 1,
+//     .context = (uint8_t[]){0x01,0x02,0x01,0x04},
+//     .contextLength = 4
+//     };//not constant so user should define it
 
-    // GenerateJob.jobPrimitiveInputOutput.outputPtr = output;
-    // printf("\n%d\n",outputLenght);
-    // GenerateJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
-    // // uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
-    // GenerateJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
-
-    // GenerateJob.jobPrimitiveInfo = &macGenerateJob;
-    // // Crypto_DebugPrintRamBlocks();
-    // // if (Crypto_KeyElementSet(2, 0, testkey4, sizeof(testkey4)) == E_OK) {
-    // //     printf("KeyElement 0 written successfully.\n");
-    // // } else {
-    // //     printf("Failed to write KeyElement 0.\n");
-    // // }
-    // // Crypto_DebugPrintRamBlocks();
-    // if (Crypto_KeyElementSet(1, 0, testkey4, sizeof(testkey4)) == E_OK) {
-    //     printf("KeyElement 0 written successfully.\n");
-    // } else {
-    //     printf("Failed to write KeyElement 0.\n");
-    // }
-   
-    // uint8_t out1[32], out2[32];
-    // // uint8_t outputBuffer1[32];
-    // // uint8_t outputBuffer2[32];
-    // uint32 len1 = sizeof(out1);
-    // // uint32 len2 = sizeof(outputBuffer2);
-    // Crypto_KeySetValid(4);
-    // if (Crypto_KeyElementGet(4, 1, out1, &len1) == E_OK)
-    // {
-    //     printf("  Unexpected SUCCESS on reading invalidated key0\n");
-    // }
-    // else
-    // {
-    //     printf("  Read key0 correctly FAILED\n");
-    // }
-    // printHex("KeyElement 0 read: ", out1, len1);
-    // GenerateJob.cryptoKeyId = 4;
-    // GenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+//     size_t data_len = cfg.counterLength + cfg.labelLength + cfg.separatorLength + cfg.contextLength + 2; //4 for outputlength var
+//     // if (data_len > MAX_DERIVE_BUFFER) {
+//     //     return E_NOT_OK;  // Handle oversized data
+//     // }
     
-    // Crypto_DebugPrintRamBlocks();
-    // if (Crypto_KeyElementGet(4, 1, out1, &len1) == E_OK)
-    // {
-    //     printf("  Unexpected SUCCESS on reading invalidated key0\n");
-    // }
-    // else
-    // {
-    //     printf("  Read key0 correctly FAILED\n");
-    // }
-    // printHex("KeyElement 0 read: ", out1, len1);
-    // if (Crypto_KeyElementSet(4, 1, testkey4, sizeof(testkey4)) == E_OK) {
-    //     printf("KeyElement 0 written successfully.\n");
-    // } else {
-    //     printf("Failed to write KeyElement 0.\n");
-    // }
-    // // Process MAC generate job
-    // Crypto_ProcessJob(0, &GenerateJob);
-    // if (Crypto_KeyElementGet(4, 1, out1, &len1) == E_OK)
-    // {
-    //     printf("  Unexpected SUCCESS on reading invalidated key0\n");
-    // }
-    // else
-    // {
-    //     printf("  Read key0 correctly FAILED\n");
-    // }
-    // printHex("KeyElement 0 read: ", out1, len1);
-    // printf("\n[MAC GENERATE] Output:\n");
-    // uint8* output1 = GenerateJob.jobPrimitiveInputOutput.outputPtr;
-    // for (int i = 0; i < *(GenerateJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-    //     printf("%02x ", output1[i]);
-    // }
-    // printf("\n");
-    // Crypto_KeyElementSet(1, 0, testkey4, sizeof(testkey4));//cak
-    // Crypto_KeyElementSet(2, 2, testkey4, sizeof(testkey4));//context
-    // Crypto_KeyDerive(1,2);
-    // Crypto_KeyElementGet(2,0,buffer,buffersize);
+//     uint8_t data5[16];
+//     uint8_t* p = data5;
+
+//     // Build buffer contiguously on stack
+//     memcpy(p, cfg.counter, cfg.counterLength);
+//     p += cfg.counterLength;
+    
+//     memcpy(p, cfg.label, cfg.labelLength);
+//     p += cfg.labelLength;
+    
+//     memcpy(p, cfg.separator, cfg.separatorLength);
+//     p += cfg.separatorLength;
+    
+//     memcpy(p, cfg.context, cfg.contextLength);
+//     p += cfg.contextLength;
+    
+//     // Output length in bits (big-endian, 2 bytes)
+//     *p++ = 0x00;  // High byte (0 for 128 bits)
+//     *p++ = 0x80;  // Low byte (128 in hex)
+//     uint8_t derivation[32] = {
+//     0x01, 0x49, 0x45, 0x45,
+//     0x45, 0x38, 0x30, 0x32,
+//     0x31, 0x20, 0x49, 0x43,
+//     0x4B, 0x00, 0x96, 0x43,
+//     0x7A, 0x93, 0xCC, 0xF1,
+//     0x0D, 0x9D, 0xFE, 0x34,
+//     0x78, 0x46, 0xCC, 0xE5,
+//     0x2C, 0x7D, 0x00, 0x80
+// };
+
+//     uint8_t testkeyDerive[16] = {
+//     0x13, 0x5B, 0xD7, 0x58,
+//     0xB0, 0xEE, 0x5C, 0x11,
+//     0xC5, 0x5F, 0xF6, 0xAB,
+//     0x19, 0xFD, 0xB1, 0x99
+// };
+
+
+//     printHex("Read key0 el0: ", data5, 16);
+//     Std_ReturnType ret=1;
+//     if (Crypto_KeyElementSet(cryptoKeyId,CryptoKeyElementDataIndex, testkeyDerive, sizeof(testkeyDerive)) == E_OK) {
+//         printf("KeyElement 0 written successfully.\n");
+//     } else {
+//         printf("Failed to write KeyElement 3.\n");
+//     }
+//     if (Crypto_KeyElementSet(targetCryptoKeyId, CryptoKeyElementMKAFrameIndex, derivation, sizeof(derivation)) == E_OK) {
+//         printf("KeyElement 1 written successfully.\n");
+//     } else {
+//         printf("Failed to write KeyElement 3.\n");
+//     }
+//     // ret = Crypto_KeyElementSet(targetCryptoKeyId, 1, data5, sizeof(data5));
+//     // if ( ret== E_OK) {
+//     //     printf("CFG written successfully.\n");
+//     // } else {
+//     //     printf("Failed to write CFG 0.\n");
+//     // }
+//     // printf("\nret is %d\n",ret);
+//     // Execute derivation
+//     Crypto_DebugPrintRamBlocks();
+//     Crypto_KeyDerive(cryptoKeyId, targetCryptoKeyId);  // Using dummy IDs
+//     Crypto_DebugPrintRamBlocks();
+//     //keyID 1 , element 0 should now contain:
+//     // b5 7a 0b 05 f4 3e 96 00 c3 c4 d1 5c 1e 3c 26 e8 
 //     while (1);
 // }
 
-// /*Encryption*/
-// int main(void)
-// {
-//     Crypto_Init(&Crypto_PBConfig);
-//     uint8_t data[] = {
-//     0x08,0x00,0x0F,0x10,0x11,0x12,
-//     0x13,0x14,0x15,0x16,0x17,0x18,
-//     0x19,0x1A,0x1B,0x1C,0x1D,0x1E,
-//     0x1F,0x20,0x21,0x22,0x23,0x24,
-//     0x25,0x26,0x27,0x28,0x29,0x2A,
-//     0x2B,0x2C,0x2D,0x2E,0x2F,0x30,
-//     0x31,0x32,0x33,0x34,0x00,0x04
-//     };
-//     const uint8* dataPtr = data;
-//     uint32 dataLength = sizeof(data);
-//     //  const uint8* macPtr = mac;
-//     // uint32 outputLenght = 128;
-//     uint8 output[128] ;
-//     uint32 outputLenght = 128;
+// /*MAC Generation*/
+// // int main(void)
+// // {
+//     // // print_flash_memory();
+//     // Crypto_Init(&Crypto_PBConfig);
+//     // // print_flash_memory();
+//     // uint8_t data[] = {
+//     // 0x08,0x00,0x0F,0x10,0x11,0x12,
+//     // 0x13,0x14,0x15,0x16,0x17,0x18,
+//     // 0x19,0x1A,0x1B,0x1C,0x1D,0x1E,
+//     // 0x1F,0x20,0x21,0x22,0x23,0x24,
+//     // 0x25,0x26,0x27,0x28,0x29,0x2A,
+//     // 0x2B,0x2C,0x2D,0x2E,0x2F,0x30,
+//     // 0x31,0x32,0x33,0x34,0x00,0x04
+//     // };
+//     // const uint8* dataPtr = data;
+//     // uint32 dataLength = sizeof(data);
+//     // // //  const uint8* macPtr = mac;
+//     // uint8 output[128] ;
+//     // // uint32 outputLenght = 128;
 //     // uint32 outputLenght = sizeof(output);
-//     printf("\n%d\n",outputLenght);
-//     Crypto_JobType GenerateJob;
-//     GenerateJob.jobState = CRYPTO_JOBSTATE_IDLE;
+//     // // printf("\n%d\n",outputLenght);
+//     // Crypto_JobType GenerateJob;
+//     // GenerateJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
-//     GenerateJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
-//     GenerateJob.jobPrimitiveInputOutput.inputLength = dataLength;
+//     // GenerateJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+//     // GenerateJob.jobPrimitiveInputOutput.inputLength = dataLength;
 
-//     GenerateJob.jobPrimitiveInputOutput.outputPtr = output;
-//     printf("\n%d\n",outputLenght);
-//     GenerateJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
-//     // uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
-//     GenerateJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
+//     // GenerateJob.jobPrimitiveInputOutput.outputPtr = output;
+//     // printf("\n%d\n",outputLenght);
+//     // GenerateJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+//     // // uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
+//     // GenerateJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
 
-//     GenerateJob.jobPrimitiveInfo = &encryptJob;
-//     if (Crypto_KeyElementSet(0, 0, testkey4, sizeof(testkey4)) == E_OK) {
-//         printf("KeyElement 0 written successfully.\n");
-//     } else {
-//         printf("Failed to write KeyElement 0.\n");
-//     }
-//     GenerateJob.cryptoKeyId = 0;
-//     GenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
-//     Crypto_KeySetValid(0);
-
-//     // Process MAC generate job
-//     Crypto_ProcessJob(0, &GenerateJob);
-
-//     printf("\n[MAC GENERATE] Output:\n");
-//     uint8* output1 = GenerateJob.jobPrimitiveInputOutput.outputPtr;
-//     for (int i = 0; i < *(GenerateJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-//         printf("%02x ", output1[i]);
-//     }
-//     printf("\n");
-//     while (1);
-// }
-
-// int main()
-// {
-//     Crypto_Init(&Crypto_PBConfig);
-//     const uint8* dataPtr = frame->payload;
+//     // GenerateJob.jobPrimitiveInfo = &macGenerateJob;
+//     // // Crypto_DebugPrintRamBlocks();
+//     // // if (Crypto_KeyElementSet(2, 0, testkey4, sizeof(testkey4)) == E_OK) {
+//     // //     printf("KeyElement 0 written successfully.\n");
+//     // // } else {
+//     // //     printf("Failed to write KeyElement 0.\n");
+//     // // }
+//     // // Crypto_DebugPrintRamBlocks();
+//     // if (Crypto_KeyElementSet(1, 0, testkey4, sizeof(testkey4)) == E_OK) {
+//     //     printf("KeyElement 0 written successfully.\n");
+//     // } else {
+//     //     printf("Failed to write KeyElement 0.\n");
+//     // }
+   
+//     // uint8_t out1[32], out2[32];
+//     // // uint8_t outputBuffer1[32];
+//     // // uint8_t outputBuffer2[32];
+//     // uint32 len1 = sizeof(out1);
+//     // // uint32 len2 = sizeof(outputBuffer2);
+//     // Crypto_KeySetValid(4);
+//     // if (Crypto_KeyElementGet(4, 1, out1, &len1) == E_OK)
+//     // {
+//     //     printf("  Unexpected SUCCESS on reading invalidated key0\n");
+//     // }
+//     // else
+//     // {
+//     //     printf("  Read key0 correctly FAILED\n");
+//     // }
+//     // printHex("KeyElement 0 read: ", out1, len1);
+//     // GenerateJob.cryptoKeyId = 4;
+//     // GenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
     
-//     uint8 output3[128] ;
-//     uint32 outputLenght3 = 128;
-//     printf("\n%d\n",outputLenght3);
+//     // Crypto_DebugPrintRamBlocks();
+//     // if (Crypto_KeyElementGet(4, 1, out1, &len1) == E_OK)
+//     // {
+//     //     printf("  Unexpected SUCCESS on reading invalidated key0\n");
+//     // }
+//     // else
+//     // {
+//     //     printf("  Read key0 correctly FAILED\n");
+//     // }
+//     // printHex("KeyElement 0 read: ", out1, len1);
+//     // if (Crypto_KeyElementSet(4, 1, testkey4, sizeof(testkey4)) == E_OK) {
+//     //     printf("KeyElement 0 written successfully.\n");
+//     // } else {
+//     //     printf("Failed to write KeyElement 0.\n");
+//     // }
+//     // // Process MAC generate job
+//     // Crypto_ProcessJob(0, &GenerateJob);
+//     // if (Crypto_KeyElementGet(4, 1, out1, &len1) == E_OK)
+//     // {
+//     //     printf("  Unexpected SUCCESS on reading invalidated key0\n");
+//     // }
+//     // else
+//     // {
+//     //     printf("  Read key0 correctly FAILED\n");
+//     // }
+//     // printHex("KeyElement 0 read: ", out1, len1);
+//     // printf("\n[MAC GENERATE] Output:\n");
+//     // uint8* output1 = GenerateJob.jobPrimitiveInputOutput.outputPtr;
+//     // for (int i = 0; i < *(GenerateJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+//     //     printf("%02x ", output1[i]);
+//     // }
+//     // printf("\n");
+//     // Crypto_KeyElementSet(1, 0, testkey4, sizeof(testkey4));//cak
+//     // Crypto_KeyElementSet(2, 2, testkey4, sizeof(testkey4));//context
+//     // Crypto_KeyDerive(1,2);
+//     // Crypto_KeyElementGet(2,0,buffer,buffersize);
+// //     while (1);
+// // }
 
-//     Crypto_JobType GenerateJob;
-//     GenerateJob.jobState = CRYPTO_JOBSTATE_IDLE;
+// // /*Encryption*/
+// // int main(void)
+// // {
+// //     Crypto_Init(&Crypto_PBConfig);
+// //     uint8_t data[] = {
+// //     0x08,0x00,0x0F,0x10,0x11,0x12,
+// //     0x13,0x14,0x15,0x16,0x17,0x18,
+// //     0x19,0x1A,0x1B,0x1C,0x1D,0x1E,
+// //     0x1F,0x20,0x21,0x22,0x23,0x24,
+// //     0x25,0x26,0x27,0x28,0x29,0x2A,
+// //     0x2B,0x2C,0x2D,0x2E,0x2F,0x30,
+// //     0x31,0x32,0x33,0x34,0x00,0x04
+// //     };
+// //     const uint8* dataPtr = data;
+// //     uint32 dataLength = sizeof(data);
+// //     //  const uint8* macPtr = mac;
+// //     // uint32 outputLenght = 128;
+// //     uint8 output[128] ;
+// //     uint32 outputLenght = 128;
+// //     // uint32 outputLenght = sizeof(output);
+// //     printf("\n%d\n",outputLenght);
+// //     Crypto_JobType GenerateJob;
+// //     GenerateJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
-//     GenerateJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
-//     GenerateJob.jobPrimitiveInputOutput.inputLength = dataLength;
+// //     GenerateJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+// //     GenerateJob.jobPrimitiveInputOutput.inputLength = dataLength;
 
-//     GenerateJob.jobPrimitiveInputOutput.outputPtr = output3;
-//     printf("\n%d\n",outputLenght3);
-//     GenerateJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght3;
+// //     GenerateJob.jobPrimitiveInputOutput.outputPtr = output;
+// //     printf("\n%d\n",outputLenght);
+// //     GenerateJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+// //     // uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
+// //     GenerateJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
 
-//     GenerateJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
+// //     GenerateJob.jobPrimitiveInfo = &encryptJob;
+// //     if (Crypto_KeyElementSet(0, 0, testkey4, sizeof(testkey4)) == E_OK) {
+// //         printf("KeyElement 0 written successfully.\n");
+// //     } else {
+// //         printf("Failed to write KeyElement 0.\n");
+// //     }
+// //     GenerateJob.cryptoKeyId = 0;
+// //     GenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+// //     Crypto_KeySetValid(0);
 
-//     GenerateJob.jobPrimitiveInfo = &macGenerateJob;
-//     uint8_t testkey4[16] = {
-//     0x07, 0x1B, 0x11, 0x3B,
-//     0x0C, 0xA7, 0x43, 0xFE,
-//     0xCC, 0xCF, 0x3D, 0x05,
-//     0x1F, 0x73, 0x73, 0x82};
+// //     // Process MAC generate job
+// //     Crypto_ProcessJob(0, &GenerateJob);
 
-//     if (Crypto_KeyElementSet(0, 0, testkey4, sizeof(testkey4)) == E_OK) {
-//         printf("KeyElement 0 written successfully.\n");
-//     } else {
-//         printf("Failed to write KeyElement 0.\n");
-//     }
+// //     printf("\n[MAC GENERATE] Output:\n");
+// //     uint8* output1 = GenerateJob.jobPrimitiveInputOutput.outputPtr;
+// //     for (int i = 0; i < *(GenerateJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+// //         printf("%02x ", output1[i]);
+// //     }
+// //     printf("\n");
+// //     while (1);
+// // }
 
-//     GenerateJob.cryptoKeyId = 0;
-//     GenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
-
-//     Crypto_KeySetValid(0);
-//      // Process MAC generate job
-//     Crypto_ProcessJob(0, &GenerateJob);
-//     printf("Helmy rewesh \n");
-//     printf("\n[MAC GENERATE] Output:\n");
-//     uint8* output1 = GenerateJob.jobPrimitiveInputOutput.outputPtr;
-//     for (int i = 0; i < *(GenerateJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-//         printf("%02x ", output1[i]);
-//     }
-//     printf("\n");
-//     memcpy(frame->icv, output1, ICV_LENGTH); // Copy the generated MAC to the frame's ICV
-//     printf("philo ahtal \n");
-//     /*Encryption*/
-//     uint8 output[128] ;
-//     uint32 outputLenght = 128;
-//     Crypto_JobType GenerateJob2;
-//     GenerateJob2.jobState = CRYPTO_JOBSTATE_IDLE;
-
-//     GenerateJob2.jobPrimitiveInputOutput.inputPtr = dataPtr;
-//     GenerateJob2.jobPrimitiveInputOutput.inputLength = dataLength;
-
-//     GenerateJob2.jobPrimitiveInputOutput.outputPtr = output;
-//     printf("\n%d\n",outputLenght);
-//     GenerateJob2.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
-//     // uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
-//     GenerateJob2.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
-
-//     GenerateJob2.jobPrimitiveInfo = &encryptJob;
-//     if (Crypto_KeyElementSet(0, 0, testkey4, sizeof(testkey4)) == E_OK) {
-//         printf("KeyElement 0 written successfully.\n");
-//     } else {
-//         printf("Failed to write KeyElement 0.\n");
-//     }
-//     GenerateJob2.cryptoKeyId = 0;
-//     GenerateJob2.jobState = CRYPTO_JOBSTATE_ACTIVE;
-//     Crypto_KeySetValid(0);
-
-//     // Process MAC generate job
-//     Crypto_ProcessJob(0, &GenerateJob2);
-//     printf("Helmy fager \n");
-//     printf("\n[MAC GENERATE] Output:\n");
-//     uint8*output2 = GenerateJob2.jobPrimitiveInputOutput.outputPtr; 
+// // int main()
+// // {
+// //     Crypto_Init(&Crypto_PBConfig);
+// //     const uint8* dataPtr = frame->payload;
     
-//     for (int i = 0; i < *(GenerateJob2.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-//         printf("%02x ", output2[i]);
-//     }
-//     printf("\n");
-//     printf("philo shabaka \n");
-//     printf("\n");
+// //     uint8 output3[128] ;
+// //     uint32 outputLenght3 = 128;
+// //     printf("\n%d\n",outputLenght3);
 
-// /******************************************* check icv *************************************/
-//     Crypto_JobType macVerifyJob;
-//     Crypto_VerifyResultType verifyResult;
-//     uint32 outputLenght1 = sizeof(output1);
-//     uint8 output6[128] ;
-//     uint32 outputLenght6 = 128;
-//     macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
+// //     Crypto_JobType GenerateJob;
+// //     GenerateJob.jobState = CRYPTO_JOBSTATE_IDLE;
 
-//     macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
-//     macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
+// //     GenerateJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+// //     GenerateJob.jobPrimitiveInputOutput.inputLength = dataLength;
 
-//     macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = output1;
-//     macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = outputLenght1;
+// //     GenerateJob.jobPrimitiveInputOutput.outputPtr = output3;
+// //     printf("\n%d\n",outputLenght3);
+// //     GenerateJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght3;
 
-//     macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
-//     macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+// //     GenerateJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
 
-//     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
-//     macVerifyJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
+// //     GenerateJob.jobPrimitiveInfo = &macGenerateJob;
+// //     uint8_t testkey4[16] = {
+// //     0x07, 0x1B, 0x11, 0x3B,
+// //     0x0C, 0xA7, 0x43, 0xFE,
+// //     0xCC, 0xCF, 0x3D, 0x05,
+// //     0x1F, 0x73, 0x73, 0x82};
 
-//     macVerifyJob.jobPrimitiveInfo = &verifyJob;
-//     macVerifyJob.cryptoKeyId = 0;
-//     macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+// //     if (Crypto_KeyElementSet(0, 0, testkey4, sizeof(testkey4)) == E_OK) {
+// //         printf("KeyElement 0 written successfully.\n");
+// //     } else {
+// //         printf("Failed to write KeyElement 0.\n");
+// //     }
 
-//     // Process MAC verify job
-//     Crypto_KeySetValid(0);
+// //     GenerateJob.cryptoKeyId = 0;
+// //     GenerateJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
 
-//     Crypto_ProcessJob(0, &macVerifyJob);
+// //     Crypto_KeySetValid(0);
+// //      // Process MAC generate job
+// //     Crypto_ProcessJob(0, &GenerateJob);
+// //     printf("Helmy rewesh \n");
+// //     printf("\n[MAC GENERATE] Output:\n");
+// //     uint8* output1 = GenerateJob.jobPrimitiveInputOutput.outputPtr;
+// //     for (int i = 0; i < *(GenerateJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+// //         printf("%02x ", output1[i]);
+// //     }
+// //     printf("\n");
+// //     memcpy(frame->icv, output1, ICV_LENGTH); // Copy the generated MAC to the frame's ICV
+// //     printf("philo ahtal \n");
+// //     /*Encryption*/
+// //     uint8 output[128] ;
+// //     uint32 outputLenght = 128;
+// //     Crypto_JobType GenerateJob2;
+// //     GenerateJob2.jobState = CRYPTO_JOBSTATE_IDLE;
 
-//     printf("\n[MAC VERIFY] Output:\n");
-//     uint8* output6 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
-//     for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
-//         printf("%02x ", output6[i]);
-//     }
+// //     GenerateJob2.jobPrimitiveInputOutput.inputPtr = dataPtr;
+// //     GenerateJob2.jobPrimitiveInputOutput.inputLength = dataLength;
 
-//     if (macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY) {
-//         if (*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
-//             printf("\n[MAC VERIFY] MAC verification succeeded - Message is authentic\n");
-//         } else {
-//             printf("\n[MAC VERIFY] MAC verification failed - Potential tampering detected!\n");
-//         }
-//     }
-// }
+// //     GenerateJob2.jobPrimitiveInputOutput.outputPtr = output;
+// //     printf("\n%d\n",outputLenght);
+// //     GenerateJob2.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+// //     // uint8 mode = job->jobPrimitiveInfo->primitiveInfo->algorithm.mode;
+// //     GenerateJob2.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
+
+// //     GenerateJob2.jobPrimitiveInfo = &encryptJob;
+// //     if (Crypto_KeyElementSet(0, 0, testkey4, sizeof(testkey4)) == E_OK) {
+// //         printf("KeyElement 0 written successfully.\n");
+// //     } else {
+// //         printf("Failed to write KeyElement 0.\n");
+// //     }
+// //     GenerateJob2.cryptoKeyId = 0;
+// //     GenerateJob2.jobState = CRYPTO_JOBSTATE_ACTIVE;
+// //     Crypto_KeySetValid(0);
+
+// //     // Process MAC generate job
+// //     Crypto_ProcessJob(0, &GenerateJob2);
+// //     printf("Helmy fager \n");
+// //     printf("\n[MAC GENERATE] Output:\n");
+// //     uint8*output2 = GenerateJob2.jobPrimitiveInputOutput.outputPtr; 
+    
+// //     for (int i = 0; i < *(GenerateJob2.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+// //         printf("%02x ", output2[i]);
+// //     }
+// //     printf("\n");
+// //     printf("philo shabaka \n");
+// //     printf("\n");
+
+// // /******************************************* check icv *************************************/
+// //     Crypto_JobType macVerifyJob;
+// //     Crypto_VerifyResultType verifyResult;
+// //     uint32 outputLenght1 = sizeof(output1);
+// //     uint8 output6[128] ;
+// //     uint32 outputLenght6 = 128;
+// //     macVerifyJob.jobState = CRYPTO_JOBSTATE_IDLE;
+
+// //     macVerifyJob.jobPrimitiveInputOutput.inputPtr = dataPtr;
+// //     macVerifyJob.jobPrimitiveInputOutput.inputLength = dataLength;
+
+// //     macVerifyJob.jobPrimitiveInputOutput.secondaryInputPtr = output1;
+// //     macVerifyJob.jobPrimitiveInputOutput.secondaryInputLength = outputLenght1;
+
+// //     macVerifyJob.jobPrimitiveInputOutput.outputPtr = output;
+// //     macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr = &outputLenght;
+
+// //     macVerifyJob.jobPrimitiveInputOutput.verifyPtr = &verifyResult;
+// //     macVerifyJob.jobPrimitiveInputOutput.mode = CRYPTO_OPERATIONMODE_SINGLECALL;
+
+// //     macVerifyJob.jobPrimitiveInfo = &verifyJob;
+// //     macVerifyJob.cryptoKeyId = 0;
+// //     macVerifyJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+
+// //     // Process MAC verify job
+// //     Crypto_KeySetValid(0);
+
+// //     Crypto_ProcessJob(0, &macVerifyJob);
+
+// //     printf("\n[MAC VERIFY] Output:\n");
+// //     uint8* output6 = macVerifyJob.jobPrimitiveInputOutput.outputPtr;
+// //     for (int i = 0; i < *(macVerifyJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+// //         printf("%02x ", output6[i]);
+// //     }
+
+// //     if (macVerifyJob.jobPrimitiveInfo->primitiveInfo->service == CRYPTO_MACVERIFY) {
+// //         if (*(macVerifyJob.jobPrimitiveInputOutput.verifyPtr) == 0x00) {
+// //             printf("\n[MAC VERIFY] MAC verification succeeded - Message is authentic\n");
+// //         } else {
+// //             printf("\n[MAC VERIFY] MAC verification failed - Potential tampering detected!\n");
+// //         }
+// //     }
+// // }

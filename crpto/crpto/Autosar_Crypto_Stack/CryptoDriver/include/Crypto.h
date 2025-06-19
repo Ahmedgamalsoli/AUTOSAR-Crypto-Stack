@@ -261,6 +261,8 @@ extern const char AES_KEY_DATA[AES_KEY_SIZE];
 
 /* Crypto Objects and NVM Blocks */
 extern CryptoDriverObject CryptoObject_MAC;
+extern CryptoDriverObject CryptoObject_KEYWRAPPING;
+extern CryptoDriverObject CryptoObject_RNG;
 
 extern CryptoNvBlockDescriptorRefType NvBlockCallbacks_KEY1;
 extern CryptoNvBlock block1;

@@ -86,7 +86,7 @@ CryptoPrimitive KeyUnwrap_Primitive = {
 CryptoPrimitive RNG_Primitive = {
   .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_RNG},
   .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_NOT_SET},
-  .CryptoPrimitiveAlgorithmSecondaryFamily = NULL_PTR,
+  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_RNG},
   .CryptoPrimitiveService = CRYPTO_KEYUNWRAP,
   .CryptoPrimitiveSupportContext = false,
   .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
@@ -115,18 +115,6 @@ CryptoPrimitive AEADdecrypt_Primitive = {
   .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
   .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
 };
-//CryptoDriverObject CryptoObject_MAC = {
-//  .CryptoDriverObjectId = 0,
-//  .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
-//  .CryptoDefaultRandomKeyRef = NULL_PTR,  // not needed for MAC operations
-//  .CryptoDefaultRandomPrimitiveRef = NULL_PTR,  // also not needed for MAC
-//  .CryptoPrimitiveRef = {
-//      &MacGenerate_Primitive,
-//      &MacVerify_Primitive,
-//      &Encrypt_Primitive,
-//      &Decrypt_Primitive
-//  }
-//};
 
 
 
