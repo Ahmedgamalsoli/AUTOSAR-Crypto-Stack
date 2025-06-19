@@ -38,6 +38,7 @@ extern "C" {
 #define CRYPTO_PRIMITIVE_ALGORITHM_MODE_CUSTOM_ARRAY_SIZE 1
 #define CRYPTO_KEY_TYPE_ARRAY_SIZE 1
 #define CRYPTO_KEY_ELEMENT_ARRAY_SIZE 2
+// #define CRYPTO_KEY_ELEMENT_ARRAY_SIZE 4
 #define CRYPTO_KEY_ARRAY_SIZE 1
 #define CRYPTO_DRIVER_OBJECTS_ARRAY_SIZE 1
 #define CRYPTO_NUM_PRIMITIVE_REFS 4
@@ -90,28 +91,34 @@ extern "C" {
 /*------------------------------------------
  * Key Configuration
  *----------------------------------------*/
-/* GCM Key */
+/* GCM Key */ 
+
+/*
+value --> 0
+iv --> 1
+additioanldata--> 2
+*/
 #define CRYPTO_KEY_GCM_ID                 0
-#define CRYPTO_KEY_GCM_ELEMENTS           { &CryptoKeyElement_GCM1, &CryptoKeyElement_GCM2 }
+#define CRYPTO_KEY_GCM_ELEMENTS           { &CryptoKeyElement_GCM1, &CryptoKeyElement_GCM2 }//value,iv 0,1 -->done<--
 /* CAK Key */
 #define CRYPTO_KEY_CAK_ID                 1
-#define CRYPTO_KEY_CAK_ELEMENTS           { &CryptoKeyElement_CAK }
+#define CRYPTO_KEY_CAK_ELEMENTS           { &CryptoKeyElement_CAK }//fooz:value  -->done<--    //keyderive 0 
 
 /* ICK Key */
 #define CRYPTO_KEY_ICK_ID                 2
-#define CRYPTO_KEY_ICK_ELEMENTS           { &CryptoKeyElement_ICK }
+#define CRYPTO_KEY_ICK_ELEMENTS           { &CryptoKeyElement_ICK }//fooz:value , additional_data -->done<--  //keyderive 0,2
 
 /* KEK Key */
 #define CRYPTO_KEY_KEK_ID                 3
-#define CRYPTO_KEY_KEK_ELEMENTS           { &CryptoKeyElement_KEK }
+#define CRYPTO_KEY_KEK_ELEMENTS           { &CryptoKeyElement_KEK } //fooz: value , additional_data -->done<--  //keyderive 0,2
 
 /* SAK Key */
 #define CRYPTO_KEY_SAK_ID                 4
-#define CRYPTO_KEY_SAK_ELEMENTS           { &CryptoKeyElement_SAK }
+#define CRYPTO_KEY_SAK_ELEMENTS           { &CryptoKeyElement_SAK } //value , iv for use  0,1 
 
 /* Security Access Seed Key */
 #define CRYPTO_KEY_SEC_SEED_ID            5
-#define CRYPTO_KEY_SEC_SEED_ELEMENTS      { &CryptoKeyElement_SEC_SEED }
+#define CRYPTO_KEY_SEC_SEED_ELEMENTS      { &CryptoKeyElement_SEC_SEED }//value  0
 
 
 
@@ -188,7 +195,7 @@ extern "C" {
 #define CRYPTO_KEY_ELEMENT_GCM2_ALLOW_PARTIAL  FALSE
 #define CRYPTO_KEY_ELEMENT_GCM2_FORMAT      CRYPTO_KE_FORMAT_BIN_OCTET
 #define CRYPTO_KEY_ELEMENT_GCM2_READ_ACCESS CRYPTO_RA_ALLOWED
-#define CRYPTO_KEY_ELEMENT_GCM2_SIZE      16
+#define CRYPTO_KEY_ELEMENT_GCM2_SIZE      12
 #define CRYPTO_KEY_ELEMENT_GCM2_PERSIST   TRUE
 #define CRYPTO_KEY_ELEMENT_GCM2_WRITE     CRYPTO_WA_ALLOWED
 // /* ===================[CHECK VERSION COMPATIBILITY]========================= */
@@ -479,4 +486,3 @@ typedef struct{
 #endif
 
 #endif /* CRYPTO_GENERALTYPES_H */
-

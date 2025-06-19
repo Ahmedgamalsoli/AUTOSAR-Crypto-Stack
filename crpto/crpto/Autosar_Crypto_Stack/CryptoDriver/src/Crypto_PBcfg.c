@@ -60,18 +60,61 @@ CryptoPrimitive Decrypt_Primitive = {
   .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},               
   .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}     
 };
-//CryptoDriverObject CryptoObject_MAC = {
-//  .CryptoDriverObjectId = 0,
-//  .CryptoQueueSize = 0,  // We aren't supporting Crypto Queues
-//  .CryptoDefaultRandomKeyRef = NULL_PTR,  // not needed for MAC operations
-//  .CryptoDefaultRandomPrimitiveRef = NULL_PTR,  // also not needed for MAC
-//  .CryptoPrimitiveRef = {
-//      &MacGenerate_Primitive,
-//      &MacVerify_Primitive,
-//      &Encrypt_Primitive,
-//      &Decrypt_Primitive
-//  }
-//};
+
+CryptoPrimitive KeyWrap_Primitive = {
+  .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_AESKEYWRAP},
+  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveService = CRYPTO_KEYWRAP,
+  .CryptoPrimitiveSupportContext = false,
+  .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+  .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
+  .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
+};
+
+CryptoPrimitive KeyUnwrap_Primitive = {
+  .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_AESKEYWRAP},
+  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveService = CRYPTO_KEYUNWRAP,
+  .CryptoPrimitiveSupportContext = false,
+  .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+  .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
+  .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
+};
+
+CryptoPrimitive RNG_Primitive = {
+  .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_RNG},
+  .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_NOT_SET},
+  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_RNG},
+  .CryptoPrimitiveService = CRYPTO_KEYUNWRAP,
+  .CryptoPrimitiveSupportContext = false,
+  .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+  .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
+  .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
+};
+
+CryptoPrimitive AEADencrypt_Primitive = {
+  .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},
+  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveService = CRYPTO_AEADENCRYPT,
+  .CryptoPrimitiveSupportContext = false,
+  .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+  .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
+  .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
+};
+
+CryptoPrimitive AEADdecrypt_Primitive = {
+  .CryptoPrimitiveAlgorithmFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveAlgorithmMode = {CRYPTO_ALGOMODE_GCM},
+  .CryptoPrimitiveAlgorithmSecondaryFamily = {CRYPTO_ALGOFAM_AES},
+  .CryptoPrimitiveService = CRYPTO_AEADDECRYPT,
+  .CryptoPrimitiveSupportContext = false,
+  .CryptoPrimitiveAlgorithmFamilyCustomRef= {NULL_PTR},
+  .CryptoPrimitiveAlgorithmModeCustomRef = {NULL_PTR},
+  .CryptoPrimitiveAlgorithmSecondaryFamilyCustomRef = {NULL_PTR}
+};
 
 
 
@@ -85,11 +128,34 @@ CryptoDriverObject CryptoObject_MAC = {
     .CryptoDefaultRandomPrimitiveRef = CRYPTO_DRIVER_RANDOM_PRIMITIVE_REF,
     .CryptoPrimitiveRef = {
         &MacGenerate_Primitive,
-        &MacVerify_Primitive
+        &MacVerify_Primitive,
+        &Encrypt_Primitive,
+        &Decrypt_Primitive,
+        &AEADencrypt_Primitive,
+        &AEADdecrypt_Primitive
     }
 };
 
+CryptoDriverObject CryptoObject_KEYWRAPPING = {
+    .CryptoDriverObjectId = 1,
+    .CryptoQueueSize = 0,
+    .CryptoDefaultRandomKeyRef = NULL_PTR,
+    .CryptoDefaultRandomPrimitiveRef = NULL_PTR,
+    .CryptoPrimitiveRef = {
+        &KeyWrap_Primitive,
+        &KeyUnwrap_Primitive
+    }
+};
 
+CryptoDriverObject CryptoObject_RNG = {
+    .CryptoDriverObjectId = 2,
+    .CryptoQueueSize = 0,
+    .CryptoDefaultRandomKeyRef = NULL_PTR,
+    .CryptoDefaultRandomPrimitiveRef = NULL_PTR,
+    .CryptoPrimitiveRef = {
+        &RNG_Primitive
+    }
+};
 /*==============================================================================
  *                           Key Data Definitions
  *============================================================================*/
@@ -99,20 +165,35 @@ const uint8 CAK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_CAK_SIZE] = {
 };
 
 const uint8 ICK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_ICK_SIZE] = {0};
-const uint8 KEK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_KEK_SIZE] = {0};
-const uint8 SAK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_SAK_SIZE] = {0};
+const uint8 ICK_ADD_DATA[32] = {0};
+
+const uint8 KEK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_KEK_SIZE] = {
+    0x00, 0x01, 0x02, 0x03,
+    0x04, 0x05, 0x06, 0x07,
+    0x08, 0x09, 0x0A, 0x0B,
+    0x0C, 0x0D, 0x0E, 0x0F
+};
+const uint8 KEK_ADD_DATA[32] = {0};
+
+const uint8 SAK_AES_KEY_DATA[CRYPTO_KEY_ELEMENT_SAK_SIZE] = {
+    0x07, 0x1B, 0x11, 0x3B,
+    0x0C, 0xA7, 0x43, 0xFE,
+    0xCC, 0xCF, 0x3D, 0x05,
+    0x1F, 0x73, 0x73, 0x82};
+const uint8 SAK_IV[12] = {0};
+
 const uint8 SECURITY_AccessSeed_DATA[CRYPTO_KEY_ELEMENT_SEC_SEED_SIZE] = {0};
 
 const uint8 AES_KEY_DATA1[CRYPTO_KEY_ELEMENT_GCM1_SIZE] = {
-      0x00, 0x11, 0x22, 0x33,
-      0x44, 0x55, 0x66, 0x77,
-      0x88, 0x99, 0xaa, 0xbb,
-      0xcc, 0xdd, 0xee, 0xff
+    0x07, 0x1B, 0x11, 0x3B,
+    0x0C, 0xA7, 0x43, 0xFE,
+    0xCC, 0xCF, 0x3D, 0x05,
+    0x1F, 0x73, 0x73, 0x82
 };
 
-const uint8 AES_KEY_DATA2[CRYPTO_KEY_ELEMENT_GCM2_SIZE] = {
+const uint8 AES_KEY_DATA2[12] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0x44, 0x55, 0x66, 0x77,
-    0x88, 0x99, 0xAA, 0xBB, 0xFF, 0xFF, 0xFF, 0xFF
+    0x88, 0x99, 0xAA, 0xBB
 };
 
 /*==============================================================================
@@ -141,6 +222,16 @@ CryptoKeyElement CryptoKeyElement_ICK = {
     .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_ICK_SIZE,
     .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_ICK_WRITE
 };
+CryptoKeyElement ADDITIONAL_ICK = {
+    .CryptoKeyElementId = 1,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_ICK_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_ICK_FORMAT,
+    .CryptoKeyElementInitValue = ICK_ADD_DATA,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_ICK_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_ICK_READ_ACCESS,
+    .CryptoKeyElementSize = 32,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_ICK_WRITE
+};
 
 /* KEK Key Element */
 CryptoKeyElement CryptoKeyElement_KEK = {
@@ -153,7 +244,16 @@ CryptoKeyElement CryptoKeyElement_KEK = {
     .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_KEK_SIZE,
     .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_KEK_WRITE
 };
-
+CryptoKeyElement ADDITIONAL_KEK = {
+    .CryptoKeyElementId = 1,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_ICK_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_ICK_FORMAT,
+    .CryptoKeyElementInitValue = KEK_ADD_DATA,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_ICK_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_ICK_READ_ACCESS,
+    .CryptoKeyElementSize = 32,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_ICK_WRITE
+};
 /* SAK Key Element */
 CryptoKeyElement CryptoKeyElement_SAK = {
     .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_SAK_ID,
@@ -165,7 +265,16 @@ CryptoKeyElement CryptoKeyElement_SAK = {
     .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_SAK_SIZE,
     .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_SAK_WRITE
 };
-
+CryptoKeyElement IV_SAK = {
+    .CryptoKeyElementId = 1,
+    .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_GCM2_ALLOW_PARTIAL,
+    .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_GCM2_FORMAT,
+    .CryptoKeyElementInitValue = SAK_IV,
+    .CryptoKeyElementPersist = CRYPTO_KEY_ELEMENT_GCM2_PERSIST,
+    .CryptoKeyElementReadAccess = CRYPTO_KEY_ELEMENT_GCM2_READ_ACCESS,
+    .CryptoKeyElementSize = CRYPTO_KEY_ELEMENT_GCM2_SIZE,
+    .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_GCM2_WRITE
+};
 /* Security Seed Element */
 CryptoKeyElement CryptoKeyElement_SEC_SEED = {
     .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_SEC_SEED_ID,
@@ -191,7 +300,7 @@ CryptoKeyElement CryptoKeyElement_GCM1 = {
 };
 
 /* GCM Key Element 2 */
-CryptoKeyElement CryptoKeyElement_GCM2 = {
+CryptoKeyElement IV_GCM = {
     .CryptoKeyElementId = CRYPTO_KEY_ELEMENT_GCM2_ID,
     .CryptoKeyElementAllowPartialAccess = CRYPTO_KEY_ELEMENT_GCM2_ALLOW_PARTIAL,
     .CryptoKeyElementFormat = CRYPTO_KEY_ELEMENT_GCM2_FORMAT,
@@ -202,32 +311,34 @@ CryptoKeyElement CryptoKeyElement_GCM2 = {
     .CryptoKeyElementWriteAccess = CRYPTO_KEY_ELEMENT_GCM2_WRITE
 };
 
+
 /*==============================================================================
  *                          CryptoKeyType Definitions
  *============================================================================*/
+CryptoKeyType CryptoKeyType_GCM = {
+    .CryptoKeyElementArray =  { &CryptoKeyElement_GCM1, &IV_GCM }
+};
 CryptoKeyType CryptoKeyType_CAK = {
-    .CryptoKeyElementArray = CRYPTO_KEY_CAK_ELEMENTS
+    .CryptoKeyElementArray = { &CryptoKeyElement_CAK }
 };
 
 CryptoKeyType CryptoKeyType_ICK = {
-    .CryptoKeyElementArray = CRYPTO_KEY_ICK_ELEMENTS
+    .CryptoKeyElementArray = { &CryptoKeyElement_ICK ,&ADDITIONAL_ICK}
 };
 
 CryptoKeyType CryptoKeyType_KEK = {
-    .CryptoKeyElementArray = CRYPTO_KEY_KEK_ELEMENTS
+    .CryptoKeyElementArray = { &CryptoKeyElement_KEK,& ADDITIONAL_KEK}
 };
 
 CryptoKeyType CryptoKeyType_SAK = {
-    .CryptoKeyElementArray = CRYPTO_KEY_SAK_ELEMENTS
+    .CryptoKeyElementArray = { &CryptoKeyElement_SAK ,&IV_SAK}
 };
 
 CryptoKeyType CryptoKeyType_SEC_SEED = {
-    .CryptoKeyElementArray = CRYPTO_KEY_SEC_SEED_ELEMENTS
+    .CryptoKeyElementArray = { &CryptoKeyElement_SEC_SEED }
 };
 
-CryptoKeyType CryptoKeyType_GCM = {
-    .CryptoKeyElementArray = CRYPTO_KEY_GCM_ELEMENTS
-};
+
 
 
 /*==============================================================================
@@ -350,6 +461,51 @@ const Crypto_PrimitiveInfoType decryptPrimitive = {
   }
 };
 
+const Crypto_PrimitiveInfoType keyWrapPrimitive = {
+  .service = CRYPTO_KEYWRAP,
+  .algorithm =  {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_AESKEYWRAP
+  }
+};
+
+const Crypto_PrimitiveInfoType keyUnWrapPrimitive = {
+  .service = CRYPTO_KEYUNWRAP,
+  .algorithm =  {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_AESKEYWRAP
+  }
+};
+
+const Crypto_PrimitiveInfoType RngPrimitive = {
+  .service = CRYPTO_RANDOMGENERATE,
+  .algorithm =  {.family = CRYPTO_ALGOFAM_RNG,
+  .secondaryFamily = CRYPTO_ALGOFAM_RNG,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_NOT_SET
+  }
+};
+
+const Crypto_PrimitiveInfoType AEADencryptPrimitive = {
+  .service = CRYPTO_AEADENCRYPT,
+  .algorithm =  {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_GCM
+  }
+};
+
+const Crypto_PrimitiveInfoType AEADdecryptPrimitive = {
+  .service = CRYPTO_AEADDECRYPT,
+  .algorithm =  {.family = CRYPTO_ALGOFAM_AES,
+  .secondaryFamily = CRYPTO_ALGOFAM_AES,  // e.g., if hashing is involved with encryption
+  .keyLength = 128,                        // AES-128
+  .mode = CRYPTO_ALGOMODE_GCM
+  }
+};
+
 // Job definitions
 Crypto_JobPrimitiveInfoType verifyJob = {
   .callbackId = 1,                              // Assume 1 maps to MAC verify callback
@@ -403,7 +559,32 @@ Crypto_JobPrimitiveInfoType decryptJob = {
   .processingType = CRYPTO_PROCESSING_SYNC
 };
 
+Crypto_JobPrimitiveInfoType wrapkeyJob = {
+  .callbackId = 4,                              // Assume 4 maps to decryption callback
+  .primitiveInfo = &keyWrapPrimitive,
+  .crylfKeyId = 0,
+  .processingType = CRYPTO_PROCESSING_SYNC
+};
 
+Crypto_JobPrimitiveInfoType unwrapkeyJob = {
+  .callbackId = 4,                              // Assume 4 maps to decryption callback
+  .primitiveInfo = &keyUnWrapPrimitive,
+  .crylfKeyId = 0,
+  .processingType = CRYPTO_PROCESSING_SYNC
+};
+
+Crypto_JobPrimitiveInfoType aeadencryptJob = {
+  .callbackId = 4,                              // Assume 4 maps to decryption callback
+  .primitiveInfo = &AEADencryptPrimitive,
+  .crylfKeyId = 0,
+  .processingType = CRYPTO_PROCESSING_SYNC
+};
+Crypto_JobPrimitiveInfoType aeaddecryptJob = {
+  .callbackId = 4,                              // Assume 4 maps to decryption callback
+  .primitiveInfo = &AEADdecryptPrimitive,
+  .crylfKeyId = 0,
+  .processingType = CRYPTO_PROCESSING_SYNC
+};
 
 const char AES_KEY_DATA[AES_KEY_SIZE] = {
   0x00, 0x11, 0x22, 0x33,
@@ -431,7 +612,7 @@ const CryptoAlgoHandler CmacHandler = {
 const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_GCM_AES128 = {
     .algorithm = {
         .family = CRYPTO_ALGOFAM_AES,
-        .mode = CRYPTO_ALGOMODE_GCM, 
+        .mode = CRYPTO_ALGOMODE_GCM,
         .keyLength = 16
     }
     
@@ -442,7 +623,7 @@ const Crypto_PrimitiveInfoType Crypto_PrimitiveInfo_CMAC_AES128 = {
     },
     .algorithm = {
         .family = CRYPTO_ALGOFAM_AES,
-        .mode = CRYPTO_ALGOMODE_CMAC, 
+        .mode = CRYPTO_ALGOMODE_CMAC,
         .keyLength = 16
     }
    
@@ -484,7 +665,9 @@ const Crypto_ConfigType Crypto_PBConfig = {
 
     .NumDriverObjects = CRYPTO_MAX_DRIVER_OBJECTS,
     .DriverObjectRefs = {
-        &CryptoObject_MAC
+        &CryptoObject_MAC,
+        &CryptoObject_KEYWRAPPING,
+        &CryptoObject_RNG
     },
 
     .NumKeys = CRYPTO_MAX_KEYS,

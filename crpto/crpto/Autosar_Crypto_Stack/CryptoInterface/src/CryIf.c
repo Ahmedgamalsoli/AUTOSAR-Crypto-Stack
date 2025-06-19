@@ -4,8 +4,7 @@
  */
 
 #include <stdio.h>
-#include "cryIf.h"
-#include "CryIf_Cfg.h"
+#include "cryif.h"
 #include "crypto.h"
 
 
@@ -27,9 +26,6 @@ void CryIf_ReportError(uint8 ApiId, uint8 ErrorId)
            (unsigned)ApiId,
            (unsigned)ErrorId);
 }
-
-
-
 
 
 void CryIf_Init(const CryIf_ConfigType* configPtr) {
@@ -55,22 +51,11 @@ void CryIf_Init(const CryIf_ConfigType* configPtr) {
 }
 
 
-Std_ReturnType MapCryIfToCrypto(uint32 cryIfId, uint32* cryptoIdOut) {
-    for (uint32 i = 0; i < NUM_KEY_MAP_ENTRIES; i++) {
-        if (CryIf_KeyMapTable[i].cryIfKeyElementId == cryIfId) {
-            *cryptoIdOut = CryIf_KeyMapTable[i].cryptoKeyElementId;
-            return E_OK;
-        }
-    }
-    return E_NOT_OK;  // not found
-}
-
-
 // Assume INVALID_KEY_ID is defined appropriately
 #define INVALID_KEY_ID 0xFFFFFFFF
 
 /*******************************************************************************
- *                     Job Processing Interface                                
+ *                       PROCESS JOB FUNCTION
  ******************************************************************************/
 Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job) {
     // Check if module is initialized
@@ -119,8 +104,7 @@ Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job) {
     return E_NOT_OK;
 }
 
-
- Std_ReturnType CryIf_CancelJob (
+Std_ReturnType CryIf_CancelJob (
  uint32 channelId,
  Crypto_JobType* job
  ){
@@ -136,7 +120,7 @@ Std_ReturnType CryIf_ProcessJob(uint32 channelId, Crypto_JobType* job) {
  }
 
  /*******************************************************************************
- *                      Key Management Interface                               
+ *                      Key Management Interface
  ******************************************************************************/
 
 Std_ReturnType CryIf_KeyElementSet (
@@ -201,7 +185,7 @@ Std_ReturnType CryIf_KeySetValid (
  }
 
  
-Std_ReturnTypeCryIf_KeyElementGet(
+Std_ReturnType CryIf_KeyElementGet(
  uint32 cryIfKeyId,
  uint32 keyElementId,
  uint8* resultPtr,
@@ -242,7 +226,7 @@ Std_ReturnType CryIf_KeyElementCopyPartial(
    CryIfKey* keyConfigTarget = CryIf_PBConfig.KeyRefs[targetCryIfKeyId];
 
 
-    if (keyConfigSource == NULL || keyConfigSource->CryIfKeyRef == NULL || 
+    if (keyConfigSource == NULL || keyConfigSource->CryIfKeyRef == NULL ||
         keyConfigTarget == NULL || keyConfigTarget->CryIfKeyRef == NULL)
     {
         return E_NOT_OK;
@@ -300,6 +284,5 @@ Std_ReturnType CryIf_KeyGenerate(
 
     return  Crypto_KeyGenerate(mapped_cryptoKeyId);
  }
-
 
 
