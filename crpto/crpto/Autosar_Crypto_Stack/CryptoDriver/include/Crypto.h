@@ -24,7 +24,7 @@
 #define FLASH_KEY1_OFFSET           0x0000
 #define FLASH_KEY1_TOTAL_SIZE       (MAX_KEY_ELEMENTS * (MAX_KEY_ELEMENT_SIZE + sizeof(uint32) + sizeof(uint32)) + sizeof(boolean) + sizeof(uint32))
 
-#define FLASH_CAK_OFFSET            0x0070
+#define FLASH_CAK_OFFSET            0x0200
 #define FLASH_CAK_TOTAL_SIZE        (MAX_KEY_ELEMENTS * (MAX_KEY_ELEMENT_SIZE + sizeof(uint32) + sizeof(uint32)) + sizeof(boolean) + sizeof(uint32))
 
 #define KEY_END_MARKER              (0xFFFFFFFFu)   /* List terminator  */
@@ -33,6 +33,7 @@
  *                             Key Configuration                               *
  ******************************************************************************/
 #define MAX_KEY_ELEMENTS            2               /* Maximum number of key elements */
+// #define MAX_KEY_ELEMENTS            4               /* Maximum number of key elements */
 #define MAX_KEY_ELEMENT_SIZE        32              /* Size of each key element in bytes */
 
 #define KEY_STATE_VALID             ((uint8)0)

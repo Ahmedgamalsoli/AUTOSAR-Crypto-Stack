@@ -13,7 +13,7 @@
 //#include <stm32f746xx.h>
 
 // Simulate flash ROM as a static array.
-#define SIM_FLASH_SIZE  (1024 )  //
+#define SIM_FLASH_SIZE  (2048 )  //
 //#define FLASH_address 0x0801E000
 
 static uint8_t s_flash_memory[SIM_FLASH_SIZE] = { [0 ... SIM_FLASH_SIZE-1] = 0xFF };
@@ -42,6 +42,7 @@ bool flash_read(size_t offset, void *out, size_t len) {
     }
     printf("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxixixxixixixixixxix\n");
     //memcpy(out, FLASH_address, len);
+    // print_flash_memory();
     memcpy(out, &s_flash_memory[offset], len);
     printf("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxixixxixixixixixxix\n");
 
