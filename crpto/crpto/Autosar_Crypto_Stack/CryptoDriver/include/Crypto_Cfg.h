@@ -92,7 +92,9 @@ extern "C" {
  * Key Configuration
  *----------------------------------------*/
 /* GCM Key */ 
-
+#define CryptoKeyElementDataIndex   0
+#define CryptoKeyElementIVIndex     1
+#define CryptoKeyElementMKAFrameIndex   1
 /*
 value --> 0
 iv --> 1

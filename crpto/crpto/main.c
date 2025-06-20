@@ -1717,9 +1717,7 @@ while(1);
 /* Ahmed Gamal */
 #define AhmedGamal
 #ifdef AhmedGamal
-#define CryptoKeyElementDataIndex   0
-#define CryptoKeyElementIVIndex     1
-#define CryptoKeyElementMKAFrameIndex   1
+
 int main(){
     Crypto_Init(&Crypto_PBConfig);
     CryIf_Init(&CryIf_PBConfig);
@@ -1762,6 +1760,10 @@ int main(){
     Crypto_DebugPrintRamBlocks();
     Csm_KeyDerive(cryptoKeyId, targetCryptoKeyId);  // Using dummy IDs
     Crypto_DebugPrintRamBlocks();
+    Csm_KeyElementSet(CRYPTO_KEY_CAK_ID,CryptoKeyElementDataIndex,testkeyDerive,sizeof(testkeyDerive));
+    Csm_KeyElementSet(CRYPTO_KEY_SAK_ID,CryptoKeyElementMKAFrameIndex,derivation,sizeof(derivation));
+    Csm_KeyDerive(CRYPTO_KEY_CAK_ID,CRYPTO_KEY_SAK_ID);
+    Csm_KeyElementGet(CRYPTO_KEY_SAK_ID,CryptoKeyElementDataIndex,derivation,sizeof(derivation));
     while(1);
 }
 #endif
