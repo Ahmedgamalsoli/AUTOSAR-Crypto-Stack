@@ -714,7 +714,7 @@ else if (*drv == &CryptoObject_KEYWRAPPING)
         
     }
 
-    return E_NOT_OK;
+    return E_OK;
 }
 
 
