@@ -54,7 +54,7 @@ extern "C" {
 /*--- PBCFG Sizing Macros – keep these in sync with your instantiation below */
 /*----------------------------------------------------------------------------*/
 #define CRYPTO_MAX_PRIMITIVES       (2u)
-#define CRYPTO_MAX_DRIVER_OBJECTS   (1u)
+#define CRYPTO_MAX_DRIVER_OBJECTS   (3u)
 #define CRYPTO_MAX_KEYS             (6u)
 
 /*------------------------------------------
