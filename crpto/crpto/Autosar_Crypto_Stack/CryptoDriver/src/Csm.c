@@ -794,3 +794,133 @@ Std_ReturnType Csm_AEADDecrypt (
     
     return E_OK;
 }
+
+Std_ReturnType Csm_JobKeyWrap(
+    uint32 jobId,
+    uint32 sourceKeyId,
+    uint8* ciphertextPtr,
+    uint32* ciphertextLengthPtr
+)
+{
+    const uint8 inputPtr[32];
+    uint32 inputLength = sizeof(inputPtr);
+    // Validate input parameters
+    if(ciphertextPtr == NULL || ciphertextLengthPtr == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    // Create and configure the Crypto Job
+    Crypto_JobType WrapJob;
+    
+    // Initialize job state
+    WrapJob.jobState = CRYPTO_JOBSTATE_IDLE;
+    
+   // Csm_KeyElementGet(sourceKeyId,0,inputPtr,&inputLength);
+    if (Csm_KeyElementGet(sourceKeyId, 0, inputPtr, &inputLength) != E_OK) {
+        return E_NOT_OK;
+    }     // Configure input parameters
+    WrapJob.jobPrimitiveInputOutput.inputPtr = inputPtr;
+    WrapJob.jobPrimitiveInputOutput.inputLength = inputLength;
+    
+    // Configure output parameters
+    WrapJob.jobPrimitiveInputOutput.outputPtr = ciphertextPtr;
+    WrapJob.jobPrimitiveInputOutput.outputLengthPtr = ciphertextLengthPtr;
+    
+    // Use pre-configured primitive info for key wrap
+    WrapJob.jobPrimitiveInfo = &wrapkeyJob;
+    
+    // Set the CryIf Key ID
+    WrapJob.jobPrimitiveInfo->crylfKeyId = CRYIF_KEY_KEK_ID;
+    
+    // Set job to active state
+    WrapJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+    
+    // Process the job through CryIf
+    Std_ReturnType result = CryIf_ProcessJob(2, &WrapJob);
+    for (int i = 0; i < *(WrapJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+        printf("%02x ", WrapJob.jobPrimitiveInputOutput.outputPtr[i]);
+    }
+    memcpy(ciphertextPtr,WrapJob.jobPrimitiveInputOutput.outputPtr,*ciphertextLengthPtr);
+    
+    // Check job processing result
+    if(result != E_OK)
+    {
+        return E_NOT_OK;
+    }
+    
+    // Additional checks can be added here
+    // For example, checking final job state
+//    if(WrapJob.jobState != CRYPTO_JOBSTATE_IDLE)
+//    {
+//        return E_NOT_OK;
+//    }
+    
+    return E_OK;
+}
+
+Std_ReturnType Csm_JobKeyUnwrap(
+    uint32 jobId,
+    uint8* ciphertextPtr,
+    uint32* ciphertextLengthPtr,
+    uint8* unwrapped,
+    uint32* unwrappedLengthPtr
+)
+{
+    const uint8 inputPtr[32];
+    uint32 inputLength = sizeof(inputPtr);
+    // Validate input parameters
+    if(ciphertextPtr == NULL || ciphertextLengthPtr == NULL)
+    {
+        return E_NOT_OK;
+    }
+
+    // Create and configure the Crypto Job
+    Crypto_JobType UNWrapJob;
+    
+    // Initialize job state
+    UNWrapJob.jobState = CRYPTO_JOBSTATE_IDLE;
+    
+   // Csm_KeyElementGet(sourceKeyId,0,inputPtr,&inputLength);
+//    if (Csm_KeyElementGet(sourceKeyId, 0, inputPtr, &inputLength) != E_OK) {
+//        return E_NOT_OK;
+//    }     // Configure input parameters
+    UNWrapJob.jobPrimitiveInputOutput.inputPtr = ciphertextPtr;
+    UNWrapJob.jobPrimitiveInputOutput.inputLength = *ciphertextLengthPtr;
+    
+    // Configure output parameters
+    UNWrapJob.jobPrimitiveInputOutput.outputPtr = unwrapped;
+    UNWrapJob.jobPrimitiveInputOutput.outputLengthPtr = unwrappedLengthPtr;
+    
+    // Use pre-configured primitive info for key wrap
+    UNWrapJob.jobPrimitiveInfo = &unwrapkeyJob;
+    
+    // Set the CryIf Key ID
+    UNWrapJob.jobPrimitiveInfo->crylfKeyId = CRYIF_KEY_KEK_ID;
+    
+    // Set job to active state
+    UNWrapJob.jobState = CRYPTO_JOBSTATE_ACTIVE;
+    
+    // Process the job through CryIf
+    Std_ReturnType result = CryIf_ProcessJob(2, &UNWrapJob);
+    for (int i = 0; i < *(UNWrapJob.jobPrimitiveInputOutput.outputLengthPtr); i++) {
+        printf("%02x ", UNWrapJob.jobPrimitiveInputOutput.outputPtr[i]);
+    }
+    memcpy(unwrapped,UNWrapJob.jobPrimitiveInputOutput.outputPtr,*unwrappedLengthPtr);
+    
+    // Check job processing result
+    if(result != E_OK)
+    {
+        return E_NOT_OK;
+    }
+    
+    // Additional checks can be added here
+    // For example, checking final job state
+//    if(WrapJob.jobState != CRYPTO_JOBSTATE_IDLE)
+//    {
+//        return E_NOT_OK;
+//    }
+    
+    return E_OK;
+}
+

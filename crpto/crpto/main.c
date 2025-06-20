@@ -1179,7 +1179,93 @@ int main(void)
     // ============================================================================
     // Step 6: keys wrapping
     // ============================================================================
-    
+    {
+        uint32_t sourceKeyId = 4;  // Assume this is the key to be wrapped
+        
+        // Output buffer for wrapped key
+        uint8_t output_key[24];
+        uint32_t output_key_length = sizeof(output_key);
+        
+        // Prepare for key wrapping operation
+        // Ensure key is valid
+        if (Csm_KeySetValid(3) != E_OK) {
+            printf("Key validation failed!\n");
+            return 1;
+        }
+        
+        // Perform Key Wrap
+        Std_ReturnType wrapResult = Csm_JobKeyWrap(
+            1,                      // Job ID
+            sourceKeyId,            // Source Key ID to wrap
+            output_key,             // Output buffer for wrapped key
+            &output_key_length      // Output buffer length
+        );
+        
+        // Check key wrap results and print output
+        if(wrapResult == E_OK)
+        {
+            // Print Wrapped Key
+            printf("\n[KEY WRAP] Wrapped Key Output:\n");
+            for (uint32_t i = 0; i < output_key_length; i++) {
+                printf("%02x ", output_key[i]);
+            }
+            printf("\n");
+        }
+        else
+        {
+            printf("Key Wrap Process Failed!\n");
+            return 1;
+        }
+//        Std_ReturnType Csm_JobKeyUnwrap(
+//            uint32 jobId,
+//            uint8* ciphertextPtr,
+//            uint32* ciphertextLengthPtr,
+//            uint8* unwrapped,
+//            uint32* unwrappedLengthPtr
+//        )
+
+        
+        // Check key wrap results and print output
+        if(wrapResult == E_OK)
+        {
+            // Print Wrapped Key
+            printf("\n[KEY WRAP] Wrapped Key Output:\n");
+            for (uint32_t i = 0; i < output_key_length; i++) {
+                printf("%02x ", output_key[i]);
+            }
+            printf("\n");
+        }
+        else
+        {
+            printf("Key Wrap Process Failed!\n");
+            return 1;
+        }
+        uint8 unwrapped[16];
+        uint32 unwrappedLengthPtr=sizeof(unwrapped);
+        Std_ReturnType unwrapResult = Csm_JobKeyUnwrap(
+            1,                      // Job ID
+            output_key,            // Source Key ID to wrap
+            &output_key_length,             // Output buffer for wrapped key
+            unwrapped,      // Output buffer length
+            &unwrappedLengthPtr
+        );
+        
+        if(unwrapResult == E_OK)
+        {
+            // Print Wrapped Key
+            printf("\n[KEY WRAP] UNWrapped Key Output:\n");
+            for (uint32_t i = 0; i < unwrappedLengthPtr; i++) {
+                printf("%02x ", unwrapped[i]);
+            }
+            printf("\n");
+        }
+        else
+        {
+            printf("Key Wrap Process Failed!\n");
+            return 1;
+        }
+
+    }
     printf("============================================================================\n");
     printf("============================================================================\n");
      uint8_t kek_key[] = {

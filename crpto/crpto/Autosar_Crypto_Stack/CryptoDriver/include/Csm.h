@@ -132,6 +132,19 @@ Std_ReturnType Csm_AEADDecrypt (
     uint32* plaintextLengthPtr,
     Crypto_VerifyResultType* verifyPtr
                                 );
+Std_ReturnType Csm_JobKeyWrap(
+                              uint32 jobId,
+                              uint32 sourceKeyId,
+                              uint8* ciphertextPtr,
+                              uint32* ciphertextLengthPtr
+                              );
+Std_ReturnType Csm_JobKeyUnwrap(
+    uint32 jobId,
+    uint8* ciphertextPtr,
+    uint32* ciphertextLengthPtr,
+    uint8* unwrapped,
+    uint32* unwrappedLengthPtr
+                                );
 // ======================
 // Configuration Type
 // ======================
